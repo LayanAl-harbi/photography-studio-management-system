@@ -38,6 +38,7 @@ return [
     // Authentication Service - Layan
     'auth_service' => [
         'url' => env('AUTH_SERVICE_URL'),
+        'profile_handoff_secret' => env('PROFILE_HANDOFF_SECRET'),
     ],
 
     // Booking Service - Nada

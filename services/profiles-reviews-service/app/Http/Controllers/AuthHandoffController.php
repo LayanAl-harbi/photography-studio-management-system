@@ -20,11 +20,19 @@ class AuthHandoffController extends Controller
             abort(503, 'Authentication service URL is not configured.');
         }
 
+        $handoffSecret = config('services.auth_service.profile_handoff_secret');
+
+        if (!is_string($handoffSecret) || $handoffSecret === '') {
+            abort(503, 'Authentication handoff is not configured.');
+        }
+
         $authUrl = rtrim($authUrl, '/');
 
         try {
             // Auth Service consumes the code once and returns the Sanctum token.
-            $redeem = Http::acceptJson()->timeout(5)->post(
+            $redeem = Http::withHeaders([
+                'X-Profile-Handoff-Secret' => $handoffSecret,
+            ])->acceptJson()->timeout(5)->post(
                 $authUrl . '/api/profile-handoff/redeem',
                 ['code' => $validated['code']]
             );

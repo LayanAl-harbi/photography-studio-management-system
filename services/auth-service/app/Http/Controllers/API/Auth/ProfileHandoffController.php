@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\API\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 
 class ProfileHandoffController extends Controller
@@ -33,9 +35,10 @@ class ProfileHandoffController extends Controller
         $key = $this->codeKey($code);
 
         Cache::put($key, [
-            'token' => $token,
+            'token' => Crypt::encryptString($token),
             'user_id' => $user->id,
             'role' => $user->role,
+            'audience' => 'profiles_reviews',
         ], now()->addSeconds(self::CODE_LIFETIME_SECONDS));
 
         return response()->json([
@@ -46,6 +49,21 @@ class ProfileHandoffController extends Controller
 
     public function redeem(Request $request): JsonResponse
     {
+        $expectedSecret = (string) config('services.profile_handoff.secret');
+        $providedSecret = (string) $request->header('X-Profile-Handoff-Secret');
+
+        if ($expectedSecret === '') {
+            return response()->json([
+                'message' => 'Profile handoff redemption is not configured.',
+            ], 503);
+        }
+
+        if ($providedSecret === '' || !hash_equals($expectedSecret, $providedSecret)) {
+            return response()->json([
+                'message' => 'The requesting service is not authorized.',
+            ], 403);
+        }
+
         $validated = $request->validate([
             'code' => ['required', 'string', 'size:64', 'regex:/^[A-Za-z0-9]+$/'],
         ]);
@@ -62,7 +80,17 @@ class ProfileHandoffController extends Controller
         try {
             $handoff = Cache::get($key);
 
-            if (!$handoff) {
+            if (!$handoff || ($handoff['audience'] ?? null) !== 'profiles_reviews') {
+                return response()->json([
+                    'message' => 'The handoff code is invalid, expired, or already used.',
+                ], 410);
+            }
+
+            try {
+                $token = Crypt::decryptString($handoff['token']);
+            } catch (DecryptException) {
+                Cache::forget($key);
+
                 return response()->json([
                     'message' => 'The handoff code is invalid, expired, or already used.',
                 ], 410);
@@ -71,7 +99,7 @@ class ProfileHandoffController extends Controller
             Cache::forget($key);
 
             return response()->json([
-                'token' => $handoff['token'],
+                'token' => $token,
                 'user_id' => $handoff['user_id'],
                 'role' => $handoff['role'],
             ]);

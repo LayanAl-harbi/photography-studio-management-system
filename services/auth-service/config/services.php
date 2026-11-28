@@ -39,4 +39,8 @@ return [
         'url' => env('PROFILES_REVIEWS_SERVICE_URL', 'http://127.0.0.1:8003'),
     ],
 
+    'profile_handoff' => [
+        'secret' => env('PROFILE_HANDOFF_SECRET'),
+    ],
+
 ];
