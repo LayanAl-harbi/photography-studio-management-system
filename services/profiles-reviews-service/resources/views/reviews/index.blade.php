@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -877,14 +876,14 @@ nav {
 
             <div class="mt-5 d-flex gap-4 align-items-center">
                 <div>
-                    <strong style="font:28px Georgia,serif" id="heroAverage">4.9</strong>
+                    <strong style="font:28px Georgia,serif" id="heroAverage">—</strong>
                     <div class="stars star-small">★★★★★</div>
                 </div>
 
                 <div style="height:42px;border-left:1px solid #ccb6a6"></div>
 
                 <div>
-                    <strong style="font:28px Georgia,serif" id="heroCount">06</strong>
+                    <strong style="font:28px Georgia,serif" id="heroCount">00</strong>
                     <div class="small text-secondary">
                         client experiences
                     </div>
@@ -1057,8 +1056,8 @@ nav {
             <div class="notice mt-4">
                 ✦ Only clients with a
                 <strong>completed photography session</strong>
-                can submit a review. This demo includes sample
-                completed bookings for testing.
+                can submit a review. Your completed bookings will appear here after
+                the Booking Service is connected.
             </div>
 
             <div
@@ -1225,7 +1224,7 @@ nav {
     </div>
 
     <div class="small mt-2">
-        Front-end prototype built with Bootstrap 5 · Sample data only
+        Built with Bootstrap 5 · Reviews loaded from the database
     </div>
 </footer>
 
@@ -1236,415 +1235,170 @@ nav {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-const photographers = [
-    {
-        id: 'p1',
-        name: 'Lina Carter',
-        specialty: 'Portraits & Graduation',
-        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=700&q=85&auto=format&fit=crop',
-        theme: ''
-    },
-    {
-        id: 'p2',
-        name: 'Amelia Rose',
-        specialty: 'Weddings & Celebrations',
-        image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=85&auto=format&fit=crop',
-        theme: 'card-blue'
-    },
-    {
-        id: 'p3',
-        name: 'Noah Bennett',
-        specialty: 'Lifestyle & Family',
-        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=85&auto=format&fit=crop',
-        theme: 'card-deep'
-    }
-];
-
-const bookings = [
-    {
-        id: 'BK-1001',
-        label: 'BK-1001 · Graduation session',
-        photographer: 'p1'
-    },
-    {
-        id: 'BK-1002',
-        label: 'BK-1002 · Wedding session',
-        photographer: 'p2'
-    },
-    {
-        id: 'BK-1003',
-        label: 'BK-1003 · Family session',
-        photographer: 'p3'
-    },
-    {
-        id: 'BK-1004',
-        label: 'BK-1004 · Portrait session',
-        photographer: 'p1'
-    }
-];
-
-const seedReviews = [
-    {
-        id: 'r1',
-        bookingId: 'seed1',
-        name: 'Sophia M.',
-        photographer: 'p1',
-        rating: 5,
-        comment: 'Lina made my graduation shoot feel so natural and fun. Every photo was exactly how I imagined it!',
-        date: 'Oct 18, 2026'
-    },
-    {
-        id: 'r2',
-        bookingId: 'seed2',
-        name: 'Emma W.',
-        photographer: 'p2',
-        rating: 5,
-        comment: 'The attention to every little detail was incredible. These pictures will be cherished forever.',
-        date: 'Oct 12, 2026'
-    },
-    {
-        id: 'r3',
-        bookingId: 'seed3',
-        name: 'Olivia R.',
-        photographer: 'p3',
-        rating: 5,
-        comment: 'We felt at ease the entire time. The family portraits are warm, candid, and completely us.',
-        date: 'Sep 29, 2026'
-    },
-    {
-        id: 'r4',
-        bookingId: 'seed4',
-        name: 'Maya T.',
-        photographer: 'p1',
-        rating: 4,
-        comment: 'Wonderful portrait experience and beautiful lighting. I loved the creativity and the final results.',
-        date: 'Sep 22, 2026'
-    },
-    {
-        id: 'r5',
-        bookingId: 'seed5',
-        name: 'Isabella C.',
-        photographer: 'p2',
-        rating: 5,
-        comment: 'Amelia captured the most genuine moments from our celebration. Such a lovely experience!',
-        date: 'Sep 15, 2026'
-    },
-    {
-        id: 'r6',
-        bookingId: 'seed6',
-        name: 'Ava J.',
-        photographer: 'p3',
-        rating: 5,
-        comment: 'Patient, kind, and so talented. Our photos look like little pieces of a beautiful story.',
-        date: 'Sep 02, 2026'
-    }
-];
-
+// UI styling remains in this file. Data comes from Laravel, not localStorage.
 const $ = id => document.getElementById(id);
-
-let rating = 0;
-
-const key = 'atelier_frame_reviews_v1';
-
-let saved = [];
-
-try {
-    const raw = JSON.parse(localStorage.getItem(key) || '[]');
-
-    if (Array.isArray(raw)) {
-        saved = raw.filter(r =>
-            r &&
-            typeof r.comment === 'string' &&
-            typeof r.name === 'string' &&
-            Number.isInteger(r.rating) &&
-            r.rating >= 1 &&
-            r.rating <= 5 &&
-            photographers.some(p => p.id === r.photographer)
-        );
-    }
-} catch(e) {}
-
-let allReviews = () => [...saved, ...seedReviews];
-
-const clean = s => String(s).replace(
-    /[&<>"']/g,
-    c => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[c])
-);
-
+const clean = value => String(value ?? '').replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const starString = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const prettyDate = value => value ? new Date(value).toLocaleDateString('en-US',
+    {month:'short',day:'numeric',year:'numeric'}) : '';
 
-const byId = id => photographers.find(p => p.id === id);
+// Existing showcase portraits and visual design are intentionally unchanged.
+// These are illustrative cards, not verified IDs from Authentication Service.
+const photographers = [
+    {name:'Lina Carter', specialty:'Portraits & Graduation',
+     image:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=700&q=85&auto=format&fit=crop',theme:''},
+    {name:'Amelia Rose', specialty:'Weddings & Celebrations',
+     image:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=85&auto=format&fit=crop',theme:'card-blue'},
+    {name:'Noah Bennett', specialty:'Lifestyle & Family',
+     image:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=85&auto=format&fit=crop',theme:'card-deep'}
+];
 
-const average = id => {
-    const list = allReviews().filter(r => r.photographer === id);
-
-    return list.length
-        ? (
-            list.reduce((a, r) => a + r.rating, 0) / list.length
-          ).toFixed(1)
-        : '—';
-};
+let reviews = @json($reviews);
+let bookings = [];
+let rating = 0;
+let toastTimer;
+const existingIds = new Set(reviews.map(r => Number(r.booking_id)));
 
 function renderPhotographers() {
     $('photographerGrid').innerHTML = photographers.map(p => `
-        <div class="col-md-4">
-            <article class="photographer-card ${p.theme}">
-                <img
-                    src="${p.image}"
-                    alt="${clean(p.name)} portrait"
-                    loading="lazy">
-
-                <div class="px-2 pt-3">
-                    <div class="eyebrow mb-2">
-                        PHOTOGRAPHER PROFILE
-                    </div>
-
-                    <h3 class="name">${clean(p.name)}</h3>
-
-                    <div class="specialty">
-                        ${clean(p.specialty)}
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center card-actions">
-                        <div>
-                            <span class="stars star-small">★★★★★</span>
-                            <span class="ms-1 small">
-                                ${average(p.id)} ·
-                                ${allReviews().filter(r => r.photographer === p.id).length} reviews
-                            </span>
-                        </div>
-
-                        <a
-                            class="text-link"
-                            href="#reviews"
-                            data-filter="${p.id}">
-                            View reviews ↗
-                        </a>
-                    </div>
+        <div class="col-md-4"><article class="photographer-card ${p.theme}">
+            <img src="${p.image}" alt="${clean(p.name)} portrait" loading="lazy">
+            <div class="px-2 pt-3"><div class="eyebrow mb-2">PHOTOGRAPHER PROFILE</div>
+                <h3 class="name">${clean(p.name)}</h3>
+                <div class="specialty">${clean(p.specialty)}</div>
+                <div class="d-flex justify-content-between align-items-center card-actions">
+                    <div><span class="stars star-small">★★★★★</span>
+                        <span class="ms-1 small">Featured photographer</span></div>
+                    <a class="text-link" href="#reviews">View reviews ↗</a>
                 </div>
-            </article>
-        </div>
-    `).join('');
+            </div>
+        </article></div>`).join('');
+}
 
-    document.querySelectorAll('[data-filter]').forEach(a =>
-        a.addEventListener('click', () => {
-            $('reviewFilter').value = a.dataset.filter;
-            renderReviews();
-        })
-    );
+function populateFilter() {
+    const ids = [...new Set(reviews.map(r => Number(r.photographer_id)))].sort((a,b)=>a-b);
+    const current = $('reviewFilter').value;
+    $('reviewFilter').innerHTML = '<option value="all">All photographers</option>';
+    ids.forEach(id => $('reviewFilter').add(new Option(`Photographer #${id}`, String(id))));
+    if ([...$('reviewFilter').options].some(o => o.value === current)) $('reviewFilter').value = current;
 }
 
 function renderReviews() {
-    let list = allReviews();
-
-    const pid = $('reviewFilter').value;
+    const p = $('reviewFilter').value;
     const stars = $('starFilter').value;
-
-    if (pid !== 'all') {
-        list = list.filter(r => r.photographer === pid);
-    }
-
-    if (stars !== 'all') {
-        list = list.filter(r => r.rating === Number(stars));
-    }
-
-    $('reviewGrid').innerHTML = list.length
-        ? list.map((r, i) => `
-            <div class="col-md-6 col-lg-4">
-                <article class="review-card ${i % 2 ? 'alt-rotate' : ''}">
-                    <div
-                        class="stars mb-3"
-                        aria-label="${r.rating} out of 5 stars">
-                        ${starString(r.rating)}
-                    </div>
-
-                    <p>“${clean(r.comment)}”</p>
-
-                    <div class="review-meta">
-                        <div>
-                            <div class="review-name">
-                                ${clean(r.name)}
-                            </div>
-
-                            <div class="review-for">
-                                for ${clean(byId(r.photographer).name)}
-                            </div>
-                        </div>
-
-                        <div class="review-date">
-                            ${clean(r.date)}
-                        </div>
-                    </div>
-                </article>
-            </div>
-        `).join('')
-        : '<div class="col-12"><div class="empty">No reviews match these filters. Try another photographer or rating.</div></div>';
-
-    $('heroCount').textContent =
-        String(allReviews().length).padStart(2, '0');
-
-    $('heroAverage').textContent =
-        (
-            allReviews().reduce((a, r) => a + r.rating, 0)
-            / allReviews().length
-        ).toFixed(1);
+    const list = reviews.filter(r => (p === 'all' || Number(r.photographer_id) === Number(p)) &&
+        (stars === 'all' || Number(r.rating) === Number(stars)));
+    $('reviewGrid').innerHTML = list.length ? list.map((r,i) => `
+        <div class="col-md-6 col-lg-4"><article class="review-card ${i%2?'alt-rotate':''}">
+            <div class="stars mb-3" aria-label="${Number(r.rating)} out of 5 stars">${starString(Number(r.rating))}</div>
+            <p>“${clean(r.comment)}”</p>
+            <div class="review-meta"><div>
+                <div class="review-name">Client #${clean(r.client_user_id)}</div>
+                <div class="review-for">for Photographer #${clean(r.photographer_id)}</div>
+            </div><div class="review-date">${clean(prettyDate(r.created_at))}</div></div>
+        </article></div>`).join('') :
+        '<div class="col-12"><div class="empty">No reviews match these filters. Try another photographer or rating.</div></div>';
+    $('heroCount').textContent = String(reviews.length).padStart(2,'0');
+    $('heroAverage').textContent = reviews.length ?
+        (reviews.reduce((total,r)=>total+Number(r.rating),0)/reviews.length).toFixed(1) : '—';
 }
 
-photographers.forEach(p =>
-    $('reviewFilter').add(new Option(p.name, p.id))
-);
+function populateBookings() {
+    const select = $('bookingSelect');
+    select.innerHTML = '<option value="">Select your booking</option>';
+    bookings.filter(b => !existingIds.has(Number(b.id))).forEach(b =>
+        select.add(new Option(`Booking #${b.id} · Completed session`,String(b.id))));
+    if (!bookings.length) select.options[0].text = 'No completed bookings available';
+}
 
-bookings.forEach(b =>
-    $('bookingSelect').add(new Option(b.label, b.id))
-);
+// The Laravel endpoint uses the server-side auth_token; no token is exposed in JS.
+async function loadBookings() {
+    try {
+        const response = await fetch('{{ url('/reviews/available-bookings') }}',
+            {headers:{Accept:'application/json'}, credentials:'same-origin'});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Could not load bookings.');
+        bookings = Array.isArray(data) ? data : [];
+    } catch (error) {
+        bookings = [];
+        console.warn(error.message);
+    }
+    populateBookings();
+}
 
 $('bookingSelect').addEventListener('change', () => {
-    const b = bookings.find(
-        x => x.id === $('bookingSelect').value
-    );
-
-    $('photographerSelect').innerHTML = b
-        ? `<option value="${b.photographer}">${byId(b.photographer).name}</option>`
-        : '<option value="">Select a completed booking first</option>';
+    const b = bookings.find(x => String(x.id) === $('bookingSelect').value);
+    $('photographerSelect').innerHTML = b ?
+        `<option value="${Number(b.photographer_id)}">Photographer #${Number(b.photographer_id)}</option>` :
+        '<option value="">Select a completed booking first</option>';
 });
+$('reviewFilter').addEventListener('change',renderReviews);
+$('starFilter').addEventListener('change',renderReviews);
 
-$('reviewFilter').addEventListener('change', renderReviews);
-$('starFilter').addEventListener('change', renderReviews);
+document.querySelectorAll('.rating-button').forEach(button => button.addEventListener('click', () => {
+    rating = Number(button.dataset.value);
+    document.querySelectorAll('.rating-button').forEach(star => {
+        const value = Number(star.dataset.value);
+        star.classList.toggle('selected',value<=rating);
+        star.setAttribute('aria-pressed',String(value===rating));
+    });
+    $('ratingLabel').textContent = `${rating} out of 5 stars`;
+}));
 
-const resetBtn = $('resetFilters');
+$('reviewForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const booking = bookings.find(b => String(b.id) === $('bookingSelect').value);
+    const comment = $('comment').value.trim();
+    if (!booking) return notify('Select a verified completed booking first.');
+    if (!rating) return notify('Choose a star rating first.');
+    if ($('clientName').value.trim().length<2 || comment.length<10)
+        return notify('Please enter a name and a comment of at least 10 characters.');
+    if (existingIds.has(Number(booking.id))) return notify('This booking has already been reviewed.');
 
-if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-        $('reviewFilter').value = 'all';
+    const submit = event.target.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+        const response = await fetch('{{ url('/reviews/submit') }}', {
+            method:'POST', credentials:'same-origin',
+            headers:{'Content-Type':'application/json','Accept':'application/json',
+                     'X-CSRF-TOKEN':'{{ csrf_token() }}'},
+            body:JSON.stringify({booking_id:Number(booking.id),
+                photographer_id:Number(booking.photographer_id),rating,comment})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Review could not be saved.');
+        reviews.unshift(result);
+        existingIds.add(Number(result.booking_id));
+        populateFilter();
+        $('reviewFilter').value = String(result.photographer_id);
         $('starFilter').value = 'all';
         renderReviews();
-    });
-}
-
-document.querySelectorAll('.rating-button').forEach(b =>
-    b.addEventListener('click', () => {
-        rating = Number(b.dataset.value);
-
-        document.querySelectorAll('.rating-button').forEach(x => {
-            x.classList.toggle(
-                'selected',
-                Number(x.dataset.value) <= rating
-            );
-
-            x.setAttribute(
-                'aria-pressed',
-                Number(x.dataset.value) === rating
-                    ? 'true'
-                    : 'false'
-            );
+        event.target.reset();
+        rating=0;
+        document.querySelectorAll('.rating-button').forEach(x=>{
+            x.classList.remove('selected'); x.setAttribute('aria-pressed','false');
         });
-
-        $('ratingLabel').textContent =
-            rating + ' out of 5 stars';
-    })
-);
-
-let toastTimer;
-
-$('reviewForm').addEventListener('submit', e => {
-    e.preventDefault();
-
-    const booking = bookings.find(
-        b => b.id === $('bookingSelect').value
-    );
-
-    const name = $('clientName').value.trim();
-    const comment = $('comment').value.trim();
-
-    if (!booking) {
-        notify('Select a completed booking first.');
-        return;
-    }
-
-    if (!rating) {
-        notify('Choose a star rating first.');
-        return;
-    }
-
-    if (name.length < 2 || comment.length < 10) {
-        notify('Please enter a name and a comment of at least 10 characters.');
-        return;
-    }
-
-    if (saved.some(r => r.bookingId === booking.id)) {
-        notify('This booking already has a submitted review.');
-        return;
-    }
-
-    saved.unshift({
-        id: 'review-' + Date.now(),
-        bookingId: booking.id,
-        name,
-        photographer: booking.photographer,
-        rating,
-        comment,
-        date: new Date().toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-        })
-    });
-
-    try {
-        localStorage.setItem(key, JSON.stringify(saved));
-    } catch(e) {
-        notify('Review added for this session, but browser storage is unavailable.');
-    }
-
-    renderPhotographers();
-
-    $('reviewFilter').value = booking.photographer;
-    $('starFilter').value = 'all';
-
-    renderReviews();
-
-    e.target.reset();
-
-    $('photographerSelect').innerHTML =
-        '<option value="">Select a completed booking first</option>';
-
-    rating = 0;
-
-    document.querySelectorAll('.rating-button').forEach(x => {
-        x.classList.remove('selected');
-        x.setAttribute('aria-pressed', 'false');
-    });
-
-    $('ratingLabel').textContent = 'Choose your stars';
-
-    notify('Thank you! Your review has been published.');
-
-    $('reviews').scrollIntoView({
-        behavior: 'smooth'
-    });
+        $('ratingLabel').textContent='Choose your stars';
+        $('photographerSelect').innerHTML='<option value="">Select a completed booking first</option>';
+        populateBookings();
+        notify('Thank you! Your review has been published.');
+        $('reviews').scrollIntoView({behavior:'smooth'});
+    } catch(error) {notify(error.message || 'Could not save review. Please try again.');}
+    finally {submit.disabled=false;}
 });
 
-function notify(s) {
-    const t = $('toast');
-
-    t.textContent = s;
-    t.style.display = 'block';
-
+function notify(message) {
+    const toast = $('toast');
+    toast.textContent=message; toast.style.display='block';
     clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-        t.style.display = 'none';
-    }, 3600);
+    toastTimer=setTimeout(()=>toast.style.display='none',3600);
 }
 
 renderPhotographers();
+populateFilter();
 renderReviews();
+loadBookings();
 </script>
 
 </body>

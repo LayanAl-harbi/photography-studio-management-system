@@ -43,3 +43,7 @@ Route::post('/auth/handoff', [
     \App\Http\Controllers\AuthHandoffController::class,
     'receive'
 ])->name('auth.handoff');
+
+// Secure browser endpoints: token stays in Laravel Session.
+Route::get('/reviews/available-bookings', [ReviewPageController::class, 'availableBookings']);
+Route::post('/reviews/submit', [ReviewPageController::class, 'submit']);
