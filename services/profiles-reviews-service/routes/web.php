@@ -1,8 +1,10 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReviewPageController;
 use App\Http\Controllers\ProfilePageController;
+use App\Http\Controllers\LogoutPageController;
 
 // Home
 Route::get('/', function () {
@@ -45,5 +47,18 @@ Route::post('/auth/handoff', [
 ])->name('auth.handoff');
 
 // Secure browser endpoints: token stays in Laravel Session.
-Route::get('/reviews/available-bookings', [ReviewPageController::class, 'availableBookings']);
-Route::post('/reviews/submit', [ReviewPageController::class, 'submit']);
+Route::get('/reviews/available-bookings', [
+    ReviewPageController::class,
+    'availableBookings'
+]);
+
+Route::post('/reviews/submit', [
+    ReviewPageController::class,
+    'submit'
+]);
+
+// Logout via Authentication Service; keep the bearer token server-side.
+Route::post('/logout', [
+    LogoutPageController::class,
+    'logout'
+])->name('auth.logout');

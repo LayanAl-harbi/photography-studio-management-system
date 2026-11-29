@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -45,9 +45,9 @@ h1, h2, h3, h4, .serif {
     overflow: hidden;
 }
 
-nav {
+.site .navbar {
     background: var(--blue);
-    padding: 16px 5%;
+    padding: 16px clamp(20px, 4vw, 72px);
     min-height: 80px;
 }
 
@@ -836,13 +836,20 @@ nav {
                     <a class="nav-link" href="#reviews">Client reviews</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#write-review">Leave a review</a>
-                </li>
-                <li class="nav-item">
                     <a class="nav-link nav-btn" href="#write-review">
                         RATE YOUR SESSION ↗
                     </a>
                 </li>
+                @if(session()->has('auth_token'))
+                <li class="nav-item">
+                    <form method="POST" action="{{ route('auth.logout') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="nav-link nav-btn bg-transparent">
+                            LOGOUT
+                        </button>
+                    </form>
+                </li>
+                @endif
             </ul>
         </div>
     </div>
@@ -1028,12 +1035,6 @@ nav {
         </div>
     </div>
 
-    <a
-        href="#write-review"
-        class="btn"
-        style="background:#c9def6;border-radius:28px;padding:12px 42px;color:#503223;font-size:12px">
-        Tell us your story ↗
-    </a>
 </section>
 
 <section class="section soft-blue" id="write-review">
