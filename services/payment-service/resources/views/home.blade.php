@@ -16,7 +16,7 @@
             Browse curated photography packages, meet our studio artists, explore live studio insights, and book your next memorable session effortlessly.
           </p>
           <div class="d-flex flex-wrap gap-3">
-            <a href="{{ url('/') }}" class="btn rounded-pill px-5 py-3 fw-semibold fs-6" style="background-color:#583522; color:#fff;">Book a Session →</a>
+            <a href="{{ url('/cart') }}" class="btn rounded-pill px-5 py-3 fw-semibold fs-6" style="background-color:#583522; color:#fff;">Book a Session →</a>
             <a href="#insights" class="btn rounded-pill px-5 py-3 fw-semibold fs-6" style="border:1px solid #a58c7d; color:#583522;">Explore Studio Stats</a>
           </div>
         </div>
@@ -115,7 +115,7 @@
             </div>
             <p class="small text-secondary mb-4">Completed &amp; scheduled sessions per artist.</p>
             <div id="photographersChartContainer" class="my-auto"></div>
-            <div class="pt-3 mt-3 border-top"><a href="{{ url('/') }}" class="fw-bold text-decoration-none small border-bottom pb-1" style="color:#4f3324;">Reserve a photographer →</a></div>
+            <div class="pt-3 mt-3 border-top"><a href="{{ url('/cart') }}" class="fw-bold text-decoration-none small border-bottom pb-1" style="color:#4f3324;">Reserve a photographer →</a></div>
           </div>
         </div>
       </div>
@@ -130,7 +130,7 @@
           <div class="text-uppercase fw-bold mb-2" style="letter-spacing:3px; font-size:12px; color:#927460;">CURATED SESSIONS</div>
           <h2 class="display-3 fw-normal" style="font-family:'Playfair Display',serif; color:#583522; line-height:1.08;">Signature <em style="color:#8c5c43;">packages</em></h2>
           <p class="mt-4 fs-5" style="color:#6e5b4f; line-height:1.8;">Each package includes high-resolution edited frames and personalized studio guidance.</p>
-          <a href="{{ url('/') }}" class="btn rounded-pill px-5 py-3 fw-semibold fs-6 mt-3" style="background-color:#583522; color:#fff;">Select Package &amp; Book →</a>
+          <a href="{{ url('/cart') }}" class="btn rounded-pill px-5 py-3 fw-semibold fs-6 mt-3" style="background-color:#583522; color:#fff;">Select Package &amp; Book →</a>
         </div>
         <div class="col-lg-7">
           <div class="card rounded-0 border-2 p-4 p-md-5" style="background-color:#fffcf8; border-color:#583522; box-shadow:6px 6px 0 #c9def6;">

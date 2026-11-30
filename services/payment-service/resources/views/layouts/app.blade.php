@@ -12,7 +12,7 @@
   <!-- Shared Navigation Bar Across All Pages -->
   <nav class="navbar navbar-expand-lg border-bottom px-4 px-md-5 py-3" style="background-color:#c9def6; border-color:#583522 !important; min-height:80px;">
     <div class="container-fluid px-0">
-      <a href="{{ url('/home') }}" class="navbar-brand text-decoration-none py-0">
+      <a href="{{ url('/') }}" class="navbar-brand text-decoration-none py-0">
         <span class="d-block fst-italic lh-1" style="font-family:'Playfair Display',Georgia,serif; font-size:29px; color:#583522;">Atelier Frame</span>
         <span class="d-block fw-semibold text-uppercase mt-1" style="font-size:9px; letter-spacing:3px; color:#463a35;">PHOTOGRAPHY STUDIO</span>
       </a>
@@ -21,12 +21,12 @@
       </button>
       <div class="collapse navbar-collapse justify-content-end" id="mainNav">
         <ul class="navbar-nav align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
-          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/home') }}">Home</a></li>
-          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/home#insights') }}">Studio Insights</a></li>
-          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/home#photographers') }}">Photographers</a></li>
-          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/home#packages') }}">Packages</a></li>
-          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/home#reviews') }}">Client Reviews</a></li>
-          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/') }}">Cart</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/#insights') }}">Studio Insights</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/#photographers') }}">Photographers</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/#packages') }}">Packages</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/#reviews') }}">Client Reviews</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-uppercase small" style="letter-spacing:1.2px; color:#463a35;" href="{{ url('/cart') }}">Cart</a></li>
           <li class="nav-item" id="authLoginItem">
             <a class="btn btn-sm rounded-0 fw-bold text-uppercase px-3 py-2" style="background-color:#fffcf8; border:1px solid #816451; color:#463a35; letter-spacing:1px; font-size:11px;" href="http://127.0.0.1:8002/login">LOG IN ↗</a>
           </li>
@@ -43,7 +43,7 @@
 
   <!-- Shared Powder Blue Footer -->
   <footer class="border-top border-2 px-4 py-5 text-center mt-auto" style="background-color:#c9def6; border-color:#583522 !important;">
-    <a class="text-decoration-none d-inline-block" href="{{ url('/home') }}">
+    <a class="text-decoration-none d-inline-block" href="{{ url('/') }}">
       <span class="d-block fst-italic lh-1" style="font-family:'Playfair Display',Georgia,serif; font-size:33px; color:#583522;">Atelier Frame</span>
       <span class="d-block fw-semibold text-uppercase mt-2" style="font-size:9px; letter-spacing:3px; color:#463a35;">PHOTOGRAPHY STUDIO</span>
     </a>
