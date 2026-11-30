@@ -5,7 +5,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Middleware\RoleMiddleware;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->away('http://localhost:8000/dashboard');
 });
 
 
