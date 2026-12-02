@@ -25,7 +25,7 @@
 
             <div id="responseMessage"></div>
 
-            <form id="registerForm">
+            <form id="registerForm" method="POST" action="/api/register">
 
                 <div class="mb-3">
                     <label for="name" class="form-label">Full Name</label>

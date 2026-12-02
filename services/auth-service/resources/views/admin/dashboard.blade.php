@@ -220,12 +220,36 @@
     </section>
 
     <section id="section-payments" role="tabpanel" aria-label="Payments" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">Payments</h3><p class="text-muted mb-0">Payment management will be available after the service API is ready for secure access.</p></div>
-        <div class="card border-0 shadow-sm"><div class="card-body py-5 text-center">
-            <span class="badge bg-secondary-subtle text-secondary mb-3">Pending secure integration</span>
-            <h5 class="fw-bold">Payment data is not connected</h5>
-            <p class="text-muted mb-0">Payment records, details, statistics, and processing are not loaded here.</p>
-        </div></div>
+        <div class="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h3 class="fw-bold mb-1">Payments</h3>
+                <p class="text-muted mb-0">Payment records from the Payment Service.</p>
+            </div>
+            <button type="button" class="btn btn-outline-dark" id="retry-payments-button">Retry</button>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div id="payments-feedback" class="alert alert-light border mb-0" role="status" aria-live="polite">
+                    Open this section to load payments.
+                </div>
+                <div class="table-responsive" id="payments-table-container" hidden>
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Transaction ID</th>
+                                <th scope="col">Booking ID</th>
+                                <th scope="col">Client ID</th>
+                                <th scope="col">Amount</th>
+                                <th scope="col">Payment Method</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Payment Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </section>
 
     <section id="section-reviews" role="tabpanel" aria-label="Reviews" hidden>
@@ -378,6 +402,8 @@ const AUTH_API = 'http://127.0.0.1:8002/api';
 let accounts = [];
 let reviewsLoading = false;
 let reviewsLoaded = false;
+let paymentsLoading = false;
+let paymentsLoaded = false;
 
 async function authorizeAdminPage() {
     const token = getToken();
@@ -688,6 +714,105 @@ async function loadReviews(forceRefresh = false) {
     }
 }
 
+function showPaymentsFeedback(message, type = 'light') {
+    const feedback = document.getElementById('payments-feedback');
+    feedback.className = `alert alert-${type} border mb-0`;
+    feedback.textContent = message;
+    feedback.hidden = false;
+    document.getElementById('payments-table-container').hidden = true;
+}
+
+function paymentAmount(value) {
+    if (value === null || value === undefined || value === '') return '—';
+    const amount = Number(value);
+    return Number.isFinite(amount) ? amount.toFixed(2) : escapeHTML(String(value));
+}
+
+async function loadPayments(forceRefresh = false) {
+    if (paymentsLoading || (paymentsLoaded && !forceRefresh)) return;
+
+    paymentsLoading = true;
+    const retryButton = document.getElementById('retry-payments-button');
+    const tableBody = document.getElementById('payments-table-body');
+    const requestController = new AbortController();
+    const timeoutId = setTimeout(() => requestController.abort(), 7000);
+
+    retryButton.disabled = true;
+    retryButton.textContent = 'Loading...';
+    tableBody.replaceChildren();
+    showPaymentsFeedback('Loading payments...', 'light');
+
+    try {
+        const response = await fetch(`${AUTH_API}/admin/payments`, {
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${getToken()}`
+            },
+            signal: requestController.signal
+        });
+
+        if (response.status === 401) {
+            sessionStorage.removeItem('auth_token');
+            sessionStorage.removeItem('user');
+            window.location.replace('/login');
+            return;
+        }
+
+        if (response.status === 403) {
+            showPaymentsFeedback('You do not have permission to view payments.', 'danger');
+            return;
+        }
+
+        if (response.status === 503) {
+            showPaymentsFeedback('The Payment Service is unavailable. Check that it is running, then retry.', 'warning');
+            return;
+        }
+
+        if (!response.ok) {
+            showPaymentsFeedback('Payments could not be loaded. Please retry.', 'danger');
+            return;
+        }
+
+        const payments = await response.json().catch(() => null);
+        if (!Array.isArray(payments) || !payments.every(payment => payment && typeof payment === 'object' && !Array.isArray(payment))) {
+            showPaymentsFeedback('The Payment Service returned data in an unexpected format.', 'danger');
+            return;
+        }
+
+        paymentsLoaded = true;
+
+        if (payments.length === 0) {
+            showPaymentsFeedback('There are currently no payment records.', 'light');
+            return;
+        }
+
+        tableBody.innerHTML = payments.map(payment => `
+            <tr>
+                <td>${reviewField(payment.transaction_id)}</td>
+                <td>${reviewField(payment.booking_id)}</td>
+                <td>${reviewField(payment.client_id)}</td>
+                <td class="text-nowrap">${paymentAmount(payment.amount)}</td>
+                <td>${reviewField(payment.payment_method)}</td>
+                <td>${reviewField(payment.status)}</td>
+                <td class="text-nowrap">${reviewCreatedDate(payment.payment_date)}</td>
+            </tr>
+        `).join('');
+
+        document.getElementById('payments-feedback').hidden = true;
+        document.getElementById('payments-table-container').hidden = false;
+    } catch (error) {
+        const message = error.name === 'AbortError'
+            ? 'The payment request timed out. The Payment Service may be unavailable; please retry.'
+            : 'Could not connect to the Auth Service. Please retry.';
+        showPaymentsFeedback(message, 'warning');
+    } finally {
+        clearTimeout(timeoutId);
+        paymentsLoading = false;
+        retryButton.disabled = false;
+        retryButton.textContent = 'Retry';
+    }
+}
+
 function renderAccounts() {
     const tbody = document.getElementById('accounts-table-body');
 
@@ -860,11 +985,15 @@ document.querySelectorAll('[data-dashboard-section]').forEach(button => {
         const section = button.dataset.dashboardSection;
         openDashboardSection(section);
         if (section === 'reviews') loadReviews();
+        if (section === 'payments') loadPayments();
     });
 });
 
 document.getElementById('retry-reviews-button')
     .addEventListener('click', () => loadReviews(true));
+
+document.getElementById('retry-payments-button')
+    .addEventListener('click', () => loadPayments(true));
 
 document.getElementById('logout-button')
     .addEventListener('click', logoutAdmin);

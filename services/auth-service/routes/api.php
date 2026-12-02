@@ -9,6 +9,7 @@ use App\Http\Controllers\API\Auth\ProfileHandoffController;
 use App\Http\Controllers\API\Admin\PhotographerController;
 use App\Http\Controllers\API\Admin\UserController;
 use App\Http\Controllers\API\Admin\ReviewsIntegrationController;
+use App\Http\Controllers\API\Admin\PaymentsIntegrationController;
 
 Route::post('/register', [RegisterController::class, 'register']);
 Route::post('/login', [LoginController::class, 'login']);
@@ -49,4 +50,7 @@ Route::patch('/admin/users/{id}/status', [UserController::class, 'updateStatus']
     ->middleware(['auth:sanctum', 'role:admin']);
 
 Route::get('/admin/reviews', [ReviewsIntegrationController::class, 'index'])
+    ->middleware(['auth:sanctum', 'role:admin']);
+
+Route::get('/admin/payments', [PaymentsIntegrationController::class, 'index'])
     ->middleware(['auth:sanctum', 'role:admin']);

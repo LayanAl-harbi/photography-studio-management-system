@@ -39,6 +39,10 @@ return [
         'url' => env('PROFILES_REVIEWS_SERVICE_URL', 'http://127.0.0.1:8003'),
     ],
 
+    'payment_service' => [
+        'url' => env('PAYMENT_SERVICE_URL', 'http://127.0.0.1:8000'),
+    ],
+
     'profile_handoff' => [
         'secret' => env('PROFILE_HANDOFF_SECRET'),
     ],
