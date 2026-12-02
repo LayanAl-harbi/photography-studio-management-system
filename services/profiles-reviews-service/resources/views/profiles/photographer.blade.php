@@ -602,6 +602,11 @@
                 <div class="photographer-panel">
 
                     <div class="photographer-image">
+@php($image = $profile?->profile_image)
+                            @if($image && (preg_match('~^https?://~i', $image) || (str_starts_with($image, '/') && !str_starts_with($image, '//'))))
+                                <img src="{{ $image }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
+                            @else
+
 
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -617,6 +622,7 @@
                             <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
 
                         </svg>
+                        @endif
 
                     </div>
 
@@ -627,13 +633,15 @@
                         </div>
 
                         <h2 class="photographer-name">
-                            Photographer #{{ $id }}
+                            {{ $user['name'] ?? ('Photographer #'.$id) }}
                         </h2>
 
                         <div class="photographer-id">
                             Photographer ID: {{ $id }}
                         </div>
 
+                        @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+                        @if($isOwner)<a class="text-link" href="{{ route('profile.edit') }}">Edit Profile</a>@endif
                         <div class="profile-rating">
 
                             @if($reviews->count() > 0)

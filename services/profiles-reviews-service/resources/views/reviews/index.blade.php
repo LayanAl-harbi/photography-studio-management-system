@@ -842,6 +842,11 @@ h1, h2, h3, h4, .serif {
                 </li>
                 @if(session()->has('auth_token'))
                 <li class="nav-item">
+                    <a class="nav-link nav-btn" href="{{ route('profile.me') }}">
+                        MY PROFILE
+                    </a>
+                </li>
+                <li class="nav-item">
                     <form method="POST" action="{{ route('auth.logout') }}" class="m-0">
                         @csrf
                         <button type="submit" class="nav-link nav-btn bg-transparent">
@@ -1129,7 +1134,7 @@ h1, h2, h3, h4, .serif {
                         </select>
 
                         <div class="form-text">
-                            Automatically selected based on your booking.
+                            Automatically selected based on your booking. <a id="bookingPhotographerLink" hidden>View photographer profile</a>
                         </div>
                     </div>
 
@@ -1244,16 +1249,8 @@ const starString = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 const prettyDate = value => value ? new Date(value).toLocaleDateString('en-US',
     {month:'short',day:'numeric',year:'numeric'}) : '';
 
-// Existing showcase portraits and visual design are intentionally unchanged.
-// These are illustrative cards, not verified IDs from Authentication Service.
-const photographers = [
-    {name:'Lina Carter', specialty:'Portraits & Graduation',
-     image:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=700&q=85&auto=format&fit=crop',theme:''},
-    {name:'Amelia Rose', specialty:'Weddings & Celebrations',
-     image:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=85&auto=format&fit=crop',theme:'card-blue'},
-    {name:'Noah Bennett', specialty:'Lifestyle & Family',
-     image:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=85&auto=format&fit=crop',theme:'card-deep'}
-];
+const photographers = @json($photographers);
+const photographerBase = @json(url("/photographer/profile"));
 
 let reviews = @json($reviews);
 let bookings = [];
@@ -1262,19 +1259,18 @@ let toastTimer;
 const existingIds = new Set(reviews.map(r => Number(r.booking_id)));
 
 function renderPhotographers() {
-    $('photographerGrid').innerHTML = photographers.map(p => `
-        <div class="col-md-4"><article class="photographer-card ${p.theme}">
-            <img src="${p.image}" alt="${clean(p.name)} portrait" loading="lazy">
+    $('photographerGrid').innerHTML = photographers.length ? photographers.map(p => {
+        const image = /^(https?:\/\/|\/(?!\/))/i.test(p.profile_image || '') ? p.profile_image : '';
+        return `<div class="col-md-4"><article class="photographer-card">
+            ${image ? `<img src="${clean(image)}" alt="${clean(p.name)} portrait" loading="lazy">` : ''}
             <div class="px-2 pt-3"><div class="eyebrow mb-2">PHOTOGRAPHER PROFILE</div>
                 <h3 class="name">${clean(p.name)}</h3>
-                <div class="specialty">${clean(p.specialty)}</div>
                 <div class="d-flex justify-content-between align-items-center card-actions">
-                    <div><span class="stars star-small">★★★★★</span>
-                        <span class="ms-1 small">Featured photographer</span></div>
-                    <a class="text-link" href="#reviews">View reviews ↗</a>
+                    <div>${p.average_rating == null ? 'No ratings yet' : Number(p.average_rating).toFixed(1) + ' / 5'}</div>
+                    <a class="text-link" href="${photographerBase}/${Number(p.id)}">View profile ↗</a>
                 </div>
-            </div>
-        </article></div>`).join('');
+            </div></article></div>`;
+    }).join('') : '<div class="col-12"><div class="empty">No verified photographer profiles available yet.</div></div>';
 }
 
 function populateFilter() {
@@ -1296,7 +1292,7 @@ function renderReviews() {
             <p>“${clean(r.comment)}”</p>
             <div class="review-meta"><div>
                 <div class="review-name">Client #${clean(r.client_user_id)}</div>
-                <div class="review-for">for Photographer #${clean(r.photographer_id)}</div>
+                <div class="review-for">for <a href="${photographerBase}/${Number(r.photographer_id)}">Photographer #${clean(r.photographer_id)}</a></div>
             </div><div class="review-date">${clean(prettyDate(r.created_at))}</div></div>
         </article></div>`).join('') :
         '<div class="col-12"><div class="empty">No reviews match these filters. Try another photographer or rating.</div></div>';
@@ -1330,6 +1326,8 @@ async function loadBookings() {
 
 $('bookingSelect').addEventListener('change', () => {
     const b = bookings.find(x => String(x.id) === $('bookingSelect').value);
+    $('bookingPhotographerLink').hidden = !b;
+    if (b) $('bookingPhotographerLink').href = `${photographerBase}/${Number(b.photographer_id)}`;
     $('photographerSelect').innerHTML = b ?
         `<option value="${Number(b.photographer_id)}">Photographer #${Number(b.photographer_id)}</option>` :
         '<option value="">Select a completed booking first</option>';
