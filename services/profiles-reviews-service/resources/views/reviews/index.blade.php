@@ -800,6 +800,35 @@ h1, h2, h3, h4, .serif {
         margin: 25px auto 37px;
     }
 }
+
+/* Refined hero and continuous horizontal film strip */
+.hero { background: #faf7f1; }
+.hero h1 { font-size: clamp(38px, 4.6vw, 68px); max-width: 690px; }
+.hero-art { isolation: isolate; }
+.hero-art::before { content: ''; position: absolute; inset: 8% 10% 3% 5%; background: #c9def6; border-radius: 48% 48% 8% 8%; z-index: -1; }
+.photo-big { width: 66%; height: 350px; border: 8px solid #fff; border-radius: 48% 48% 3px 3px; transform: none; }
+.photo-small { right: 0; bottom: 0; width: 45%; transform: rotate(-7deg); }
+.stamp { left: 3%; bottom: 0; background: #f0e5d7; }
+ .film-strip { padding: 12px 0; background: #c9def6; border-block: 1px solid #b4cce4; }
+.film-window { overflow: hidden; background: #583522; padding: 26px 0; position: relative; border-block: 3px solid #89654d; }
+.film-window::before, .film-window::after { content: ''; position: absolute; left: 0; right: 0; height: 12px; background: repeating-linear-gradient(90deg,#c9def6 0 13px,transparent 13px 27px); z-index: 1; }
+.film-window::before { top: 6px; }
+.film-window::after { bottom: 6px; }
+.film-track { display: flex; width: max-content; animation: film-scroll 52s linear infinite; }
+.film-group { display: flex; flex-shrink: 0; }
+.film-frame { position: relative; flex: none; width: clamp(200px, 19vw, 320px); height: clamp(160px, 15vw, 230px); margin: 0; padding: 0 5px; }
+.film-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; border-radius: 7px; border: 2px solid #d9c3aa; }
+.film-frame figcaption { position: absolute; bottom: 9px; left: 14px; padding: 5px 10px; background: #c9def6; color: #34241e; font-size: 11px; font-weight: 600; }
+.film-strip:hover .film-track, .film-strip:focus-within .film-track { animation-play-state: paused; }
+@keyframes film-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.review-area .review-card { transition: transform .28s ease, box-shadow .28s ease; }
+@media (hover: hover) and (pointer: fine) {
+    .review-area .review-card:hover { transform: translateY(-7px) rotate(0) scale(1.025); box-shadow: 9px 11px 0 #a9c9e9; z-index: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .review-area .review-card { transition: none; } .review-area .review-card:hover { transform: none; } }
+@media (max-width: 991px) { .photo-big { height: 270px; } .hero-art { margin-top: 12px; } }
+@media (prefers-reduced-motion: reduce) { .film-track { animation: none; } .film-window { overflow-x: auto; } }
+
 </style>
 </head>
 
@@ -830,9 +859,6 @@ h1, h2, h3, h4, .serif {
                     <a class="nav-link" href="#home">Home</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#photographers">Photographers</a>
-                </li>
-                <li class="nav-item">
                     <a class="nav-link" href="#reviews">Client reviews</a>
                 </li>
                 <li class="nav-item">
@@ -854,6 +880,10 @@ h1, h2, h3, h4, .serif {
                         </button>
                     </form>
                 </li>
+                @else
+                <li class="nav-item">
+                    <a class="nav-link nav-btn" href="{{ rtrim(config('services.auth_service.url') ?: 'http://127.0.0.1:8002', '/') . '/login' }}">LOGIN</a>
+                </li>
                 @endif
             </ul>
         </div>
@@ -861,32 +891,31 @@ h1, h2, h3, h4, .serif {
 </nav>
 
 <header class="hero">
-    <div class="row align-items-center gy-4">
-        <div class="col-lg-6">
+    <div class="row align-items-center justify-content-center gy-4">
+        <div class="col-lg-8 text-center">
             <div class="eyebrow mb-3">
-                THE STORIES BEHIND THE LENS ✦
+                CLIENT STORIES &amp; REVIEWS ✦
             </div>
 
-            <h1>
-                Every frame <em>tells a beautiful story.</em>
+            <h1 class="mx-auto">
+                Every story deserves to be <em>remembered beautifully.</em>
             </h1>
 
-            <p class="hero-copy my-4">
-                Meet the artists who turn your moments into memories.
-                Discover their work, read real client experiences,
-                and share the magic of your own session.
+            <p class="hero-copy my-4 mx-auto">
+                Read what our clients say about their photography sessions,
+                and share your own experience with Atelier Frame.
             </p>
 
-            <div class="d-flex flex-wrap gap-2">
-                <a href="#photographers" class="btn btn-brown">
-                    Explore photographers →
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="#reviews" class="btn btn-brown">
+                    Read Reviews →
                 </a>
                 <a href="#write-review" class="btn btn-outline-brown">
                     Share your experience
                 </a>
             </div>
 
-            <div class="mt-5 d-flex gap-4 align-items-center">
+            <div class="mt-5 d-flex gap-4 align-items-center justify-content-center">
                 <div>
                     <strong style="font:28px Georgia,serif" id="heroAverage">—</strong>
                     <div class="stars star-small">★★★★★</div>
@@ -903,51 +932,33 @@ h1, h2, h3, h4, .serif {
             </div>
         </div>
 
-        <div class="col-lg-6">
-            <div class="hero-art">
-                <img
-                    class="photo-big"
-                    src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=850&q=85&auto=format&fit=crop"
-                    alt="Photographer holding camera">
-
-                <img
-                    class="photo-small"
-                    src="https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=85&auto=format&fit=crop"
-                    alt="Wedding photography">
-
-                <div class="stamp">
-                    Moments<br>to remember<br>✳
-                </div>
-            </div>
-        </div>
     </div>
 </header>
 
-<div class="ribbon">
-    <span>✦ Capturing the little things</span>
-    <span>✳ Real stories, real moments</span>
-    <span>✦ Memories made beautifully</span>
-    <span>✳ Capturing the little things</span>
-    <span>✦ Real stories, real moments</span>
-</div>
-
-<section class="section" id="photographers">
-    <div class="text-center">
-        <div class="eyebrow mb-3">
-            MEET YOUR CREATIVE TEAM
+<section class="film-strip" aria-label="Photography package inspiration">
+    <div class="film-window">
+        <div class="film-track">
+            @foreach ([0, 1] as $copy)
+            <div class="film-group" @if($copy) aria-hidden="true" @endif>
+                @foreach ([
+                    ['Portrait Photography', 'portrait-1.jpg'],
+                    ['Family Photography', 'family-1.jpg'],
+                    ['Graduation Photography', 'graduation-1.jpg'],
+                    ['Product Photography', 'product-1.jpg'],
+                    ['Portrait Photography', 'portrait-2.jpg'],
+                    ['Family Photography', 'family-2.jpg'],
+                    ['Graduation Photography', 'graduation-2.jpg'],
+                    ['Product Photography', 'product-2.jpg']
+                ] as [$label, $photo])
+                <figure class="film-frame">
+                    <img src="{{ asset('images/packages/' . $photo) }}" alt="{{ $copy ? '' : $label }}">
+                    <figcaption>{{ $label }}</figcaption>
+                </figure>
+                @endforeach
+            </div>
+            @endforeach
         </div>
-
-        <h2 class="section-title">
-            Behind <em>the lens</em>
-        </h2>
-
-        <p class="section-intro mx-auto mt-3">
-            Every photographer has their own way of seeing the world.
-            Discover the perfect style for your special moment.
-        </p>
     </div>
-
-    <div class="row g-4 mt-4" id="photographerGrid"></div>
 </section>
 
 <section class="section review-area" id="reviews">
@@ -1000,46 +1011,6 @@ h1, h2, h3, h4, .serif {
             </a>
         </div>
     </div>
-</section>
-
-<section class="paper-section text-center">
-    <div class="eyebrow mb-3" style="color:#dac2af">
-        MORE THAN JUST PICTURES
-    </div>
-
-    <h2>
-        What makes a moment <em>unforgettable?</em>
-    </h2>
-
-    <div class="mini-notes">
-        <div class="note">
-            <div class="small mb-3">
-                01 — CONNECTION
-            </div>
-            <strong>
-                Feeling comfortable being yourself.
-            </strong>
-        </div>
-
-        <div class="note">
-            <div class="small mb-3">
-                02 — CREATIVITY
-            </div>
-            <strong>
-                Seeing familiar moments in a new light.
-            </strong>
-        </div>
-
-        <div class="note">
-            <div class="small mb-3">
-                03 — MEMORIES
-            </div>
-            <strong>
-                Keeping the little things forever.
-            </strong>
-        </div>
-    </div>
-
 </section>
 
 <section class="section soft-blue" id="write-review">
@@ -1249,7 +1220,8 @@ const starString = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 const prettyDate = value => value ? new Date(value).toLocaleDateString('en-US',
     {month:'short',day:'numeric',year:'numeric'}) : '';
 
-const photographers = @json($photographers);
+const photographers = @json($photographers ?? []);
+const photographerName = id => photographers.find(p => Number(p.id) === Number(id))?.name || `Photographer #${id}`;
 const photographerBase = @json(url("/photographer/profile"));
 
 let reviews = @json($reviews);
@@ -1258,26 +1230,11 @@ let rating = 0;
 let toastTimer;
 const existingIds = new Set(reviews.map(r => Number(r.booking_id)));
 
-function renderPhotographers() {
-    $('photographerGrid').innerHTML = photographers.length ? photographers.map(p => {
-        const image = /^(https?:\/\/|\/(?!\/))/i.test(p.profile_image || '') ? p.profile_image : '';
-        return `<div class="col-md-4"><article class="photographer-card">
-            ${image ? `<img src="${clean(image)}" alt="${clean(p.name)} portrait" loading="lazy">` : ''}
-            <div class="px-2 pt-3"><div class="eyebrow mb-2">PHOTOGRAPHER PROFILE</div>
-                <h3 class="name">${clean(p.name)}</h3>
-                <div class="d-flex justify-content-between align-items-center card-actions">
-                    <div>${p.average_rating == null ? 'No ratings yet' : Number(p.average_rating).toFixed(1) + ' / 5'}</div>
-                    <a class="text-link" href="${photographerBase}/${Number(p.id)}">View profile ↗</a>
-                </div>
-            </div></article></div>`;
-    }).join('') : '<div class="col-12"><div class="empty">No verified photographer profiles available yet.</div></div>';
-}
-
 function populateFilter() {
     const ids = [...new Set(reviews.map(r => Number(r.photographer_id)))].sort((a,b)=>a-b);
     const current = $('reviewFilter').value;
     $('reviewFilter').innerHTML = '<option value="all">All photographers</option>';
-    ids.forEach(id => $('reviewFilter').add(new Option(`Photographer #${id}`, String(id))));
+    ids.forEach(id => $('reviewFilter').add(new Option(photographerName(id), String(id))));
     if ([...$('reviewFilter').options].some(o => o.value === current)) $('reviewFilter').value = current;
 }
 
@@ -1292,7 +1249,7 @@ function renderReviews() {
             <p>“${clean(r.comment)}”</p>
             <div class="review-meta"><div>
                 <div class="review-name">Client #${clean(r.client_user_id)}</div>
-                <div class="review-for">for <a href="${photographerBase}/${Number(r.photographer_id)}">Photographer #${clean(r.photographer_id)}</a></div>
+                <div class="review-for">for <a href="${photographerBase}/${Number(r.photographer_id)}">${clean(photographerName(r.photographer_id))}</a></div>
             </div><div class="review-date">${clean(prettyDate(r.created_at))}</div></div>
         </article></div>`).join('') :
         '<div class="col-12"><div class="empty">No reviews match these filters. Try another photographer or rating.</div></div>';
@@ -1329,7 +1286,7 @@ $('bookingSelect').addEventListener('change', () => {
     $('bookingPhotographerLink').hidden = !b;
     if (b) $('bookingPhotographerLink').href = `${photographerBase}/${Number(b.photographer_id)}`;
     $('photographerSelect').innerHTML = b ?
-        `<option value="${Number(b.photographer_id)}">Photographer #${Number(b.photographer_id)}</option>` :
+        `<option value="${Number(b.photographer_id)}">${clean(photographerName(b.photographer_id))}</option>` :
         '<option value="">Select a completed booking first</option>';
 });
 $('reviewFilter').addEventListener('change',renderReviews);
@@ -1394,7 +1351,6 @@ function notify(message) {
     toastTimer=setTimeout(()=>toast.style.display='none',3600);
 }
 
-renderPhotographers();
 populateFilter();
 renderReviews();
 loadBookings();
