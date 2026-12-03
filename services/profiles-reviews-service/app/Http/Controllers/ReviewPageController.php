@@ -10,10 +10,23 @@ use Illuminate\Support\Facades\Http;
 
 class ReviewPageController extends Controller
 {
-    public function index()
+    public function index(Request $request, \App\Http\Controllers\Api\ProfileController $api)
     {
         $reviews = Review::latest()->get();
-        return view('reviews.index', compact('reviews'));
+        $photographers = [];
+        $token = $request->session()->get('auth_token');
+        if ($token) {
+            foreach ($reviews->pluck('photographer_id')->unique() as $id) {
+                $lookup = Request::create('/api/photographers/'.$id.'/profile', 'GET');
+                $lookup->headers->set('Authorization', 'Bearer '.$token);
+                $response = $api->photographerProfile($lookup, $id);
+                if ($response->isSuccessful()) {
+                    $data = $response->getData(true);
+                    $photographers[] = array_merge($data['photographer'], ['average_rating' => $data['average_rating']]);
+                }
+            }
+        }
+        return view('reviews.index', compact('reviews', 'photographers'));
     }
 
     private function authenticatedClient(Request $request): array

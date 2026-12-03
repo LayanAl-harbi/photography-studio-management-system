@@ -562,11 +562,13 @@
 
                         <p class="form-description">
                             Review your contact information below.
-                            Profile updates will be available
-                            after authentication integration.
+
                         </p>
 
-                        <form>
+                        <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+                            @csrf
+                            @method('PUT')
+                            @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
                             <!-- PHONE -->
                             <div class="mb-4">
@@ -580,7 +582,7 @@
                                 <input
                                     type="text"
                                     id="phone"
-                                    name="phone"
+                                    name="phone" value="{{ old('phone', $profile?->phone) }}"
                                     class="form-control"
                                     maxlength="20"
                                     placeholder="Enter your phone number">
@@ -599,7 +601,7 @@
                                 <input
                                     type="text"
                                     id="address"
-                                    name="address"
+                                    name="address" value="{{ old('address', $profile?->address) }}"
                                     class="form-control"
                                     maxlength="255"
                                     placeholder="Enter your address">
@@ -612,20 +614,18 @@
                                 <label
                                     for="profile_image"
                                     class="form-label">
-                                    Profile Image Path
+                                    Profile Image
                                 </label>
 
                                 <input
-                                    type="text"
+                                    type="file"
                                     id="profile_image"
                                     name="profile_image"
                                     class="form-control"
-                                    maxlength="255"
-                                    placeholder="Enter your profile image path">
+                                    accept="image/jpeg,image/png,image/webp">
 
                                 <div class="form-text">
-                                    Image path will be used when
-                                    profile updates are enabled.
+                                    Choose a JPG, PNG or WEBP image (maximum 2 MB). Leave empty to keep your current image.
                                 </div>
 
                             </div>
@@ -636,9 +636,8 @@
                             <div class="d-flex flex-wrap gap-3 align-items-center">
 
                                 <button
-                                    type="button"
-                                    class="btn btn-brown"
-                                    disabled>
+                                    type="submit"
+                                    class="btn btn-brown">
                                     Save Changes ↗
                                 </button>
 
@@ -653,12 +652,7 @@
                         </form>
 
                         <!-- INTEGRATION NOTICE -->
-                        <div class="notice">
-                            ✦ Profile editing will be enabled
-                            after authentication integration.
-                            Your information cannot be saved
-                            from this preview yet.
-                        </div>
+
 
                     </div>
 

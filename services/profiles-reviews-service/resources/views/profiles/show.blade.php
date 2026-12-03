@@ -433,6 +433,11 @@
                     <div class="profile-sidebar">
 
                         <div class="profile-avatar">
+@php($image = $profile?->profile_image)
+                            @if($image && (preg_match('~^https?://~i', $image) || (str_starts_with($image, '/') && !str_starts_with($image, '//'))))
+                                <img src="{{ $image }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
+                            @else
+
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 24 24"
@@ -445,6 +450,7 @@
                                 <circle cx="12" cy="8" r="4"></circle>
                                 <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
                             </svg>
+                            @endif
                         </div>
 
                         <div class="profile-label">
@@ -452,7 +458,7 @@
                         </div>
 
                         <h2 class="profile-name mt-2">
-                            My Profile
+                            {{ $user['name'] ?? 'My Profile' }}
                         </h2>
 
                         <p style="color:#6b5a4e;line-height:1.8;">
@@ -480,7 +486,8 @@
                             Your Details
                         </h2>
 
-                        @if($profile)
+                        @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+                        <div class="info-item"><div class="info-label">Email</div><div class="info-value">{{ $user['email'] ?? 'Not provided' }}</div></div>
 
                             <div class="info-item">
 
@@ -501,7 +508,7 @@
                                 </div>
 
                                 <div class="info-value">
-                                    {{ $profile->phone ?: 'Not provided' }}
+                                    {{ $profile?->phone ?: 'Not provided' }}
                                 </div>
 
                             </div>
@@ -513,22 +520,15 @@
                                 </div>
 
                                 <div class="info-value">
-                                    {{ $profile->address ?: 'Not provided' }}
+                                    {{ $profile?->address ?: 'Not provided' }}
                                 </div>
 
                             </div>
 
-                        @else
 
-                            <div class="empty-profile">
-                                ✦ No profile information available yet.
-                                Your details will appear here once
-                                your profile has been created.
-                            </div>
-
-                        @endif
 
                         <div class="d-flex flex-wrap gap-2 mt-4">
+                            <a href="{{ route('profile.edit') }}" class="btn-brown">Edit Profile</a>
 
                             <a
                                 href="{{ url('/reviews') }}"

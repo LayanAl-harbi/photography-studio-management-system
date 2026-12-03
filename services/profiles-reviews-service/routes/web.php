@@ -62,3 +62,8 @@ Route::post('/logout', [
     LogoutPageController::class,
     'logout'
 ])->name('auth.logout');
+
+Route::put('/profile/edit', [ProfilePageController::class, 'update'])->name('profile.update');
+Route::get('/photographer/profile/{id}', [ProfilePageController::class, 'viewPhotographer'])->whereNumber('id')->name('photographer.view');
+
+Route::get('/my-profile', [ProfilePageController::class, 'myProfile'])->name('profile.me');

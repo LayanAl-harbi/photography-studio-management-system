@@ -60,6 +60,15 @@ class ProfilePageController extends Controller
         return $user;
     }
 
+    public function myProfile(Request $request)
+    {
+        $user = $this->authenticatedUser($request);
+        abort_unless(in_array($user['role'], ['client', 'photographer'], true), 403);
+
+        return redirect()->route($user['role'] === 'client'
+            ? 'client.profile' : 'photographer.profile');
+    }
+
     public function client(Request $request)
     {
         $user = $this->authenticatedUser($request);
@@ -72,7 +81,7 @@ class ProfilePageController extends Controller
 
         $profile = UserProfile::where('user_id', $id)->first();
 
-        return view('profiles.show', compact('profile', 'id'));
+        return view('profiles.show', compact('profile', 'id', 'user'));
     }
 
     public function photographer(Request $request)
@@ -92,12 +101,13 @@ class ProfilePageController extends Controller
             ->get();
 
         $averageRating = $reviews->avg('rating');
+        $isOwner = true;
 
         return view('profiles.photographer', compact(
             'profile',
             'reviews',
             'averageRating',
-            'id'
+            'id', 'user', 'isOwner'
         ));
     }
 
@@ -109,6 +119,45 @@ class ProfilePageController extends Controller
             abort(403, 'Access denied.');
         }
 
-        return view('profiles.edit');
+         $profile = UserProfile::where('user_id', $user['id'])->first();
+        return view('profiles.edit', compact('profile', 'user'));
+    }
+
+    public function update(Request $request)
+    {
+        $user = $this->authenticatedUser($request);
+        abort_unless(in_array($user['role'], ['client', 'photographer'], true), 403);
+        $data = $request->validate([
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
+            'profile_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+        unset($data['profile_image']);
+        if ($request->hasFile('profile_image')) {
+            $path = $request->file('profile_image')->store('profile-images', 'public');
+            abort_unless($path, 500, 'Unable to save profile image.');
+            $data['profile_image'] = '/storage/' . $path;
+        }
+        UserProfile::updateOrCreate(['user_id' => $user['id']], $data);
+        return redirect()->route($user['role'] === 'client' ? 'client.profile' : 'photographer.profile')
+            ->with('success', 'Profile updated successfully.');
+    }
+
+    public function viewPhotographer(Request $request, int $id, \App\Http\Controllers\Api\ProfileController $api)
+    {
+        $viewer = $this->authenticatedUser($request);
+        if ((int) $viewer['id'] === $id && $viewer['role'] === 'photographer') {
+            return $this->photographer($request);
+        }
+        $lookup = Request::create('/api/photographers/'.$id.'/profile', 'GET');
+        $lookup->headers->set('Authorization', 'Bearer '.$request->session()->get('auth_token'));
+        $response = $api->photographerProfile($lookup, $id);
+        abort_unless($response->isSuccessful(), $response->getStatusCode(), 'Photographer could not be verified.');
+        $user = $response->getData(true)['photographer'];
+        $profile = UserProfile::where('user_id', $id)->first();
+        $reviews = Review::where('photographer_id', $id)->latest()->get();
+        $averageRating = $reviews->avg('rating');
+        $isOwner = false;
+        return view('profiles.photographer', compact('profile', 'reviews', 'averageRating', 'id', 'user', 'isOwner'));
     }
 }
