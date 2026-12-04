@@ -1,13 +1,13 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Atelier Frame — User Profile</title>
+    <title>{{ __('messages.atelier_frame_user_profile') }}</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/{{ app()->getLocale() == 'ar' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css' }}" rel="stylesheet">
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
@@ -335,6 +335,7 @@
             }
         }
     </style>
+<link rel="stylesheet" href="{{ asset('studio-language.css') }}">
 </head>
 
 <body>
@@ -347,7 +348,7 @@
 
             <a href="{{ url('/reviews') }}" class="brand">
                 Atelier Frame
-                <small>PHOTOGRAPHY STUDIO</small>
+                <small>{{ __('messages.photography_studio') }}</small>
             </a>
 
             <button
@@ -357,7 +358,7 @@
                 data-bs-target="#mainNav"
                 aria-controls="mainNav"
                 aria-expanded="false"
-                aria-label="Toggle navigation">
+                aria-label="{{ __('messages.toggle_navigation') }}">
 
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -368,34 +369,37 @@
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}">
-                            Home
+                            {{ __('messages.home') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}#photographers">
-                            Photographers
+                            {{ __('messages.photographers') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}#reviews">
-                            Client reviews
+                            {{ __('messages.client_reviews') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link active" href="#">
-                            My Profile
+                            {{ __('messages.my_profile') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link nav-btn" href="{{ url('/reviews') }}#write-review">
-                            RATE YOUR SESSION ↗
+                            {{ __('messages.rate_your_session') }}
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link studio-language-switch" href="{{ url('/lang/' . (app()->getLocale() == 'ar' ? 'en' : 'ar')) }}" lang="{{ app()->getLocale() == 'ar' ? 'en' : 'ar' }}"><span aria-hidden="true">&#127760;</span> {{ app()->getLocale() == 'ar' ? 'English' : 'العربية' }}</a>
+                    </li>
                 </ul>
 
             </div>
@@ -408,17 +412,15 @@
         <div class="text-center">
 
             <div class="eyebrow mb-3">
-                YOUR PERSONAL SPACE ✦
+                {{ __('messages.your_personal_space') }}
             </div>
 
             <h1 class="section-title">
-                My <em>Profile.</em>
+                {{ __('messages.my') }} <em>{{ __('messages.profile') }}</em>
             </h1>
 
             <p class="section-intro mx-auto mt-3">
-                A little space just for you.
-                View your personal details and keep your information
-                ready for your next beautiful photography session.
+                {{ __('messages.a_little_space_just_for_you_view_your_personal_details_and_keep_your_information_ready_for_your_next_beautiful_photography_session') }}
             </p>
 
         </div>
@@ -435,7 +437,7 @@
                         <div class="profile-avatar">
 @php($image = $profile?->profile_image)
                             @if($image && (preg_match('~^https?://~i', $image) || (str_starts_with($image, '/') && !str_starts_with($image, '//'))))
-                                <img src="{{ $image }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
+                                <img src="{{ $image }}" alt="{{ __('messages.profile_photo') }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
                             @else
 
                             <svg
@@ -454,19 +456,19 @@
                         </div>
 
                         <div class="profile-label">
-                            ATELIER FRAME MEMBER
+                            {{ __('messages.atelier_frame_member') }}
                         </div>
 
                         <h2 class="profile-name mt-2">
-                            {{ $user['name'] ?? 'My Profile' }}
+                            {{ $user['name'] ?? __('messages.my_profile') }}
                         </h2>
 
                         <p style="color:#6b5a4e;line-height:1.8;">
-                            Every beautiful story begins with you.
+                            {{ __('messages.every_beautiful_story_begins_with_you_2') }}
                         </p>
 
                         <div class="profile-id">
-                            Member ID: {{ $id }}
+                            {{ __('messages.member_id') }} {{ $id }}
                         </div>
 
                     </div>
@@ -479,20 +481,20 @@
                     <div class="profile-card">
 
                         <div class="card-kicker">
-                            ✦ PERSONAL INFORMATION
+                            {{ __('messages.personal_information') }}
                         </div>
 
                         <h2 class="card-title">
-                            Your Details
+                            {{ __('messages.your_details') }}
                         </h2>
 
                         @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
-                        <div class="info-item"><div class="info-label">Email</div><div class="info-value">{{ $user['email'] ?? 'Not provided' }}</div></div>
+                        <div class="info-item"><div class="info-label">{{ __('messages.email') }}</div><div class="info-value">{{ $user['email'] ?? __('messages.not_provided') }}</div></div>
 
                             <div class="info-item">
 
                                 <div class="info-label">
-                                    User ID
+                                    {{ __('messages.user_id') }}
                                 </div>
 
                                 <div class="info-value">
@@ -504,11 +506,11 @@
                             <div class="info-item">
 
                                 <div class="info-label">
-                                    Phone Number
+                                    {{ __('messages.phone_number') }}
                                 </div>
 
                                 <div class="info-value">
-                                    {{ $profile?->phone ?: 'Not provided' }}
+                                    {{ $profile?->phone ?: __('messages.not_provided') }}
                                 </div>
 
                             </div>
@@ -516,11 +518,11 @@
                             <div class="info-item">
 
                                 <div class="info-label">
-                                    Address
+                                    {{ __('messages.address') }}
                                 </div>
 
                                 <div class="info-value">
-                                    {{ $profile?->address ?: 'Not provided' }}
+                                    {{ $profile?->address ?: __('messages.not_provided') }}
                                 </div>
 
                             </div>
@@ -528,12 +530,12 @@
 
 
                         <div class="d-flex flex-wrap gap-2 mt-4">
-                            <a href="{{ route('profile.edit') }}" class="btn-brown">Edit Profile</a>
+                            <a href="{{ route('profile.edit') }}" class="btn-brown">{{ __('messages.edit_profile') }}</a>
 
                             <a
                                 href="{{ url('/reviews') }}"
                                 class="btn-brown">
-                                Back to Home →
+                                {{ __('messages.back_to_home_2') }}
                             </a>
 
                         </div>
@@ -548,7 +550,7 @@
             <div class="decorative-note">
 
                 <p>
-                    "Your moments, your memories, your story."
+                    {{ __('messages.your_moments_your_memories_your_story') }}
                 </p>
 
             </div>
@@ -562,15 +564,15 @@
 
         <a class="brand d-inline-block" href="{{ url('/reviews') }}">
             Atelier Frame
-            <small>PHOTOGRAPHY STUDIO</small>
+            <small>{{ __('messages.photography_studio') }}</small>
         </a>
 
         <p class="mt-3 mb-1">
-            A little bit of magic in every frame.
+            {{ __('messages.a_little_bit_of_magic_in_every_frame') }}
         </p>
 
         <div class="small" style="color:#6b5a4e">
-            User Profiles & Reviews Service · CS383 Group 5
+            {{ __('messages.user_profiles_reviews_service_cs383_group_5') }}
         </div>
 
     </footer>
@@ -578,6 +580,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 </body>
 </html>
