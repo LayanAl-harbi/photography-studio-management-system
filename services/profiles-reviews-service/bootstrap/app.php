@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
         // Allow only the cross-service handoff form POST.
         $middleware->validateCsrfTokens(except: ['auth/handoff']);
     })

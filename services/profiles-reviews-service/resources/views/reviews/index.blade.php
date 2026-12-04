@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atelier Frame — Photographer Reviews</title>
+<title>{{ __('messages.atelier_frame_photographer_reviews') }}</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/{{ app()->getLocale() == 'ar' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css' }}" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
 <style>
@@ -830,6 +830,7 @@ h1, h2, h3, h4, .serif {
 @media (prefers-reduced-motion: reduce) { .film-track { animation: none; } .film-window { overflow-x: auto; } }
 
 </style>
+<link rel="stylesheet" href="{{ asset('studio-language.css') }}">
 </head>
 
 <body>
@@ -839,7 +840,7 @@ h1, h2, h3, h4, .serif {
     <div class="container-fluid p-0">
         <a href="#home" class="brand">
             Atelier Frame
-            <small>PHOTOGRAPHY STUDIO</small>
+            <small>{{ __('messages.photography_studio') }}</small>
         </a>
 
         <button
@@ -849,42 +850,45 @@ h1, h2, h3, h4, .serif {
             data-bs-target="#mainNav"
             aria-controls="mainNav"
             aria-expanded="false"
-            aria-label="Toggle navigation">
+            aria-label="{{ __('messages.toggle_navigation') }}">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse justify-content-end" id="mainNav">
             <ul class="navbar-nav align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link" href="#home">Home</a>
+                    <a class="nav-link" href="#home">{{ __('messages.home') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#reviews">Client reviews</a>
+                    <a class="nav-link" href="#reviews">{{ __('messages.client_reviews') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link nav-btn" href="#write-review">
-                        RATE YOUR SESSION ↗
+                        {{ __('messages.rate_your_session') }}
                     </a>
                 </li>
                 @if(session()->has('auth_token'))
                 <li class="nav-item">
                     <a class="nav-link nav-btn" href="{{ route('profile.me') }}">
-                        MY PROFILE
+                        {{ __('messages.my_profile_2') }}
                     </a>
                 </li>
                 <li class="nav-item">
                     <form method="POST" action="{{ route('auth.logout') }}" class="m-0">
                         @csrf
                         <button type="submit" class="nav-link nav-btn bg-transparent">
-                            LOGOUT
+                            {{ __('messages.logout') }}
                         </button>
                     </form>
                 </li>
                 @else
                 <li class="nav-item">
-                    <a class="nav-link nav-btn" href="{{ rtrim(config('services.auth_service.url') ?: 'http://127.0.0.1:8002', '/') . '/login' }}">LOGIN</a>
+                    <a class="nav-link nav-btn" href="{{ rtrim(config('services.auth_service.url') ?: 'http://127.0.0.1:8002', '/') . '/login' }}">{{ __('messages.login') }}</a>
                 </li>
                 @endif
+                <li class="nav-item">
+                    <a class="nav-link studio-language-switch" href="{{ url('/lang/' . (app()->getLocale() == 'ar' ? 'en' : 'ar')) }}" lang="{{ app()->getLocale() == 'ar' ? 'en' : 'ar' }}"><span aria-hidden="true">&#127760;</span> {{ app()->getLocale() == 'ar' ? 'English' : 'العربية' }}</a>
+                </li>
             </ul>
         </div>
     </div>
@@ -894,24 +898,23 @@ h1, h2, h3, h4, .serif {
     <div class="row align-items-center justify-content-center gy-4">
         <div class="col-lg-8 text-center">
             <div class="eyebrow mb-3">
-                CLIENT STORIES &amp; REVIEWS ✦
+                {{ __('messages.client_stories_reviews') }}
             </div>
 
             <h1 class="mx-auto">
-                Every story deserves to be <em>remembered beautifully.</em>
+                {{ __('messages.every_story_deserves_to_be') }} <em>{{ __('messages.remembered_beautifully') }}</em>
             </h1>
 
             <p class="hero-copy my-4 mx-auto">
-                Read what our clients say about their photography sessions,
-                and share your own experience with Atelier Frame.
+                {{ __('messages.read_what_our_clients_say_about_their_photography_sessions_and_share_your_own_experience_with_atelier_frame') }}
             </p>
 
             <div class="d-flex flex-wrap justify-content-center gap-2">
                 <a href="#reviews" class="btn btn-brown">
-                    Read Reviews →
+                    {{ __('messages.read_reviews') }}
                 </a>
                 <a href="#write-review" class="btn btn-outline-brown">
-                    Share your experience
+                    {{ __('messages.share_your_experience') }}
                 </a>
             </div>
 
@@ -926,7 +929,7 @@ h1, h2, h3, h4, .serif {
                 <div>
                     <strong style="font:28px Georgia,serif" id="heroCount">00</strong>
                     <div class="small text-secondary">
-                        client experiences
+                        {{ __('messages.client_experiences_2') }}
                     </div>
                 </div>
             </div>
@@ -935,20 +938,20 @@ h1, h2, h3, h4, .serif {
     </div>
 </header>
 
-<section class="film-strip" aria-label="Photography package inspiration">
+<section class="film-strip" aria-label="{{ __('messages.photography_package_inspiration') }}">
     <div class="film-window">
         <div class="film-track">
             @foreach ([0, 1] as $copy)
             <div class="film-group" @if($copy) aria-hidden="true" @endif>
                 @foreach ([
-                    ['Portrait Photography', 'portrait-1.jpg'],
-                    ['Family Photography', 'family-1.jpg'],
-                    ['Graduation Photography', 'graduation-1.jpg'],
-                    ['Product Photography', 'product-1.jpg'],
-                    ['Portrait Photography', 'portrait-2.jpg'],
-                    ['Family Photography', 'family-2.jpg'],
-                    ['Graduation Photography', 'graduation-2.jpg'],
-                    ['Product Photography', 'product-2.jpg']
+                    [__('messages.portrait_photography'), 'portrait-1.jpg'],
+                    [__('messages.family_photography'), 'family-1.jpg'],
+                    [__('messages.graduation_photography'), 'graduation-1.jpg'],
+                    [__('messages.product_photography'), 'product-1.jpg'],
+                    [__('messages.portrait_photography'), 'portrait-2.jpg'],
+                    [__('messages.family_photography'), 'family-2.jpg'],
+                    [__('messages.graduation_photography'), 'graduation-2.jpg'],
+                    [__('messages.product_photography'), 'product-2.jpg']
                 ] as [$label, $photo])
                 <figure class="film-frame">
                     <img src="{{ asset('images/packages/' . $photo) }}" alt="{{ $copy ? '' : $label }}">
@@ -965,16 +968,16 @@ h1, h2, h3, h4, .serif {
     <div class="review-wrap">
         <div class="review-top">
             <div class="review-kicker">
-                02 / LITTLE LOVE LETTERS
+                {{ __('messages.02_little_love_letters') }}
             </div>
 
             <h2 class="review-title">
-                KIND <em>words</em>
+                {{ __('messages.kind') }} <em>{{ __('messages.words') }}</em>
                 <span aria-hidden="true" style="font-size:.65em;color:#583522">✎</span>
             </h2>
 
             <p class="review-subtitle">
-                Real thoughts from happy clients — the best part of our day!
+                {{ __('messages.real_thoughts_from_happy_clients_the_best_part_of_our_day') }}
             </p>
         </div>
 
@@ -983,8 +986,8 @@ h1, h2, h3, h4, .serif {
                 <select
                     id="reviewFilter"
                     class="form-select"
-                    aria-label="Filter reviews by photographer">
-                    <option value="all">All photographers</option>
+                    aria-label="{{ __('messages.filter_reviews_by_photographer') }}">
+                    <option value="all">{{ __('messages.all_photographers') }}</option>
                 </select>
             </div>
 
@@ -992,13 +995,13 @@ h1, h2, h3, h4, .serif {
                 <select
                     id="starFilter"
                     class="form-select"
-                    aria-label="Filter reviews by rating">
-                    <option value="all">All ratings</option>
-                    <option value="5">5 stars</option>
-                    <option value="4">4 stars</option>
-                    <option value="3">3 stars</option>
-                    <option value="2">2 stars</option>
-                    <option value="1">1 star</option>
+                    aria-label="{{ __('messages.filter_reviews_by_rating') }}">
+                    <option value="all">{{ __('messages.all_ratings') }}</option>
+                    <option value="5">{{ __('messages.5_stars_2') }}</option>
+                    <option value="4">{{ __('messages.4_stars_2') }}</option>
+                    <option value="3">{{ __('messages.3_stars_2') }}</option>
+                    <option value="2">{{ __('messages.2_stars_2') }}</option>
+                    <option value="1">{{ __('messages.1_star_2') }}</option>
                 </select>
             </div>
         </div>
@@ -1007,7 +1010,7 @@ h1, h2, h3, h4, .serif {
 
         <div class="text-center mt-4">
             <a href="#write-review" class="btn btn-outline-brown">
-                Leave your own review ↗
+                {{ __('messages.leave_your_own_review') }}
             </a>
         </div>
     </div>
@@ -1017,41 +1020,38 @@ h1, h2, h3, h4, .serif {
     <div class="row g-5 align-items-start">
         <div class="col-lg-5">
             <div class="eyebrow mb-3">
-                YOUR EXPERIENCE MATTERS
+                {{ __('messages.your_experience_matters_2') }}
             </div>
 
             <h2 class="section-title">
-                Leave a <em>little love note.</em>
+                {{ __('messages.leave_a') }} <em>{{ __('messages.little_love_note') }}</em>
             </h2>
 
             <p class="section-intro mt-4">
-                Had a session with us? Your feedback makes a difference.
-                Select your completed booking, rate your photographer,
-                and tell us about the experience.
+                {{ __('messages.had_a_session_with_us_your_feedback_makes_a_difference_select_your_completed_booking_rate_your_photographer_and_tell_us_about_the_experience') }}
             </p>
 
             <div class="notice mt-4">
-                ✦ Only clients with a
-                <strong>completed photography session</strong>
-                can submit a review. Your completed bookings will appear here after
-                the Booking Service is connected.
+                {{ __('messages.only_clients_with_a') }}
+                <strong>{{ __('messages.completed_photography_session') }}</strong>
+                {{ __('messages.can_submit_a_review_your_completed_bookings_will_appear_here_after_the_booking_service_is_connected') }}
             </div>
 
             <div
                 class="mt-5 serif"
                 style="font-style:italic;font-size:26px;color:#624332">
-                Thank you for being part of our story. ♡
+                {{ __('messages.thank_you_for_being_part_of_our_story') }}
             </div>
         </div>
 
         <div class="col-lg-7">
             <form id="reviewForm" class="form-panel">
                 <div class="eyebrow mb-3">
-                    YOUR REVIEW CARD
+                    {{ __('messages.your_review_card') }}
                 </div>
 
                 <h3 style="font-size:31px" class="mb-4">
-                    How was your session?
+                    {{ __('messages.how_was_your_session') }}
                 </h3>
 
                 <div class="row g-3">
@@ -1059,14 +1059,14 @@ h1, h2, h3, h4, .serif {
                         <label
                             class="form-label fw-semibold"
                             for="clientName">
-                            Your name
+                            {{ __('messages.your_name') }}
                         </label>
 
                         <input
                             class="form-control"
                             id="clientName"
                             maxlength="60"
-                            placeholder="e.g. Sarah A."
+                            placeholder="{{ __('messages.e_g_sarah_a') }}"
                             required>
                     </div>
 
@@ -1074,7 +1074,7 @@ h1, h2, h3, h4, .serif {
                         <label
                             class="form-label fw-semibold"
                             for="bookingSelect">
-                            Completed booking
+                            {{ __('messages.completed_booking') }}
                         </label>
 
                         <select
@@ -1082,7 +1082,7 @@ h1, h2, h3, h4, .serif {
                             class="form-select"
                             required>
                             <option value="">
-                                Select your booking
+                                {{ __('messages.select_your_booking') }}
                             </option>
                         </select>
                     </div>
@@ -1091,7 +1091,7 @@ h1, h2, h3, h4, .serif {
                         <label
                             class="form-label fw-semibold"
                             for="photographerSelect">
-                            Photographer
+                            {{ __('messages.photographer_2') }}
                         </label>
 
                         <select
@@ -1100,59 +1100,59 @@ h1, h2, h3, h4, .serif {
                             disabled
                             required>
                             <option value="">
-                                Select a completed booking first
+                                {{ __('messages.select_a_completed_booking_first') }}
                             </option>
                         </select>
 
                         <div class="form-text">
-                            Automatically selected based on your booking. <a id="bookingPhotographerLink" hidden>View photographer profile</a>
+                            {{ __('messages.automatically_selected_based_on_your_booking') }} <a id="bookingPhotographerLink" hidden>{{ __('messages.view_photographer_profile') }}</a>
                         </div>
                     </div>
 
                     <div class="col-12">
                         <label class="form-label fw-semibold d-block">
-                            Your rating
+                            {{ __('messages.your_rating_2') }}
                         </label>
 
                         <div
                             id="ratingStars"
                             class="d-flex"
                             role="group"
-                            aria-label="Choose a rating from 1 to 5 stars">
+                            aria-label="{{ __('messages.choose_a_rating_from_1_to_5_stars_2') }}">
 
                             <button
                                 type="button"
                                 class="rating-button"
                                 data-value="1"
-                                aria-label="1 star">★</button>
+                                aria-label="{{ __('messages.1_star_2') }}">★</button>
 
                             <button
                                 type="button"
                                 class="rating-button"
                                 data-value="2"
-                                aria-label="2 stars">★</button>
+                                aria-label="{{ __('messages.2_stars_2') }}">★</button>
 
                             <button
                                 type="button"
                                 class="rating-button"
                                 data-value="3"
-                                aria-label="3 stars">★</button>
+                                aria-label="{{ __('messages.3_stars_2') }}">★</button>
 
                             <button
                                 type="button"
                                 class="rating-button"
                                 data-value="4"
-                                aria-label="4 stars">★</button>
+                                aria-label="{{ __('messages.4_stars_2') }}">★</button>
 
                             <button
                                 type="button"
                                 class="rating-button"
                                 data-value="5"
-                                aria-label="5 stars">★</button>
+                                aria-label="{{ __('messages.5_stars_2') }}">★</button>
                         </div>
 
                         <div class="form-text" id="ratingLabel">
-                            Choose your stars
+                            {{ __('messages.choose_your_stars') }}
                         </div>
                     </div>
 
@@ -1160,7 +1160,7 @@ h1, h2, h3, h4, .serif {
                         <label
                             class="form-label fw-semibold"
                             for="comment">
-                            Your experience
+                            {{ __('messages.your_experience') }}
                         </label>
 
                         <textarea
@@ -1169,7 +1169,7 @@ h1, h2, h3, h4, .serif {
                             rows="5"
                             maxlength="650"
                             minlength="10"
-                            placeholder="Tell us about the moments you loved..."
+                            placeholder="{{ __('messages.tell_us_about_the_moments_you_loved') }}"
                             required></textarea>
                     </div>
 
@@ -1177,7 +1177,7 @@ h1, h2, h3, h4, .serif {
                         <button
                             class="btn btn-brown mt-2"
                             type="submit">
-                            Publish my review ↗
+                            {{ __('messages.publish_my_review') }}
                         </button>
                     </div>
                 </div>
@@ -1189,19 +1189,19 @@ h1, h2, h3, h4, .serif {
 <footer class="footer">
     <a class="brand d-inline-block" href="#home">
         Atelier Frame
-        <small>PHOTOGRAPHY STUDIO</small>
+        <small>{{ __('messages.photography_studio') }}</small>
     </a>
 
     <p class="mt-3 mb-1">
-        A little bit of magic in every frame.
+        {{ __('messages.a_little_bit_of_magic_in_every_frame') }}
     </p>
 
     <div class="small" style="color:#6b5a4e">
-        User Profiles & Reviews Service · CS383 Group 5 · Dana Aljehani
+        {{ __('messages.user_profiles_reviews_service_cs383_group_5_dana_aljehani') }}
     </div>
 
     <div class="small mt-2">
-        Built with Bootstrap 5 · Reviews loaded from the database
+        {{ __('messages.built_with_bootstrap_5_reviews_loaded_from_the_database') }}
     </div>
 </footer>
 
@@ -1217,11 +1217,11 @@ const $ = id => document.getElementById(id);
 const clean = value => String(value ?? '').replace(/[&<>"']/g,
     c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const starString = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-const prettyDate = value => value ? new Date(value).toLocaleDateString('en-US',
+const prettyDate = value => value ? new Date(value).toLocaleDateString(@json(app()->getLocale() == 'ar' ? 'ar-SA' : 'en-US'),
     {month:'short',day:'numeric',year:'numeric'}) : '';
 
 const photographers = @json($photographers ?? []);
-const photographerName = id => photographers.find(p => Number(p.id) === Number(id))?.name || `Photographer #${id}`;
+const photographerName = id => photographers.find(p => Number(p.id) === Number(id))?.name || `${@json(__('messages.photographer_3'))}${id}`;
 const photographerBase = @json(url("/photographer/profile"));
 
 let reviews = @json($reviews);
@@ -1233,7 +1233,7 @@ const existingIds = new Set(reviews.map(r => Number(r.booking_id)));
 function populateFilter() {
     const ids = [...new Set(reviews.map(r => Number(r.photographer_id)))].sort((a,b)=>a-b);
     const current = $('reviewFilter').value;
-    $('reviewFilter').innerHTML = '<option value="all">All photographers</option>';
+    $('reviewFilter').innerHTML = '<option value="all">{{ __('messages.all_photographers') }}</option>';
     ids.forEach(id => $('reviewFilter').add(new Option(photographerName(id), String(id))));
     if ([...$('reviewFilter').options].some(o => o.value === current)) $('reviewFilter').value = current;
 }
@@ -1245,14 +1245,14 @@ function renderReviews() {
         (stars === 'all' || Number(r.rating) === Number(stars)));
     $('reviewGrid').innerHTML = list.length ? list.map((r,i) => `
         <div class="col-md-6 col-lg-4"><article class="review-card ${i%2?'alt-rotate':''}">
-            <div class="stars mb-3" aria-label="${Number(r.rating)} out of 5 stars">${starString(Number(r.rating))}</div>
+            <div class="stars mb-3" aria-label="${Number(r.rating)} ${@json(__('messages.out_of_5_stars'))}">${starString(Number(r.rating))}</div>
             <p>“${clean(r.comment)}”</p>
             <div class="review-meta"><div>
-                <div class="review-name">Client #${clean(r.client_user_id)}</div>
-                <div class="review-for">for <a href="${photographerBase}/${Number(r.photographer_id)}">${clean(photographerName(r.photographer_id))}</a></div>
+                <div class="review-name">${@json(__('messages.client'))}${clean(r.client_user_id)}</div>
+                <div class="review-for">${@json(__('messages.for'))} <a href="${photographerBase}/${Number(r.photographer_id)}">${clean(photographerName(r.photographer_id))}</a></div>
             </div><div class="review-date">${clean(prettyDate(r.created_at))}</div></div>
         </article></div>`).join('') :
-        '<div class="col-12"><div class="empty">No reviews match these filters. Try another photographer or rating.</div></div>';
+        '<div class="col-12"><div class="empty">{{ __('messages.no_reviews_match_these_filters_try_another_photographer_or_rating') }}</div></div>';
     $('heroCount').textContent = String(reviews.length).padStart(2,'0');
     $('heroAverage').textContent = reviews.length ?
         (reviews.reduce((total,r)=>total+Number(r.rating),0)/reviews.length).toFixed(1) : '—';
@@ -1260,10 +1260,10 @@ function renderReviews() {
 
 function populateBookings() {
     const select = $('bookingSelect');
-    select.innerHTML = '<option value="">Select your booking</option>';
+    select.innerHTML = '<option value="">{{ __('messages.select_your_booking') }}</option>';
     bookings.filter(b => !existingIds.has(Number(b.id))).forEach(b =>
-        select.add(new Option(`Booking #${b.id} · Completed session`,String(b.id))));
-    if (!bookings.length) select.options[0].text = 'No completed bookings available';
+        select.add(new Option(`${@json(__('messages.booking'))}${b.id} · ${@json(__('messages.completed_session'))}`,String(b.id))));
+    if (!bookings.length) select.options[0].text = @json(__('messages.no_completed_bookings_available'));
 }
 
 // The Laravel endpoint uses the server-side auth_token; no token is exposed in JS.
@@ -1272,7 +1272,7 @@ async function loadBookings() {
         const response = await fetch('{{ url('/reviews/available-bookings') }}',
             {headers:{Accept:'application/json'}, credentials:'same-origin'});
         const data = await response.json();
-        if (!response.ok) throw new Error(data.message || 'Could not load bookings.');
+        if (!response.ok) throw new Error(data.message || @json(__('messages.could_not_load_bookings')));
         bookings = Array.isArray(data) ? data : [];
     } catch (error) {
         bookings = [];
@@ -1287,7 +1287,7 @@ $('bookingSelect').addEventListener('change', () => {
     if (b) $('bookingPhotographerLink').href = `${photographerBase}/${Number(b.photographer_id)}`;
     $('photographerSelect').innerHTML = b ?
         `<option value="${Number(b.photographer_id)}">${clean(photographerName(b.photographer_id))}</option>` :
-        '<option value="">Select a completed booking first</option>';
+        '<option value="">{{ __('messages.select_a_completed_booking_first') }}</option>';
 });
 $('reviewFilter').addEventListener('change',renderReviews);
 $('starFilter').addEventListener('change',renderReviews);
@@ -1299,18 +1299,18 @@ document.querySelectorAll('.rating-button').forEach(button => button.addEventLis
         star.classList.toggle('selected',value<=rating);
         star.setAttribute('aria-pressed',String(value===rating));
     });
-    $('ratingLabel').textContent = `${rating} out of 5 stars`;
+    $('ratingLabel').textContent = `${rating} ${@json(__('messages.out_of_5_stars'))}`;
 }));
 
 $('reviewForm').addEventListener('submit', async event => {
     event.preventDefault();
     const booking = bookings.find(b => String(b.id) === $('bookingSelect').value);
     const comment = $('comment').value.trim();
-    if (!booking) return notify('Select a verified completed booking first.');
-    if (!rating) return notify('Choose a star rating first.');
+    if (!booking) return notify(@json(__('messages.select_a_verified_completed_booking_first')));
+    if (!rating) return notify(@json(__('messages.choose_a_star_rating_first')));
     if ($('clientName').value.trim().length<2 || comment.length<10)
-        return notify('Please enter a name and a comment of at least 10 characters.');
-    if (existingIds.has(Number(booking.id))) return notify('This booking has already been reviewed.');
+        return notify(@json(__('messages.please_enter_a_name_and_a_comment_of_at_least_10_characters')));
+    if (existingIds.has(Number(booking.id))) return notify(@json(__('messages.this_booking_has_already_been_reviewed')));
 
     const submit = event.target.querySelector('[type="submit"]');
     submit.disabled = true;
@@ -1323,7 +1323,7 @@ $('reviewForm').addEventListener('submit', async event => {
                 photographer_id:Number(booking.photographer_id),rating,comment})
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.message || 'Review could not be saved.');
+        if (!response.ok) throw new Error(result.message || @json(__('messages.review_could_not_be_saved')));
         reviews.unshift(result);
         existingIds.add(Number(result.booking_id));
         populateFilter();
@@ -1335,12 +1335,12 @@ $('reviewForm').addEventListener('submit', async event => {
         document.querySelectorAll('.rating-button').forEach(x=>{
             x.classList.remove('selected'); x.setAttribute('aria-pressed','false');
         });
-        $('ratingLabel').textContent='Choose your stars';
-        $('photographerSelect').innerHTML='<option value="">Select a completed booking first</option>';
+        $('ratingLabel').textContent=@json(__('messages.choose_your_stars'));
+        $('photographerSelect').innerHTML='<option value="">{{ __('messages.select_a_completed_booking_first') }}</option>';
         populateBookings();
-        notify('Thank you! Your review has been published.');
+        notify(@json(__('messages.thank_you_your_review_has_been_published')));
         $('reviews').scrollIntoView({behavior:'smooth'});
-    } catch(error) {notify(error.message || 'Could not save review. Please try again.');}
+    } catch(error) {notify(error.message || @json(__('messages.could_not_save_review_please_try_again')));}
     finally {submit.disabled=false;}
 });
 
@@ -1355,6 +1355,7 @@ populateFilter();
 renderReviews();
 loadBookings();
 </script>
+
 
 </body>
 </html>

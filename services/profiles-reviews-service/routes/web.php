@@ -67,3 +67,11 @@ Route::put('/profile/edit', [ProfilePageController::class, 'update'])->name('pro
 Route::get('/photographer/profile/{id}', [ProfilePageController::class, 'viewPhotographer'])->whereNumber('id')->name('photographer.view');
 
 Route::get('/my-profile', [ProfilePageController::class, 'myProfile'])->name('profile.me');
+
+// Language switch (CS383 Localization).
+Route::get('/lang/{locale}', function ($locale) {
+    abort_unless(in_array($locale, ['en', 'ar'], true), 400);
+    session(['locale' => $locale]);
+    \Illuminate\Support\Facades\App::setLocale($locale);
+    return back();
+})->name('language.switch');

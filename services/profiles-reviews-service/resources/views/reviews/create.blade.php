@@ -1,13 +1,13 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Atelier Frame — Add Review</title>
+    <title>{{ __('messages.atelier_frame_add_review') }}</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/{{ app()->getLocale() == 'ar' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css' }}" rel="stylesheet">
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
@@ -343,6 +343,7 @@
             }
         }
     </style>
+<link rel="stylesheet" href="{{ asset('studio-language.css') }}">
 </head>
 
 <body>
@@ -355,7 +356,7 @@
 
             <a href="{{ url('/reviews') }}" class="brand">
                 Atelier Frame
-                <small>PHOTOGRAPHY STUDIO</small>
+                <small>{{ __('messages.photography_studio') }}</small>
             </a>
 
             <button
@@ -365,7 +366,7 @@
                 data-bs-target="#mainNav"
                 aria-controls="mainNav"
                 aria-expanded="false"
-                aria-label="Toggle navigation">
+                aria-label="{{ __('messages.toggle_navigation') }}">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -375,34 +376,37 @@
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}">
-                            Home
+                            {{ __('messages.home') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}#photographers">
-                            Photographers
+                            {{ __('messages.photographers') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}#reviews">
-                            Client reviews
+                            {{ __('messages.client_reviews') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link active" href="#">
-                            Leave a review
+                            {{ __('messages.leave_a_review') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link nav-btn" href="#reviewForm">
-                            RATE YOUR SESSION ↗
+                            {{ __('messages.rate_your_session') }}
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link studio-language-switch" href="{{ url('/lang/' . (app()->getLocale() == 'ar' ? 'en' : 'ar')) }}" lang="{{ app()->getLocale() == 'ar' ? 'en' : 'ar' }}"><span aria-hidden="true">&#127760;</span> {{ app()->getLocale() == 'ar' ? 'English' : 'العربية' }}</a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -419,36 +423,30 @@
                 <div class="col-lg-5">
 
                     <div class="eyebrow mb-3">
-                        YOUR EXPERIENCE MATTERS ✦
+                        {{ __('messages.your_experience_matters') }}
                     </div>
 
                     <h1 class="section-title">
-                        Leave a <em>little love note.</em>
+                        {{ __('messages.leave_a') }} <em>{{ __('messages.little_love_note') }}</em>
                     </h1>
 
                     <p class="section-intro mt-4">
-                        Had a session with us?
-                        Your feedback makes a difference.
-                        Share your experience and tell us
-                        about the moments you loved.
+                        {{ __('messages.had_a_session_with_us_your_feedback_makes_a_difference_share_your_experience_and_tell_us_about_the_moments_you_loved') }}
                     </p>
 
                     <div class="notice mt-4">
-                        ✦ Only clients with a
-                        <strong>completed photography session</strong>
-                        can submit a review.
-                        Review submission will be enabled
-                        after authentication and booking integration.
+                        {{ __('messages.only_clients_with_a') }}
+                        <strong>{{ __('messages.completed_photography_session') }}</strong>
+                        {{ __('messages.can_submit_a_review_review_submission_will_be_enabled_after_authentication_and_booking_integration') }}
                     </div>
 
                     <div class="mt-5 decorative-text">
-                        Thank you for being part of our story. ♡
+                        {{ __('messages.thank_you_for_being_part_of_our_story') }}
                     </div>
 
                     <div class="paper-note">
                         <strong>
-                            "Every review is a little part
-                            of our photography story."
+                            {{ __('messages.every_review_is_a_little_part_of_our_photography_story') }}
                         </strong>
                     </div>
 
@@ -460,11 +458,11 @@
                     <form id="reviewForm" class="form-panel">
 
                         <div class="eyebrow mb-3">
-                            YOUR REVIEW CARD
+                            {{ __('messages.your_review_card') }}
                         </div>
 
                         <h2 class="form-title">
-                            How was your session?
+                            {{ __('messages.how_was_your_session') }}
                         </h2>
 
                         <div class="row g-3">
@@ -475,7 +473,7 @@
                                 <label
                                     for="booking_id"
                                     class="form-label">
-                                    Booking ID
+                                    {{ __('messages.booking_id') }}
                                 </label>
 
                                 <input
@@ -484,7 +482,7 @@
                                     name="booking_id"
                                     class="form-control"
                                     min="1"
-                                    placeholder="Enter booking ID"
+                                    placeholder="{{ __('messages.enter_booking_id') }}"
                                     required>
 
                             </div>
@@ -495,7 +493,7 @@
                                 <label
                                     for="photographer_id"
                                     class="form-label">
-                                    Photographer ID
+                                    {{ __('messages.photographer_id_2') }}
                                 </label>
 
                                 <input
@@ -504,7 +502,7 @@
                                     name="photographer_id"
                                     class="form-control"
                                     min="1"
-                                    placeholder="Enter photographer ID"
+                                    placeholder="{{ __('messages.enter_photographer_id') }}"
                                     required>
 
                             </div>
@@ -515,7 +513,7 @@
                                 <label
                                     for="rating"
                                     class="form-label">
-                                    Your Rating
+                                    {{ __('messages.your_rating') }}
                                 </label>
 
                                 <select
@@ -525,19 +523,19 @@
                                     required>
 
                                     <option value="">
-                                        Select Rating
+                                        {{ __('messages.select_rating') }}
                                     </option>
 
-                                    <option value="5">5 Stars ★★★★★</option>
-                                    <option value="4">4 Stars ★★★★☆</option>
-                                    <option value="3">3 Stars ★★★☆☆</option>
-                                    <option value="2">2 Stars ★★☆☆☆</option>
-                                    <option value="1">1 Star ★☆☆☆☆</option>
+                                    <option value="5">{{ __('messages.5_stars') }}</option>
+                                    <option value="4">{{ __('messages.4_stars') }}</option>
+                                    <option value="3">{{ __('messages.3_stars') }}</option>
+                                    <option value="2">{{ __('messages.2_stars') }}</option>
+                                    <option value="1">{{ __('messages.1_star') }}</option>
 
                                 </select>
 
                                 <div class="form-text">
-                                    Choose a rating from 1 to 5 stars.
+                                    {{ __('messages.choose_a_rating_from_1_to_5_stars') }}
                                 </div>
 
                             </div>
@@ -548,7 +546,7 @@
                                 <label
                                     for="comment"
                                     class="form-label">
-                                    Your Experience (Optional)
+                                    {{ __('messages.your_experience_optional') }}
                                 </label>
 
                                 <textarea
@@ -557,7 +555,7 @@
                                     class="form-control"
                                     rows="5"
                                     maxlength="1000"
-                                    placeholder="Tell us about the moments you loved..."></textarea>
+                                    placeholder="{{ __('messages.tell_us_about_the_moments_you_loved') }}"></textarea>
 
                             </div>
 
@@ -572,22 +570,19 @@
                                 type="button"
                                 class="btn btn-brown"
                                 disabled>
-                                Submit Review ↗
+                                {{ __('messages.submit_review') }}
                             </button>
 
                             <a
                                 href="{{ url('/reviews') }}"
                                 class="btn-outline-brown">
-                                Back to Reviews
+                                {{ __('messages.back_to_reviews') }}
                             </a>
 
                         </div>
 
                         <div class="notice mt-4">
-                            ✦ Reviews can be submitted only
-                            after a photography session is completed.
-                            This form is currently a preview
-                            and does not save any review.
+                            {{ __('messages.reviews_can_be_submitted_only_after_a_photography_session_is_completed_this_form_is_currently_a_preview_and_does_not_save_any_review') }}
                         </div>
 
                     </form>
@@ -603,11 +598,11 @@
     <!-- RIBBON -->
     <div class="ribbon">
 
-        <span>✦ Capturing the little things</span>
-        <span>✳ Real stories, real moments</span>
-        <span>✦ Memories made beautifully</span>
-        <span>✳ Capturing the little things</span>
-        <span>✦ Real stories, real moments</span>
+        <span>{{ __('messages.capturing_the_little_things') }}</span>
+        <span>{{ __('messages.real_stories_real_moments') }}</span>
+        <span>{{ __('messages.memories_made_beautifully') }}</span>
+        <span>{{ __('messages.capturing_the_little_things_2') }}</span>
+        <span>{{ __('messages.real_stories_real_moments_2') }}</span>
 
     </div>
 
@@ -616,15 +611,15 @@
 
         <a class="brand d-inline-block" href="{{ url('/reviews') }}">
             Atelier Frame
-            <small>PHOTOGRAPHY STUDIO</small>
+            <small>{{ __('messages.photography_studio') }}</small>
         </a>
 
         <p class="mt-3 mb-1">
-            A little bit of magic in every frame.
+            {{ __('messages.a_little_bit_of_magic_in_every_frame') }}
         </p>
 
         <div class="small" style="color:#6b5a4e">
-            User Profiles & Reviews Service · CS383 Group 5
+            {{ __('messages.user_profiles_reviews_service_cs383_group_5') }}
         </div>
 
     </footer>
@@ -632,6 +627,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 </body>
 </html>

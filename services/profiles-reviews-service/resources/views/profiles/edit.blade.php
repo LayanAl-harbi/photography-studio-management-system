@@ -1,13 +1,13 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Atelier Frame — Edit Profile</title>
+    <title>{{ __('messages.atelier_frame_edit_profile') }}</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/{{ app()->getLocale() == 'ar' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css' }}" rel="stylesheet">
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
@@ -404,6 +404,7 @@
             }
         }
     </style>
+<link rel="stylesheet" href="{{ asset('studio-language.css') }}">
 </head>
 
 <body>
@@ -417,7 +418,7 @@
 
             <a href="{{ url('/reviews') }}" class="brand">
                 Atelier Frame
-                <small>PHOTOGRAPHY STUDIO</small>
+                <small>{{ __('messages.photography_studio') }}</small>
             </a>
 
             <button
@@ -427,7 +428,7 @@
                 data-bs-target="#mainNav"
                 aria-controls="mainNav"
                 aria-expanded="false"
-                aria-label="Toggle navigation">
+                aria-label="{{ __('messages.toggle_navigation') }}">
 
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -438,25 +439,25 @@
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}">
-                            Home
+                            {{ __('messages.home') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}#photographers">
-                            Photographers
+                            {{ __('messages.photographers') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}#reviews">
-                            Client reviews
+                            {{ __('messages.client_reviews') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link active" href="#">
-                            Edit Profile
+                            {{ __('messages.edit_profile') }}
                         </a>
                     </li>
 
@@ -464,10 +465,13 @@
                         <a
                             class="nav-link nav-btn"
                             href="{{ url('/reviews') }}#write-review">
-                            RATE YOUR SESSION ↗
+                            {{ __('messages.rate_your_session') }}
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link studio-language-switch" href="{{ url('/lang/' . (app()->getLocale() == 'ar' ? 'en' : 'ar')) }}" lang="{{ app()->getLocale() == 'ar' ? 'en' : 'ar' }}"><span aria-hidden="true">&#127760;</span> {{ app()->getLocale() == 'ar' ? 'English' : 'العربية' }}</a>
+                    </li>
                 </ul>
 
             </div>
@@ -483,17 +487,15 @@
         <div class="text-center">
 
             <div class="eyebrow mb-3">
-                YOUR PERSONAL SPACE ✦
+                {{ __('messages.your_personal_space') }}
             </div>
 
             <h1 class="section-title">
-                Edit <em>Profile.</em>
+                {{ __('messages.edit') }} <em>{{ __('messages.profile') }}</em>
             </h1>
 
             <p class="section-intro mx-auto mt-3">
-                Make your personal space feel like you.
-                Keep your information updated and ready
-                for your next beautiful photography session.
+                {{ __('messages.make_your_personal_space_feel_like_you_keep_your_information_updated_and_ready_for_your_next_beautiful_photography_session') }}
             </p>
 
         </div>
@@ -527,20 +529,19 @@
                         </div>
 
                         <div class="sidebar-label">
-                            ATELIER FRAME MEMBER
+                            {{ __('messages.atelier_frame_member') }}
                         </div>
 
                         <h2 class="sidebar-title mt-2">
-                            Your Details
+                            {{ __('messages.your_details') }}
                         </h2>
 
                         <p class="sidebar-text">
-                            Your profile is part of your story.
-                            Keep your details in one beautiful place.
+                            {{ __('messages.your_profile_is_part_of_your_story_keep_your_details_in_one_beautiful_place') }}
                         </p>
 
                         <div class="sidebar-note">
-                            "Every beautiful story begins with you."
+                            {{ __('messages.every_beautiful_story_begins_with_you') }}
                         </div>
 
                     </div>
@@ -553,15 +554,15 @@
                     <div class="form-panel">
 
                         <div class="eyebrow">
-                            ✦ PERSONAL INFORMATION
+                            {{ __('messages.personal_information') }}
                         </div>
 
                         <h2 class="form-title">
-                            Update Your Profile
+                            {{ __('messages.update_your_profile') }}
                         </h2>
 
                         <p class="form-description">
-                            Review your contact information below.
+                            {{ __('messages.review_your_contact_information_below') }}
 
                         </p>
 
@@ -576,7 +577,7 @@
                                 <label
                                     for="phone"
                                     class="form-label">
-                                    Phone Number
+                                    {{ __('messages.phone_number') }}
                                 </label>
 
                                 <input
@@ -585,7 +586,7 @@
                                     name="phone" value="{{ old('phone', $profile?->phone) }}"
                                     class="form-control"
                                     maxlength="20"
-                                    placeholder="Enter your phone number">
+                                    placeholder="{{ __('messages.enter_your_phone_number') }}">
 
                             </div>
 
@@ -595,7 +596,7 @@
                                 <label
                                     for="address"
                                     class="form-label">
-                                    Address
+                                    {{ __('messages.address') }}
                                 </label>
 
                                 <input
@@ -604,7 +605,7 @@
                                     name="address" value="{{ old('address', $profile?->address) }}"
                                     class="form-control"
                                     maxlength="255"
-                                    placeholder="Enter your address">
+                                    placeholder="{{ __('messages.enter_your_address') }}">
 
                             </div>
 
@@ -614,7 +615,7 @@
                                 <label
                                     for="profile_image"
                                     class="form-label">
-                                    Profile Image
+                                    {{ __('messages.profile_image') }}
                                 </label>
 
                                 <input
@@ -625,7 +626,7 @@
                                     accept="image/jpeg,image/png,image/webp">
 
                                 <div class="form-text">
-                                    Choose a JPG, PNG or WEBP image (maximum 2 MB). Leave empty to keep your current image.
+                                    {{ __('messages.choose_a_jpg_png_or_webp_image_maximum_2_mb_leave_empty_to_keep_your_current_image') }}
                                 </div>
 
                             </div>
@@ -638,13 +639,13 @@
                                 <button
                                     type="submit"
                                     class="btn btn-brown">
-                                    Save Changes ↗
+                                    {{ __('messages.save_changes') }}
                                 </button>
 
                                 <a
                                     href="{{ url('/reviews') }}"
                                     class="btn-outline-brown">
-                                    Back to Home
+                                    {{ __('messages.back_to_home') }}
                                 </a>
 
                             </div>
@@ -664,7 +665,7 @@
             <div class="decorative-note">
 
                 <p>
-                    "Your moments, your memories, your story."
+                    {{ __('messages.your_moments_your_memories_your_story') }}
                 </p>
 
             </div>
@@ -676,11 +677,11 @@
     <!-- RIBBON -->
     <div class="ribbon">
 
-        <span>✦ Capturing the little things</span>
-        <span>✳ Real stories, real moments</span>
-        <span>✦ Memories made beautifully</span>
-        <span>✳ Capturing the little things</span>
-        <span>✦ Real stories, real moments</span>
+        <span>{{ __('messages.capturing_the_little_things') }}</span>
+        <span>{{ __('messages.real_stories_real_moments') }}</span>
+        <span>{{ __('messages.memories_made_beautifully') }}</span>
+        <span>{{ __('messages.capturing_the_little_things_2') }}</span>
+        <span>{{ __('messages.real_stories_real_moments_2') }}</span>
 
     </div>
 
@@ -691,15 +692,15 @@
             class="brand d-inline-block"
             href="{{ url('/reviews') }}">
             Atelier Frame
-            <small>PHOTOGRAPHY STUDIO</small>
+            <small>{{ __('messages.photography_studio') }}</small>
         </a>
 
         <p class="mt-3 mb-1">
-            A little bit of magic in every frame.
+            {{ __('messages.a_little_bit_of_magic_in_every_frame') }}
         </p>
 
         <div class="small" style="color:#6b5a4e">
-            User Profiles & Reviews Service · CS383 Group 5
+            {{ __('messages.user_profiles_reviews_service_cs383_group_5') }}
         </div>
 
     </footer>
@@ -707,6 +708,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 </body>
 </html>

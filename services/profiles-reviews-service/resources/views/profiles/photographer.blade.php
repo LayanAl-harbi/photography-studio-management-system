@@ -1,13 +1,13 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Atelier Frame — Photographer Profile</title>
+    <title>{{ __('messages.atelier_frame_photographer_profile') }}</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/{{ app()->getLocale() == 'ar' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css' }}" rel="stylesheet">
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 
@@ -450,6 +450,7 @@
             }
         }
     </style>
+<link rel="stylesheet" href="{{ asset('studio-language.css') }}">
 </head>
 
 <body>
@@ -462,7 +463,7 @@
 
             <a href="{{ url('/reviews') }}" class="brand">
                 Atelier Frame
-                <small>PHOTOGRAPHY STUDIO</small>
+                <small>{{ __('messages.photography_studio') }}</small>
             </a>
 
             <button
@@ -472,7 +473,7 @@
                 data-bs-target="#mainNav"
                 aria-controls="mainNav"
                 aria-expanded="false"
-                aria-label="Toggle navigation">
+                aria-label="{{ __('messages.toggle_navigation') }}">
 
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -483,34 +484,37 @@
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}">
-                            Home
+                            {{ __('messages.home') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link active" href="{{ url('/reviews') }}#photographers">
-                            Photographers
+                            {{ __('messages.photographers') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}#reviews">
-                            Client reviews
+                            {{ __('messages.client_reviews') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('/reviews') }}#write-review">
-                            Leave a review
+                            {{ __('messages.leave_a_review') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link nav-btn" href="{{ url('/reviews') }}#write-review">
-                            RATE YOUR SESSION ↗
+                            {{ __('messages.rate_your_session') }}
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link studio-language-switch" href="{{ url('/lang/' . (app()->getLocale() == 'ar' ? 'en' : 'ar')) }}" lang="{{ app()->getLocale() == 'ar' ? 'en' : 'ar' }}"><span aria-hidden="true">&#127760;</span> {{ app()->getLocale() == 'ar' ? 'English' : 'العربية' }}</a>
+                    </li>
                 </ul>
 
             </div>
@@ -525,27 +529,25 @@
             <div class="col-lg-6">
 
                 <div class="eyebrow mb-3">
-                    THE ARTIST BEHIND THE LENS ✦
+                    {{ __('messages.the_artist_behind_the_lens') }}
                 </div>
 
                 <h1>
-                    Meet your <em>photographer.</em>
+                    {{ __('messages.meet_your') }} <em>{{ __('messages.photographer') }}</em>
                 </h1>
 
                 <p class="hero-copy my-4">
-                    Every photograph tells a story.
-                    Discover the experiences shared by clients
-                    and the beautiful memories captured along the way.
+                    {{ __('messages.every_photograph_tells_a_story_discover_the_experiences_shared_by_clients_and_the_beautiful_memories_captured_along_the_way') }}
                 </p>
 
                 <div class="d-flex flex-wrap gap-2">
 
                     <a href="#reviews" class="btn-brown">
-                        Explore client reviews →
+                        {{ __('messages.explore_client_reviews') }}
                     </a>
 
                     <a href="{{ url('/reviews') }}" class="btn-outline-brown">
-                        All photographers
+                        {{ __('messages.all_photographers') }}
                     </a>
 
                 </div>
@@ -553,7 +555,7 @@
                 <div class="mt-5">
 
                     <div class="eyebrow mb-2">
-                        CLIENT EXPERIENCES
+                        {{ __('messages.client_experiences') }}
                     </div>
 
                     @if($reviews->count() > 0)
@@ -565,7 +567,7 @@
                                     {{ number_format($averageRating, 1) }}
                                 </strong>
 
-                                <div class="stars" aria-label="Average rating">
+                                <div class="stars" aria-label="{{ __('messages.average_rating') }}">
                                     ★★★★★
                                 </div>
                             </div>
@@ -578,7 +580,7 @@
                                 </strong>
 
                                 <div class="rating-caption">
-                                    client reviews
+                                    {{ __('messages.client_reviews_2') }}
                                 </div>
                             </div>
 
@@ -587,7 +589,7 @@
                     @else
 
                         <p class="hero-copy">
-                            No ratings yet.
+                            {{ __('messages.no_ratings_yet') }}
                         </p>
 
                     @endif
@@ -604,7 +606,7 @@
                     <div class="photographer-image">
 @php($image = $profile?->profile_image)
                             @if($image && (preg_match('~^https?://~i', $image) || (str_starts_with($image, '/') && !str_starts_with($image, '//'))))
-                                <img src="{{ $image }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
+                                <img src="{{ $image }}" alt="{{ __('messages.profile_photo') }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
                             @else
 
 
@@ -629,19 +631,19 @@
                     <div class="photographer-info">
 
                         <div class="eyebrow mb-2">
-                            PHOTOGRAPHER PROFILE
+                            {{ __('messages.photographer_profile') }}
                         </div>
 
                         <h2 class="photographer-name">
-                            {{ $user['name'] ?? ('Photographer #'.$id) }}
+                            {{ $user['name'] ?? (__('messages.photographer_3').$id) }}
                         </h2>
 
                         <div class="photographer-id">
-                            Photographer ID: {{ $id }}
+                            {{ __('messages.photographer_id') }} {{ $id }}
                         </div>
 
                         @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
-                        @if($isOwner)<a class="text-link" href="{{ route('profile.edit') }}">Edit Profile</a>@endif
+                        @if($isOwner)<a class="text-link" href="{{ route('profile.edit') }}">{{ __('messages.edit_profile') }}</a>@endif
                         <div class="profile-rating">
 
                             @if($reviews->count() > 0)
@@ -658,13 +660,13 @@
 
                                 <div class="rating-caption mt-2">
                                     {{ number_format($averageRating, 1) }} / 5
-                                    · {{ $reviews->count() }} reviews
+                                    · {{ $reviews->count() }} {{ __('messages.reviews') }}
                                 </div>
 
                             @else
 
                                 <div class="rating-caption">
-                                    No ratings yet.
+                                    {{ __('messages.no_ratings_yet') }}
                                 </div>
 
                             @endif
@@ -684,11 +686,11 @@
     <!-- RIBBON -->
     <div class="ribbon">
 
-        <span>✦ Capturing the little things</span>
-        <span>✳ Real stories, real moments</span>
-        <span>✦ Memories made beautifully</span>
-        <span>✳ Capturing the little things</span>
-        <span>✦ Real stories, real moments</span>
+        <span>{{ __('messages.capturing_the_little_things') }}</span>
+        <span>{{ __('messages.real_stories_real_moments') }}</span>
+        <span>{{ __('messages.memories_made_beautifully') }}</span>
+        <span>{{ __('messages.capturing_the_little_things_2') }}</span>
+        <span>{{ __('messages.real_stories_real_moments_2') }}</span>
 
     </div>
 
@@ -700,19 +702,18 @@
             <div class="review-top">
 
                 <div class="review-kicker">
-                    02 / LITTLE LOVE LETTERS
+                    {{ __('messages.02_little_love_letters') }}
                 </div>
 
                 <h2 class="review-title">
-                    KIND <em>words</em>
+                    {{ __('messages.kind') }} <em>{{ __('messages.words') }}</em>
                     <span
                         aria-hidden="true"
                         style="font-size:.65em;color:#583522">✎</span>
                 </h2>
 
                 <p class="review-subtitle">
-                    Real thoughts from happy clients —
-                    the best part of our day!
+                    {{ __('messages.real_thoughts_from_happy_clients_the_best_part_of_our_day') }}
                 </p>
 
             </div>
@@ -740,7 +741,7 @@
                             </div>
 
                             <p>
-                                “{{ $review->comment ?? 'No comment provided.' }}”
+                                “{{ $review->comment ?? __('messages.no_comment_provided') }}”
                             </p>
 
                             <div class="review-meta">
@@ -748,17 +749,17 @@
                                 <div>
 
                                     <div class="review-name">
-                                        Client Review
+                                        {{ __('messages.client_review') }}
                                     </div>
 
                                     <div class="review-date">
-                                        for Photographer #{{ $id }}
+                                        {{ __('messages.for_photographer') }}{{ $id }}
                                     </div>
 
                                 </div>
 
                                 <div class="review-date">
-                                    {{ $review->created_at->format('d M Y') }}
+                                    {{ $review->created_at->locale(app()->getLocale())->translatedFormat('d M Y') }}
                                 </div>
 
                             </div>
@@ -772,7 +773,7 @@
                     <div class="col-12">
 
                         <div class="empty">
-                            No reviews available for this photographer.
+                            {{ __('messages.no_reviews_available_for_this_photographer') }}
                         </div>
 
                     </div>
@@ -784,7 +785,7 @@
             <div class="text-center mt-5">
 
                 <a href="{{ url('/reviews') }}" class="btn-outline-brown">
-                    View all reviews ↗
+                    {{ __('messages.view_all_reviews') }}
                 </a>
 
             </div>
@@ -797,18 +798,17 @@
     <section class="paper-section text-center">
 
         <div class="eyebrow mb-3" style="color:#dac2af">
-            MORE THAN JUST PICTURES
+            {{ __('messages.more_than_just_pictures') }}
         </div>
 
         <h2>
-            What makes a moment <em>unforgettable?</em>
+            {{ __('messages.what_makes_a_moment') }} <em>{{ __('messages.unforgettable') }}</em>
         </h2>
 
         <div class="paper-note">
 
             <strong>
-                "The most beautiful photographs are the ones
-                that tell your story."
+                {{ __('messages.the_most_beautiful_photographs_are_the_ones_that_tell_your_story') }}
             </strong>
 
         </div>
@@ -818,7 +818,7 @@
             class="btn"
             style="background:#c9def6;border-radius:28px;padding:12px 42px;color:#503223;font-size:12px">
 
-            Tell us your story ↗
+            {{ __('messages.tell_us_your_story') }}
 
         </a>
 
@@ -829,15 +829,15 @@
 
         <a class="brand d-inline-block" href="{{ url('/reviews') }}">
             Atelier Frame
-            <small>PHOTOGRAPHY STUDIO</small>
+            <small>{{ __('messages.photography_studio') }}</small>
         </a>
 
         <p class="mt-3 mb-1">
-            A little bit of magic in every frame.
+            {{ __('messages.a_little_bit_of_magic_in_every_frame') }}
         </p>
 
         <div class="small" style="color:#6b5a4e">
-            User Profiles & Reviews Service · CS383 Group 5
+            {{ __('messages.user_profiles_reviews_service_cs383_group_5') }}
         </div>
 
     </footer>
@@ -845,6 +845,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
 </body>
 </html>
