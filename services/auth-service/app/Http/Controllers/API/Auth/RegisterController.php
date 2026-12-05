@@ -28,15 +28,17 @@ class RegisterController extends Controller
 
         $user->save();
 
+        $token = $user->createToken('auth-token')->plainTextToken;
+
         return response()->json([
-            'message' => 'Registration successful.',
+            'message' => __('ui.api.registration_success'),
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
-                'is_active' => $user->is_active,
             ],
+            'token' => $token,
         ], 201);
     }
 }

@@ -1,7 +1,7 @@
 
 @extends('layouts.app')
 
-@section('title', 'Create Account | Atelier Frame')
+@section('title', __('ui.register.title'))
 
 @section('content')
 
@@ -9,18 +9,18 @@
     <div class="col-md-8 col-lg-6">
 
         <div class="text-center mb-4">
-            <p class="eyebrow">JOIN THE STUDIO</p>
-            <h1 class="display-5 fw-semibold">Your story starts here.</h1>
+            <p class="eyebrow">{{ __('ui.register.eyebrow') }}</p>
+            <h1 class="display-5 fw-semibold">{{ __('ui.register.headline') }}</h1>
             <p class="text-muted">
-                Create an account and begin your photography journey with us.
+                {{ __('ui.register.description') }}
             </p>
         </div>
 
         <div class="studio-card p-4 p-md-5">
 
-            <h2 class="h3 mb-2">Create an Account</h2>
+            <h2 class="h3 mb-2">{{ __('ui.register.card_title') }}</h2>
             <p class="text-muted mb-4">
-                Fill in your details to become part of Atelier Frame.
+                {{ __('ui.register.card_description') }}
             </p>
 
             <div id="responseMessage"></div>
@@ -28,64 +28,64 @@
             <form id="registerForm" method="POST" action="/api/register">
 
                 <div class="mb-3">
-                    <label for="name" class="form-label">Full Name</label>
+                    <label for="name" class="form-label">{{ __('ui.register.name') }}</label>
                     <input
                         type="text"
                         class="form-control"
                         id="name"
                         name="name"
                         value="{{ old('name') }}"
-                        placeholder="Enter your full name"
+                        placeholder="{{ __('ui.register.name_placeholder') }}"
                         required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email Address</label>
+                    <label for="email" class="form-label">{{ __('ui.register.email') }}</label>
                     <input
                         type="email"
                         class="form-control"
                         id="email"
                         name="email"
                         value="{{ old('email') }}"
-                        placeholder="you@example.com"
+                        placeholder="{{ __('ui.register.email_placeholder') }}"
                         required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
+                    <label for="password" class="form-label">{{ __('ui.register.password') }}</label>
                     <input
                         type="password"
                         class="form-control"
                         id="password"
                         name="password"
-                        placeholder="Create a password"
+                        placeholder="{{ __('ui.register.password_placeholder') }}"
                         required>
                 </div>
 
                 <div class="mb-4">
                     <label for="password_confirmation" class="form-label">
-                        Confirm Password
+                    {{ __('ui.register.password_confirmation') }}
                     </label>
                     <input
                         type="password"
                         class="form-control"
                         id="password_confirmation"
                         name="password_confirmation"
-                        placeholder="Enter your password again"
+                        placeholder="{{ __('ui.register.password_confirmation_placeholder') }}"
                         required>
                 </div>
 
                 <button type="submit" id="registerButton" class="btn btn-brown w-100">
-                    Create Account
+                    {{ __('ui.register.submit') }}
                 </button>
 
             </form>
 
             <div class="text-center mt-4">
                 <p class="mb-0">
-                    Already have an account?
+                    {{ __('ui.register.already_have_account') }}
                     <a href="{{ route('login') }}" class="fw-semibold">
-                        Login
+                        {{ __('ui.register.login') }}
                     </a>
                 </p>
             </div>
@@ -99,6 +99,8 @@
 
 @push('scripts')
 <script>
+const REGISTER_TEXT = @json(__('ui.register.js'));
+
 document.getElementById('registerForm').addEventListener('submit', async function (event) {
     event.preventDefault();
 
@@ -114,14 +116,15 @@ document.getElementById('registerForm').addEventListener('submit', async functio
     };
 
     registerButton.disabled = true;
-    registerButton.textContent = 'Creating Account...';
+    registerButton.textContent = @json(__('ui.register.submitting'));
 
     try {
         const response = await fetch('/api/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                'Accept-Language': document.documentElement.lang
             },
             body: JSON.stringify(formData)
         });
@@ -129,13 +132,11 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         const data = await response.json();
 
         if (response.ok) {
-            responseMessage.innerHTML = `
-                <div class="alert alert-success">
-                    ${data.message}
-                </div>
-            `;
-
+            sessionStorage.setItem('auth_token', data.token);
+            sessionStorage.setItem('user', JSON.stringify(data.user));
             form.reset();
+            window.location.replace('/');
+            return;
         } else {
             let errors = '';
 
@@ -145,7 +146,7 @@ document.getElementById('registerForm').addEventListener('submit', async functio
                     .map(error => `<li>${error}</li>`)
                     .join('');
             } else {
-                errors = `<li>${data.message || 'Registration failed.'}</li>`;
+                errors = `<li>${data.message || REGISTER_TEXT.registration_failed}</li>`;
             }
 
             responseMessage.innerHTML = `
@@ -158,12 +159,12 @@ document.getElementById('registerForm').addEventListener('submit', async functio
     } catch (error) {
         responseMessage.innerHTML = `
             <div class="alert alert-danger">
-                Something went wrong. Please try again.
+                ${REGISTER_TEXT.something_wrong}
             </div>
         `;
     } finally {
         registerButton.disabled = false;
-        registerButton.textContent = 'Create Account';
+        registerButton.textContent = @json(__('ui.register.submit'));
     }
 });
 </script>

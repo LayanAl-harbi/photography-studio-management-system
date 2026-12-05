@@ -33,7 +33,7 @@ class UserController extends Controller
         // Prevent changing Admin accounts
         if ($user->role === 'admin') {
             return response()->json([
-                'message' => 'Admin roles cannot be changed through this endpoint.',
+                'message' => __('ui.api.admin_role_immutable'),
             ], 403);
         }
 
@@ -47,7 +47,7 @@ class UserController extends Controller
         }
 
         return response()->json([
-            'message' => 'User role updated successfully.',
+            'message' => __('ui.api.user_role_updated'),
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -76,7 +76,7 @@ class UserController extends Controller
     }
 
     return response()->json([
-        'message' => 'Account status updated successfully.',
+        'message' => __('ui.api.account_status_updated'),
         'user' => [
             'id' => $user->id,
             'name' => $user->name,

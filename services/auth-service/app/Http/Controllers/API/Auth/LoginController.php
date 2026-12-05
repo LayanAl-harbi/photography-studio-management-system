@@ -26,14 +26,14 @@ class LoginController extends Controller
         // Verify the email and password
         if (!$user || !Hash::check($validated['password'], $user->password)) {
             return response()->json([
-                'message' => 'Invalid email or password.',
+                'message' => __('ui.api.invalid_credentials'),
             ], 401);
         }
 
         // Check whether the account is active
         if (!$user->isActive()) {
             return response()->json([
-                'message' => 'Your account is inactive. Please contact the administrator.',
+                'message' => __('ui.api.inactive_account'),
             ], 403);
         }
 
@@ -42,7 +42,7 @@ class LoginController extends Controller
 
         // Return the user information and token
         return response()->json([
-            'message' => 'Login successful.',
+            'message' => __('ui.api.login_success'),
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,

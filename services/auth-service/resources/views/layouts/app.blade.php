@@ -1,18 +1,20 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title', 'Atelier Frame')</title>
+    <title>@yield('title', __('ui.app_title'))</title>
 
     <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/{{ app()->isLocale('ar') ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css' }}"
           rel="stylesheet">
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
+          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap"
           rel="stylesheet">
 
     <style>
@@ -31,23 +33,67 @@
         }
 
         body {
-            background: #826a5e;
+            min-height: 100vh;
+            background: var(--cream);
             color: var(--ink);
-            font-family: 'DM Sans', Arial, sans-serif;
+            font-family: 'DM Sans', 'Noto Sans Arabic', Arial, sans-serif;
             font-size: 14px;
         }
 
         h1, h2, h3, h4, .serif {
-            font-family: 'Playfair Display', Georgia, serif;
+            font-family: 'Playfair Display', 'Noto Naskh Arabic', Georgia, serif;
+        }
+
+        html[dir="rtl"] .brand {
+            direction: ltr;
+            text-align: left;
+        }
+
+        html[dir="rtl"] input[type="email"],
+        html[dir="rtl"] input[type="password"] {
+            direction: ltr;
+            text-align: left;
+        }
+
+        html[dir="rtl"] .site-navbar .nav-link,
+        html[dir="rtl"] .eyebrow,
+        html[dir="rtl"] .btn-brown {
+            letter-spacing: 0;
+        }
+
+        html[dir="rtl"] .site-navbar .nav-link,
+        html[dir="rtl"] .eyebrow {
+            text-transform: none;
+        }
+
+        .language-switcher {
+            direction: ltr;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .5px;
+        }
+
+        .language-switcher a {
+            color: var(--brown);
+            text-decoration: none;
+            opacity: .72;
+        }
+
+        .language-switcher a:hover,
+        .language-switcher a[aria-current="page"] {
+            opacity: 1;
+            text-decoration: underline;
+            text-underline-offset: 4px;
         }
 
         .site {
-            max-width: 1160px;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
             min-height: 100vh;
-            margin: 34px auto;
+            margin: 0;
             background: var(--cream);
-            box-shadow: 0 20px 70px #321e152b;
-            overflow: hidden;
         }
 
         /* Navbar */
@@ -92,8 +138,14 @@
 
         /* Main Content */
         .main-content {
+            flex: 1;
+            min-width: 0;
             min-height: 65vh;
             padding: 60px 7%;
+        }
+
+        .main-content.dashboard-main {
+            padding: 32px 20px;
         }
 
         /* Typography */
@@ -178,12 +230,12 @@
 
         /* Responsive */
         @media (max-width: 767px) {
-            .site {
-                margin: 0;
-            }
-
             .main-content {
                 padding: 40px 6%;
+            }
+
+            .main-content.dashboard-main {
+                padding: 24px 12px;
             }
 
             .site-navbar {
@@ -216,17 +268,26 @@
                     <ul class="navbar-nav align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
 
                         <li class="nav-item">
-                            <a class="nav-link" href="/">Home</a>
+                            <a class="nav-link" href="/">{{ __('ui.nav.home') }}</a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('login') }}">Login</a>
+                            <a class="nav-link" href="{{ route('login') }}">{{ __('ui.nav.login') }}</a>
                         </li>
 
                         <li class="nav-item">
                             <a class="nav-link nav-btn" href="{{ route('register') }}">
-                                Get Started
+                                {{ __('ui.nav.get_started') }}
                             </a>
+                        </li>
+
+                        <li class="nav-item language-switcher ms-lg-3" aria-label="{{ __('ui.nav.language') }}">
+                            <span class="visually-hidden">{{ __('ui.nav.language') }}:</span>
+                            <a href="{{ route('language.switch', ['locale' => 'en', 'redirect' => request()->getRequestUri()]) }}"
+                               lang="en" dir="ltr" aria-current="{{ app()->isLocale('en') ? 'page' : 'false' }}">EN</a>
+                            <span aria-hidden="true"> / </span>
+                            <a href="{{ route('language.switch', ['locale' => 'ar', 'redirect' => request()->getRequestUri()]) }}"
+                               lang="ar" dir="rtl" aria-current="{{ app()->isLocale('ar') ? 'page' : 'false' }}">AR</a>
                         </li>
 
                     </ul>
@@ -236,7 +297,7 @@
         </nav>
 
         <!-- Page Content -->
-        <main class="main-content">
+        <main class="main-content @yield('main-class')">
             @yield('content')
         </main>
 
@@ -248,11 +309,11 @@
             </a>
 
             <p class="mt-3 mb-1">
-                A little bit of magic in every frame.
+                {{ __('ui.footer.tagline') }}
             </p>
 
             <div class="small mt-2">
-                Authentication & Roles Service · CS383 Group 5
+                {{ __('ui.footer.service') }}
             </div>
         </footer>
 

@@ -1,7 +1,8 @@
 
 @extends('layouts.app')
 
-@section('title', 'Admin Dashboard')
+@section('title', __('ui.dashboard.title'))
+@section('main-class', 'dashboard-main')
 
 
 @section('content')
@@ -19,32 +20,32 @@
     <!-- Dashboard Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h2 class="fw-bold mb-1">Studio Dashboard</h2>
-            <p class="text-muted mb-0">Manage the studio from one place</p>
+            <h2 class="fw-bold mb-1">{{ __('ui.dashboard.heading') }}</h2>
+            <p class="text-muted mb-0">{{ __('ui.dashboard.description') }}</p>
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-dark px-3 py-2">Admin</span>
+            <span class="badge bg-dark px-3 py-2">{{ __('ui.dashboard.admin') }}</span>
             <button type="button" class="btn btn-outline-dark" id="logout-button">
-                Logout
+                {{ __('ui.dashboard.logout') }}
             </button>
         </div>
     </div>
 
-    <nav class="nav nav-pills flex-wrap gap-2 mb-4" id="dashboard-navigation" aria-label="Admin dashboard sections">
-        <button type="button" class="nav-link active" role="tab" aria-selected="true" aria-controls="section-overview" data-dashboard-section="overview">Overview</button>
-        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-users" data-dashboard-section="users">User Management</button>
-        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-bookings" data-dashboard-section="bookings">Bookings</button>
-        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-payments" data-dashboard-section="payments">Payments</button>
-        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-reviews" data-dashboard-section="reviews">Reviews</button>
-        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-availability" data-dashboard-section="availability">Availability</button>
-        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-packages" data-dashboard-section="packages">Packages</button>
+    <nav class="nav nav-pills flex-wrap gap-2 mb-4" id="dashboard-navigation" aria-label="{{ __('ui.dashboard.title') }}">
+        <button type="button" class="nav-link active" role="tab" aria-selected="true" aria-controls="section-overview" data-dashboard-section="overview">{{ __('ui.dashboard.sections.overview') }}</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-users" data-dashboard-section="users">{{ __('ui.dashboard.sections.users') }}</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-bookings" data-dashboard-section="bookings">{{ __('ui.dashboard.sections.bookings') }}</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-payments" data-dashboard-section="payments">{{ __('ui.dashboard.sections.payments') }}</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-reviews" data-dashboard-section="reviews">{{ __('ui.dashboard.sections.reviews') }}</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-availability" data-dashboard-section="availability">{{ __('ui.dashboard.sections.availability') }}</button>
+        <button type="button" class="nav-link" role="tab" aria-selected="false" aria-controls="section-packages" data-dashboard-section="packages">{{ __('ui.dashboard.sections.packages') }}</button>
     </nav>
 
-    <section id="section-overview" role="tabpanel" aria-label="Overview">
+    <section id="section-overview" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.overview') }}">
         <div class="mb-4">
-            <h3 class="fw-bold mb-1">Overview</h3>
-            <p class="text-muted mb-0">Account totals use the Auth Service account list. Other service data will appear when those integrations are ready.</p>
+            <h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.overview') }}</h3>
+            <p class="text-muted mb-0">{{ __('ui.dashboard.overview.description') }}</p>
         </div>
 
     <!-- Summary Cards -->
@@ -53,9 +54,9 @@
         <div class="col-sm-6 col-xl-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <p class="text-muted mb-2">Managed Accounts</p>
+                    <p class="text-muted mb-2">{{ __('ui.dashboard.overview.managed_accounts') }}</p>
                     <h3 class="fw-bold mb-0" id="total-users-count">—</h3>
-                    <small class="text-muted">Clients and photographers</small>
+                    <small class="text-muted">{{ __('ui.dashboard.overview.clients_and_photographers') }}</small>
                 </div>
             </div>
         </div>
@@ -63,7 +64,7 @@
         <div class="col-sm-6 col-xl-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <p class="text-muted mb-2">Clients</p>
+                    <p class="text-muted mb-2">{{ __('ui.dashboard.overview.clients') }}</p>
                     <h3 class="fw-bold mb-0" id="clients-count">—</h3>
                 </div>
             </div>
@@ -72,7 +73,7 @@
         <div class="col-sm-6 col-xl-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <p class="text-muted mb-2">Photographers</p>
+                    <p class="text-muted mb-2">{{ __('ui.dashboard.overview.photographers') }}</p>
                     <h3 class="fw-bold mb-0" id="photographers-count">—</h3>
                 </div>
             </div>
@@ -82,42 +83,42 @@
 
         <div class="row g-3 mb-4">
             <div class="col-sm-6 col-xl-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
-                <p class="text-muted mb-2">Bookings</p><span class="badge bg-secondary-subtle text-secondary">Not connected</span>
-                <p class="small text-muted mt-2 mb-0">Booking service integration is pending.</p>
+                <p class="text-muted mb-2">{{ __('ui.dashboard.sections.bookings') }}</p><span class="badge bg-secondary-subtle text-secondary">{{ __('ui.dashboard.overview.not_connected') }}</span>
+                <p class="small text-muted mt-2 mb-0">{{ __('ui.dashboard.overview.booking_pending') }}</p>
             </div></div></div>
             <div class="col-sm-6 col-xl-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
-                <p class="text-muted mb-2">Payments</p><span class="badge bg-secondary-subtle text-secondary">Pending integration</span>
-                <p class="small text-muted mt-2 mb-0">Payment API security must be addressed first.</p>
+                <p class="text-muted mb-2">{{ __('ui.dashboard.sections.payments') }}</p><span class="badge bg-secondary-subtle text-secondary">{{ __('ui.dashboard.overview.pending_integration') }}</span>
+                <p class="small text-muted mt-2 mb-0">{{ __('ui.dashboard.overview.payment_pending') }}</p>
             </div></div></div>
             <div class="col-sm-6 col-xl-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
-                <p class="text-muted mb-2">Reviews / Average Rating</p><span class="badge bg-secondary-subtle text-secondary">Not connected</span>
-                <p class="small text-muted mt-2 mb-0">No review statistics are loaded here yet.</p>
+                <p class="text-muted mb-2">{{ __('ui.dashboard.sections.reviews') }} / {{ __('ui.dashboard.reviews.rating') }}</p><span class="badge bg-secondary-subtle text-secondary">{{ __('ui.dashboard.overview.not_connected') }}</span>
+                <p class="small text-muted mt-2 mb-0">{{ __('ui.dashboard.overview.reviews_pending') }}</p>
             </div></div></div>
         </div>
 
         <div class="row g-3 mb-4">
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">Recent Account Registrations</h5></div>
+                    <div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">{{ __('ui.dashboard.overview.recent_accounts') }}</h5></div>
                     <div class="list-group list-group-flush" id="recent-accounts-list" aria-live="polite">
-                        <div class="list-group-item text-muted">Loading account activity...</div>
+                        <div class="list-group-item text-muted">{{ __('ui.dashboard.overview.loading_activity') }}</div>
                     </div>
                 </div>
             </div>
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">Quick Actions</h5></div>
+                    <div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">{{ __('ui.dashboard.overview.quick_actions') }}</h5></div>
                     <div class="card-body d-flex flex-column align-items-start gap-2">
-                        <button type="button" class="btn btn-dark" data-dashboard-section="users">Manage Accounts</button>
-                        <button type="button" class="btn btn-outline-dark" data-dashboard-section="users" data-bs-toggle="modal" data-bs-target="#addPhotographerModal">Add Photographer</button>
+                        <button type="button" class="btn btn-dark" data-dashboard-section="users">{{ __('ui.dashboard.overview.manage_accounts') }}</button>
+                        <button type="button" class="btn btn-outline-dark" data-dashboard-section="users" data-bs-toggle="modal" data-bs-target="#addPhotographerModal">{{ __('ui.dashboard.overview.add_photographer') }}</button>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="section-users" role="tabpanel" aria-label="User Management" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">User Management</h3><p class="text-muted mb-0">View and manage client and photographer accounts.</p></div>
+    <section id="section-users" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.users') }}" hidden>
+        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.users') }}</h3><p class="text-muted mb-0">{{ __('ui.dashboard.users.description') }}</p></div>
 
     <!-- Accounts Management -->
     <div class="card border-0 shadow-sm">
@@ -126,9 +127,9 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
 
                 <div>
-                    <h5 class="fw-bold mb-1">Accounts Management</h5>
+                    <h5 class="fw-bold mb-1">{{ __('ui.dashboard.users.accounts_management') }}</h5>
                     <p class="text-muted small mb-0">
-                        View and manage clients and photographers
+                        {{ __('ui.dashboard.users.manage_description') }}
                     </p>
                 </div>
 
@@ -137,7 +138,7 @@
                     data-bs-toggle="modal"
                     data-bs-target="#addPhotographerModal">
                     <i class="bi bi-plus-lg me-1"></i>
-                    Add Photographer
+                    {{ __('ui.dashboard.overview.add_photographer') }}
                 </button>
 
             </div>
@@ -153,23 +154,23 @@
                         type="text"
                         class="form-control"
                         id="account-search"
-                        placeholder="Search by name or email..."
+                        placeholder="{{ __('ui.dashboard.users.search') }}"
                     >
                 </div>
 
                 <div class="col-md-3">
                     <select class="form-select" id="account-role-filter">
-                        <option value="all">All Roles</option>
-                        <option value="client">Clients</option>
-                        <option value="photographer">Photographers</option>
+                        <option value="all">{{ __('ui.dashboard.users.all_roles') }}</option>
+                        <option value="client">{{ __('ui.dashboard.users.clients') }}</option>
+                        <option value="photographer">{{ __('ui.dashboard.users.photographers') }}</option>
                     </select>
                 </div>
 
                 <div class="col-md-3">
                     <select class="form-select" id="account-status-filter">
-                        <option value="all">All Statuses</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
+                        <option value="all">{{ __('ui.dashboard.users.all_statuses') }}</option>
+                        <option value="active">{{ __('ui.dashboard.users.active_filter') }}</option>
+                        <option value="inactive">{{ __('ui.dashboard.users.inactive_filter') }}</option>
                     </select>
                 </div>
 
@@ -185,18 +186,18 @@
 
                     <thead class="table-light">
                         <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th>{{ __('ui.dashboard.users.name') }}</th>
+                            <th>{{ __('ui.dashboard.users.email') }}</th>
+                            <th>{{ __('ui.dashboard.users.role') }}</th>
+                            <th>{{ __('ui.dashboard.users.status') }}</th>
+                            <th>{{ __('ui.dashboard.users.actions') }}</th>
                         </tr>
                     </thead>
 
                     <tbody id="accounts-table-body">
                         <tr>
                             <td colspan="5" class="text-center py-4 text-muted">
-                                Loading accounts...
+                                {{ __('ui.dashboard.users.loading') }}
                             </td>
                         </tr>
                     </tbody>
@@ -210,39 +211,39 @@
 
     </section>
 
-    <section id="section-bookings" role="tabpanel" aria-label="Bookings" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">Bookings</h3><p class="text-muted mb-0">Booking management will be available when its service is ready.</p></div>
+    <section id="section-bookings" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.bookings') }}" hidden>
+        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.bookings') }}</h3><p class="text-muted mb-0">{{ __('ui.dashboard.bookings.description') }}</p></div>
         <div class="card border-0 shadow-sm"><div class="card-body py-5 text-center">
-            <span class="badge bg-secondary-subtle text-secondary mb-3">Not connected</span>
-            <h5 class="fw-bold">Booking service integration is pending</h5>
-            <p class="text-muted mb-0">Booking records, creation, and cancellation are not available yet. No booking data is shown.</p>
+            <span class="badge bg-secondary-subtle text-secondary mb-3">{{ __('ui.dashboard.overview.not_connected') }}</span>
+            <h5 class="fw-bold">{{ __('ui.dashboard.bookings.pending_title') }}</h5>
+            <p class="text-muted mb-0">{{ __('ui.dashboard.bookings.empty') }}</p>
         </div></div>
     </section>
 
-    <section id="section-payments" role="tabpanel" aria-label="Payments" hidden>
+    <section id="section-payments" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.payments') }}" hidden>
         <div class="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <h3 class="fw-bold mb-1">Payments</h3>
-                <p class="text-muted mb-0">Payment records from the Payment Service.</p>
+                <h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.payments') }}</h3>
+                <p class="text-muted mb-0">{{ __('ui.dashboard.payments.description') }}</p>
             </div>
-            <button type="button" class="btn btn-outline-dark" id="retry-payments-button">Retry</button>
+            <button type="button" class="btn btn-outline-dark" id="retry-payments-button">{{ __('ui.dashboard.payments.retry') }}</button>
         </div>
         <div class="card border-0 shadow-sm">
             <div class="card-body">
                 <div id="payments-feedback" class="alert alert-light border mb-0" role="status" aria-live="polite">
-                    Open this section to load payments.
+                    {{ __('ui.dashboard.payments.open_to_load') }}
                 </div>
                 <div class="table-responsive" id="payments-table-container" hidden>
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th scope="col">Transaction ID</th>
-                                <th scope="col">Booking ID</th>
-                                <th scope="col">Client ID</th>
-                                <th scope="col">Amount</th>
-                                <th scope="col">Payment Method</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Payment Date</th>
+                                <th scope="col">{{ __('ui.dashboard.payments.transaction_id') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.payments.booking_id') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.payments.client_id') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.payments.amount') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.payments.method') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.payments.status') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.payments.payment_date') }}</th>
                             </tr>
                         </thead>
                         <tbody id="payments-table-body"></tbody>
@@ -252,35 +253,35 @@
         </div>
     </section>
 
-    <section id="section-reviews" role="tabpanel" aria-label="Reviews" hidden>
+    <section id="section-reviews" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.reviews') }}" hidden>
         <div class="mb-4">
-            <h3 class="fw-bold mb-1">Reviews</h3>
-            <p class="text-muted mb-0">Read-only reviews from the Profile/Reviews Service. Reviewer names are not provided by its API, so client IDs are shown.</p>
+            <h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.reviews') }}</h3>
+            <p class="text-muted mb-0">{{ __('ui.dashboard.reviews.description') }}</p>
         </div>
 
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                    <h5 class="fw-bold mb-1">Review List</h5>
-                    <p class="small text-muted mb-0">Review content is displayed as text.</p>
+                    <h5 class="fw-bold mb-1">{{ __('ui.dashboard.reviews.list') }}</h5>
+                    <p class="small text-muted mb-0">{{ __('ui.dashboard.reviews.text_note') }}</p>
                 </div>
-                <button type="button" class="btn btn-outline-dark" id="retry-reviews-button">Retry</button>
+                <button type="button" class="btn btn-outline-dark" id="retry-reviews-button">{{ __('ui.dashboard.payments.retry') }}</button>
             </div>
             <div class="card-body">
                 <div id="reviews-feedback" class="alert alert-light border mb-0" role="status" aria-live="polite">
-                    Open this section to load reviews.
+                    {{ __('ui.dashboard.reviews.open_to_load') }}
                 </div>
                 <div class="table-responsive" id="reviews-table-container" hidden>
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th scope="col">Review ID</th>
-                                <th scope="col">Rating</th>
-                                <th scope="col">Comment</th>
-                                <th scope="col">Booking ID</th>
-                                <th scope="col">Client ID</th>
-                                <th scope="col">Photographer ID</th>
-                                <th scope="col">Created</th>
+                                <th scope="col">{{ __('ui.dashboard.reviews.review_id') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.reviews.rating') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.reviews.comment') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.reviews.booking_id') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.reviews.client_id') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.reviews.photographer_id') }}</th>
+                                <th scope="col">{{ __('ui.dashboard.reviews.created') }}</th>
                             </tr>
                         </thead>
                         <tbody id="reviews-table-body"></tbody>
@@ -290,21 +291,21 @@
         </div>
     </section>
 
-    <section id="section-availability" role="tabpanel" aria-label="Availability" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">Availability</h3><p class="text-muted mb-0">Photographer availability management is planned for the Booking/Packages Service.</p></div>
+    <section id="section-availability" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.availability') }}" hidden>
+        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.availability') }}</h3><p class="text-muted mb-0">{{ __('ui.dashboard.availability.description') }}</p></div>
         <div class="card border-0 shadow-sm"><div class="card-body py-5 text-center">
-            <span class="badge bg-secondary-subtle text-secondary mb-3">Not connected</span>
-            <h5 class="fw-bold">Availability management is not connected</h5>
-            <p class="text-muted mb-0">No dates or time slots are loaded or editable yet.</p>
+            <span class="badge bg-secondary-subtle text-secondary mb-3">{{ __('ui.dashboard.overview.not_connected') }}</span>
+            <h5 class="fw-bold">{{ __('ui.dashboard.availability.not_connected_title') }}</h5>
+            <p class="text-muted mb-0">{{ __('ui.dashboard.availability.empty') }}</p>
         </div></div>
     </section>
 
-    <section id="section-packages" role="tabpanel" aria-label="Packages" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">Packages</h3><p class="text-muted mb-0">Package management is planned for the Booking/Packages Service.</p></div>
+    <section id="section-packages" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.packages') }}" hidden>
+        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.packages') }}</h3><p class="text-muted mb-0">{{ __('ui.dashboard.packages.description') }}</p></div>
         <div class="card border-0 shadow-sm"><div class="card-body py-5 text-center">
-            <span class="badge bg-secondary-subtle text-secondary mb-3">Not connected</span>
-            <h5 class="fw-bold">Packages are not connected</h5>
-            <p class="text-muted mb-0">No package records or editing actions are available yet.</p>
+            <span class="badge bg-secondary-subtle text-secondary mb-3">{{ __('ui.dashboard.overview.not_connected') }}</span>
+            <h5 class="fw-bold">{{ __('ui.dashboard.packages.not_connected_title') }}</h5>
+            <p class="text-muted mb-0">{{ __('ui.dashboard.packages.empty') }}</p>
         </div></div>
     </section>
 
@@ -318,7 +319,7 @@
         <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title fw-bold">Add Photographer</h5>
+                <h5 class="modal-title fw-bold">{{ __('ui.dashboard.modal.title') }}</h5>
                 <button type="button"
                         class="btn-close"
                         data-bs-dismiss="modal"></button>
@@ -331,7 +332,7 @@
                 <form id="add-photographer-form">
 
                     <div class="mb-3">
-                        <label class="form-label">Full Name</label>
+                        <label class="form-label">{{ __('ui.dashboard.modal.full_name') }}</label>
                         <input type="text"
                                class="form-control"
                                id="photographer-name"
@@ -340,7 +341,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Email</label>
+                        <label class="form-label">{{ __('ui.dashboard.modal.email') }}</label>
                         <input type="email"
                                class="form-control"
                                id="photographer-email"
@@ -349,7 +350,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Password</label>
+                        <label class="form-label">{{ __('ui.dashboard.modal.password') }}</label>
                         <input type="password"
                                class="form-control"
                                id="photographer-password"
@@ -359,7 +360,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Confirm Password</label>
+                        <label class="form-label">{{ __('ui.dashboard.modal.confirm_password') }}</label>
                         <input type="password"
                                class="form-control"
                                id="photographer-password-confirmation"
@@ -372,13 +373,13 @@
                         <button type="button"
                                 class="btn btn-outline-secondary"
                                 data-bs-dismiss="modal">
-                            Cancel
+                            {{ __('ui.dashboard.modal.cancel') }}
                         </button>
 
                         <button type="submit"
                                 class="btn btn-dark"
                                 id="add-photographer-submit">
-                            Create Photographer
+                            {{ __('ui.dashboard.modal.create') }}
                         </button>
                     </div>
 
@@ -399,11 +400,23 @@
 @push('scripts')
 <script>
 const AUTH_API = 'http://127.0.0.1:8002/api';
+const DASHBOARD_TEXT = @json(__('ui.dashboard.js'));
 let accounts = [];
 let reviewsLoading = false;
 let reviewsLoaded = false;
 let paymentsLoading = false;
 let paymentsLoaded = false;
+
+function dashboardText(key, replacements = {}) {
+    return Object.entries(replacements).reduce(
+        (message, [placeholder, value]) => message.replaceAll(`:${placeholder}`, value),
+        DASHBOARD_TEXT[key]
+    );
+}
+
+function localizedHeaders(headers = {}) {
+    return { 'Accept-Language': document.documentElement.lang, ...headers };
+}
 
 async function authorizeAdminPage() {
     const token = getToken();
@@ -415,10 +428,10 @@ async function authorizeAdminPage() {
 
     try {
         const response = await fetch(`${AUTH_API}/user`, {
-            headers: {
+            headers: localizedHeaders({
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${token}`
-            }
+            })
         });
 
         if (response.status === 401) {
@@ -452,15 +465,15 @@ async function logoutAdmin() {
     if (button.disabled) return;
 
     button.disabled = true;
-    button.textContent = 'Logging out...';
+    button.textContent = DASHBOARD_TEXT.logging_out;
 
     try {
         await fetch(`${AUTH_API}/logout`, {
             method: 'POST',
-            headers: {
+            headers: localizedHeaders({
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${getToken() || ''}`
-            }
+            })
         });
     } catch (error) {
         // The local session must still end if the service cannot be reached.
@@ -522,22 +535,22 @@ async function loadAccounts() {
     tbody.innerHTML = `
         <tr>
             <td colspan="5" class="text-center py-4 text-muted">
-                Loading accounts...
+            ${DASHBOARD_TEXT.loading_accounts}
             </td>
         </tr>
     `;
 
     try {
         const response = await fetch(`${AUTH_API}/admin/users`, {
-            headers: {
+            headers: localizedHeaders({
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${getToken()}`
-            }
+            })
         });
 
         if (!response.ok) {
             const data = await response.json().catch(() => ({}));
-            throw new Error(data.message || 'Failed to load accounts.');
+            throw new Error(data.message || DASHBOARD_TEXT.failed_to_load_accounts);
         }
 
         const data = await response.json();
@@ -551,7 +564,7 @@ async function loadAccounts() {
         document.getElementById('clients-count').textContent = '—';
         document.getElementById('photographers-count').textContent = '—';
         document.getElementById('recent-accounts-list').innerHTML =
-            '<div class="list-group-item text-danger">Account data could not be loaded.</div>';
+            `<div class="list-group-item text-danger">${DASHBOARD_TEXT.accounts_unavailable}</div>`;
         tbody.innerHTML = `
             <tr>
                 <td colspan="5" class="text-center text-danger py-4">
@@ -576,21 +589,21 @@ function renderRecentAccounts() {
     const list = document.getElementById('recent-accounts-list');
 
     if (accounts.length === 0) {
-        list.innerHTML = '<div class="list-group-item text-muted">No client or photographer accounts to show yet.</div>';
+        list.innerHTML = `<div class="list-group-item text-muted">${DASHBOARD_TEXT.no_accounts_to_show}</div>`;
         return;
     }
 
     list.innerHTML = accounts.slice(0, 5).map(user => {
         const createdAt = user.created_at ? new Date(user.created_at) : null;
         const dateLabel = createdAt && !Number.isNaN(createdAt.getTime())
-            ? createdAt.toLocaleDateString()
-            : 'Date unavailable';
+            ? createdAt.toLocaleDateString(document.documentElement.lang)
+            : DASHBOARD_TEXT.date_unavailable;
 
         return `
             <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
                 <div class="min-w-0">
                     <div class="fw-semibold text-truncate">${escapeHTML(user.name)}</div>
-                    <small class="text-muted">${escapeHTML(user.role)}</small>
+                    <small class="text-muted">${user.role === 'photographer' ? DASHBOARD_TEXT.photographer : DASHBOARD_TEXT.client}</small>
                 </div>
                 <small class="text-muted text-nowrap">${escapeHTML(dateLabel)}</small>
             </div>
@@ -617,7 +630,7 @@ function reviewCreatedDate(value) {
     const date = new Date(value);
     return Number.isNaN(date.getTime())
         ? '—'
-        : escapeHTML(date.toLocaleString());
+        : escapeHTML(date.toLocaleString(document.documentElement.lang));
 }
 
 async function loadReviews(forceRefresh = false) {
@@ -630,16 +643,16 @@ async function loadReviews(forceRefresh = false) {
     const timeoutId = setTimeout(() => requestController.abort(), 7000);
 
     retryButton.disabled = true;
-    retryButton.textContent = 'Loading...';
+    retryButton.textContent = DASHBOARD_TEXT.loading;
     tableBody.replaceChildren();
-    showReviewsFeedback('Loading reviews...', 'light');
+    showReviewsFeedback(DASHBOARD_TEXT.loading_reviews, 'light');
 
     try {
         const response = await fetch(`${AUTH_API}/admin/reviews`, {
-            headers: {
+            headers: localizedHeaders({
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${getToken()}`
-            },
+            }),
             signal: requestController.signal
         });
 
@@ -651,30 +664,30 @@ async function loadReviews(forceRefresh = false) {
         }
 
         if (response.status === 403) {
-            showReviewsFeedback('You do not have permission to view reviews.', 'danger');
+            showReviewsFeedback(DASHBOARD_TEXT.reviews_forbidden, 'danger');
             return;
         }
 
         if (response.status === 503) {
-            showReviewsFeedback('The Profile/Reviews Service is unavailable. Check that it is running, then retry.', 'warning');
+            showReviewsFeedback(DASHBOARD_TEXT.reviews_service_unavailable, 'warning');
             return;
         }
 
         if (!response.ok) {
-            showReviewsFeedback('Reviews could not be loaded. Please retry.', 'danger');
+            showReviewsFeedback(DASHBOARD_TEXT.reviews_load_failed, 'danger');
             return;
         }
 
         const reviews = await response.json().catch(() => null);
         if (!Array.isArray(reviews) || !reviews.every(review => review && typeof review === 'object' && !Array.isArray(review))) {
-            showReviewsFeedback('The Reviews Service returned data in an unexpected format.', 'danger');
+            showReviewsFeedback(DASHBOARD_TEXT.reviews_bad_response, 'danger');
             return;
         }
 
         reviewsLoaded = true;
 
         if (reviews.length === 0) {
-            showReviewsFeedback('There are currently no reviews.', 'light');
+            showReviewsFeedback(DASHBOARD_TEXT.no_reviews, 'light');
             return;
         }
 
@@ -703,14 +716,14 @@ async function loadReviews(forceRefresh = false) {
         document.getElementById('reviews-table-container').hidden = false;
     } catch (error) {
         const message = error.name === 'AbortError'
-            ? 'The review request timed out. The Profile/Reviews Service may be unavailable; please retry.'
-            : 'Could not connect to the Auth Service. Please retry.';
+            ? DASHBOARD_TEXT.review_timeout
+            : DASHBOARD_TEXT.auth_connection_failed;
         showReviewsFeedback(message, 'warning');
     } finally {
         clearTimeout(timeoutId);
         reviewsLoading = false;
         retryButton.disabled = false;
-        retryButton.textContent = 'Retry';
+        retryButton.textContent = @json(__('ui.dashboard.payments.retry'));
     }
 }
 
@@ -738,16 +751,16 @@ async function loadPayments(forceRefresh = false) {
     const timeoutId = setTimeout(() => requestController.abort(), 7000);
 
     retryButton.disabled = true;
-    retryButton.textContent = 'Loading...';
+    retryButton.textContent = DASHBOARD_TEXT.loading;
     tableBody.replaceChildren();
-    showPaymentsFeedback('Loading payments...', 'light');
+    showPaymentsFeedback(DASHBOARD_TEXT.loading_payments, 'light');
 
     try {
         const response = await fetch(`${AUTH_API}/admin/payments`, {
-            headers: {
+            headers: localizedHeaders({
                 'Accept': 'application/json',
                 'Authorization': `Bearer ${getToken()}`
-            },
+            }),
             signal: requestController.signal
         });
 
@@ -759,30 +772,30 @@ async function loadPayments(forceRefresh = false) {
         }
 
         if (response.status === 403) {
-            showPaymentsFeedback('You do not have permission to view payments.', 'danger');
+            showPaymentsFeedback(DASHBOARD_TEXT.payments_forbidden, 'danger');
             return;
         }
 
         if (response.status === 503) {
-            showPaymentsFeedback('The Payment Service is unavailable. Check that it is running, then retry.', 'warning');
+            showPaymentsFeedback(DASHBOARD_TEXT.payment_service_unavailable, 'warning');
             return;
         }
 
         if (!response.ok) {
-            showPaymentsFeedback('Payments could not be loaded. Please retry.', 'danger');
+            showPaymentsFeedback(DASHBOARD_TEXT.payments_load_failed, 'danger');
             return;
         }
 
         const payments = await response.json().catch(() => null);
         if (!Array.isArray(payments) || !payments.every(payment => payment && typeof payment === 'object' && !Array.isArray(payment))) {
-            showPaymentsFeedback('The Payment Service returned data in an unexpected format.', 'danger');
+            showPaymentsFeedback(DASHBOARD_TEXT.payments_bad_response, 'danger');
             return;
         }
 
         paymentsLoaded = true;
 
         if (payments.length === 0) {
-            showPaymentsFeedback('There are currently no payment records.', 'light');
+            showPaymentsFeedback(DASHBOARD_TEXT.no_payments, 'light');
             return;
         }
 
@@ -802,14 +815,14 @@ async function loadPayments(forceRefresh = false) {
         document.getElementById('payments-table-container').hidden = false;
     } catch (error) {
         const message = error.name === 'AbortError'
-            ? 'The payment request timed out. The Payment Service may be unavailable; please retry.'
-            : 'Could not connect to the Auth Service. Please retry.';
+            ? DASHBOARD_TEXT.payment_timeout
+            : DASHBOARD_TEXT.auth_connection_failed;
         showPaymentsFeedback(message, 'warning');
     } finally {
         clearTimeout(timeoutId);
         paymentsLoading = false;
         retryButton.disabled = false;
-        retryButton.textContent = 'Retry';
+        retryButton.textContent = @json(__('ui.dashboard.payments.retry'));
     }
 }
 
@@ -844,7 +857,7 @@ function renderAccounts() {
         tbody.innerHTML = `
             <tr>
                 <td colspan="5" class="text-center text-muted py-4">
-                    No accounts found.
+                ${DASHBOARD_TEXT.no_accounts_found}
                 </td>
             </tr>
         `;
@@ -855,17 +868,17 @@ function renderAccounts() {
         const active = isActive(user.is_active);
 
         const statusBadge = active
-            ? '<span class="badge bg-success-subtle text-success">Active</span>'
-            : '<span class="badge bg-secondary-subtle text-secondary">Inactive</span>';
+            ? `<span class="badge bg-success-subtle text-success">${DASHBOARD_TEXT.active}</span>`
+            : `<span class="badge bg-secondary-subtle text-secondary">${DASHBOARD_TEXT.inactive}</span>`;
 
         const roleBadge = user.role === 'photographer'
-            ? '<span class="badge bg-info-subtle text-info">Photographer</span>'
-            : '<span class="badge bg-primary-subtle text-primary">Client</span>';
+            ? `<span class="badge bg-info-subtle text-info">${DASHBOARD_TEXT.photographer}</span>`
+            : `<span class="badge bg-primary-subtle text-primary">${DASHBOARD_TEXT.client}</span>`;
 
         return `
             <tr>
                 <td class="fw-medium">${escapeHTML(user.name)}</td>
-                <td>${escapeHTML(user.email)}</td>
+                <td dir="ltr">${escapeHTML(user.email)}</td>
                 <td>
                     ${roleBadge}
                 </td>
@@ -879,16 +892,16 @@ function renderAccounts() {
                             style="width:140px"
                             onchange="changeUserRole(${user.id}, '${user.role}', this.value)">
                             <option value="client" ${user.role === 'client' ? 'selected' : ''}>
-                                Client
+                                ${DASHBOARD_TEXT.client}
                             </option>
                             <option value="photographer" ${user.role === 'photographer' ? 'selected' : ''}>
-                                Photographer
+                                ${DASHBOARD_TEXT.photographer}
                             </option>
                         </select>
 
                         <button class="btn btn-sm ${active ? 'btn-outline-danger' : 'btn-outline-success'}"
                             onclick="toggleUserStatus(${user.id}, ${active})">
-                            ${active ? 'Deactivate' : 'Activate'}
+                            ${active ? DASHBOARD_TEXT.deactivate : DASHBOARD_TEXT.activate}
                         </button>
 
                     </div>
@@ -901,9 +914,13 @@ function renderAccounts() {
 async function changeUserRole(userId, currentRole, newRole) {
     if (currentRole === newRole) return;
 
-    const confirmed = confirm(
-        `Change this account from ${currentRole} to ${newRole}?`
-    );
+    const roleLabel = role => role === 'photographer'
+        ? DASHBOARD_TEXT.photographer
+        : DASHBOARD_TEXT.client;
+    const confirmed = confirm(dashboardText('change_role_confirmation', {
+        current: roleLabel(currentRole),
+        next: roleLabel(newRole)
+    }));
 
     if (!confirmed) {
         renderAccounts();
@@ -913,21 +930,21 @@ async function changeUserRole(userId, currentRole, newRole) {
     try {
         const response = await fetch(`${AUTH_API}/admin/users/${userId}/role`, {
             method: 'PATCH',
-            headers: {
+            headers: localizedHeaders({
                 'Accept': 'application/json',
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${getToken()}`
-            },
+            }),
             body: JSON.stringify({ role: newRole })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.message || 'Failed to update role.');
+            throw new Error(data.message || DASHBOARD_TEXT.role_update_failed);
         }
 
-        showMessage(data.message || 'Role updated successfully.', 'success');
+        showMessage(data.message || DASHBOARD_TEXT.role_updated, 'success');
         await loadAccounts();
 
     } catch (error) {
@@ -937,20 +954,22 @@ async function changeUserRole(userId, currentRole, newRole) {
 }
 
 async function toggleUserStatus(userId, currentStatus) {
-    const action = currentStatus ? 'deactivate' : 'activate';
+    const action = currentStatus
+        ? DASHBOARD_TEXT.deactivate_action
+        : DASHBOARD_TEXT.activate_action;
 
-    if (!confirm(`Are you sure you want to ${action} this account?`)) {
+    if (!confirm(dashboardText('account_status_confirmation', { action }))) {
         return;
     }
 
     try {
         const response = await fetch(`${AUTH_API}/admin/users/${userId}/status`, {
             method: 'PATCH',
-            headers: {
+            headers: localizedHeaders({
                 'Accept': 'application/json',
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${getToken()}`
-            },
+            }),
             body: JSON.stringify({
                 is_active: !currentStatus
             })
@@ -959,10 +978,10 @@ async function toggleUserStatus(userId, currentStatus) {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.message || 'Failed to update account status.');
+            throw new Error(data.message || DASHBOARD_TEXT.status_update_failed);
         }
 
-        showMessage(data.message || 'Account status updated.', 'success');
+        showMessage(data.message || DASHBOARD_TEXT.account_status_updated, 'success');
         await loadAccounts();
 
     } catch (error) {
@@ -1012,23 +1031,23 @@ document.getElementById('add-photographer-form')
         const formData = new FormData(form);
 
         submitButton.disabled = true;
-        submitButton.textContent = 'Creating...';
+        submitButton.textContent = DASHBOARD_TEXT.creating;
         messageContainer.innerHTML = '';
 
         try {
             const response = await fetch(`${AUTH_API}/admin/photographers`, {
                 method: 'POST',
-                headers: {
+                headers: localizedHeaders({
                     'Accept': 'application/json',
                     'Authorization': `Bearer ${getToken()}`
-                },
+                }),
                 body: formData
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-                let message = data.message || 'Failed to create photographer.';
+                let message = data.message || DASHBOARD_TEXT.photographer_create_failed;
 
                 if (data.errors) {
                     message = Object.values(data.errors).flat().join(' ');
@@ -1039,7 +1058,7 @@ document.getElementById('add-photographer-form')
 
             messageContainer.innerHTML = `
                 <div class="alert alert-success">
-                    Photographer created successfully!
+                    ${DASHBOARD_TEXT.photographer_created}
                 </div>
             `;
 
@@ -1062,7 +1081,7 @@ document.getElementById('add-photographer-form')
             `;
         } finally {
             submitButton.disabled = false;
-            submitButton.textContent = 'Create Photographer';
+            submitButton.textContent = @json(__('ui.dashboard.modal.create'));
         }
     });
 

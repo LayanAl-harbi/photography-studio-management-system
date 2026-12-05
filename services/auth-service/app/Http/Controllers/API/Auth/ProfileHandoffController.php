@@ -21,13 +21,13 @@ class ProfileHandoffController extends Controller
 
         if (!$user || !$token || !$user->isActive()) {
             return response()->json([
-                'message' => 'A valid active-user token is required.',
+                'message' => __('ui.api.token_required'),
             ], 401);
         }
 
         if (!in_array($user->role, ['client', 'photographer'], true)) {
             return response()->json([
-                'message' => 'Only clients and photographers can continue to a profile.',
+                'message' => __('ui.api.profile_role_required'),
             ], 403);
         }
 
@@ -54,13 +54,13 @@ class ProfileHandoffController extends Controller
 
         if ($expectedSecret === '') {
             return response()->json([
-                'message' => 'Profile handoff redemption is not configured.',
+                'message' => __('ui.api.handoff_unconfigured'),
             ], 503);
         }
 
         if ($providedSecret === '' || !hash_equals($expectedSecret, $providedSecret)) {
             return response()->json([
-                'message' => 'The requesting service is not authorized.',
+                'message' => __('ui.api.service_not_authorized'),
             ], 403);
         }
 
@@ -73,7 +73,7 @@ class ProfileHandoffController extends Controller
 
         if (!$lock->get()) {
             return response()->json([
-                'message' => 'This handoff code is already being redeemed.',
+                'message' => __('ui.api.handoff_redeeming'),
             ], 409);
         }
 
@@ -82,7 +82,7 @@ class ProfileHandoffController extends Controller
 
             if (!$handoff || ($handoff['audience'] ?? null) !== 'profiles_reviews') {
                 return response()->json([
-                    'message' => 'The handoff code is invalid, expired, or already used.',
+                    'message' => __('ui.api.handoff_invalid'),
                 ], 410);
             }
 
@@ -92,7 +92,7 @@ class ProfileHandoffController extends Controller
                 Cache::forget($key);
 
                 return response()->json([
-                    'message' => 'The handoff code is invalid, expired, or already used.',
+                    'message' => __('ui.api.handoff_invalid'),
                 ], 410);
             }
 

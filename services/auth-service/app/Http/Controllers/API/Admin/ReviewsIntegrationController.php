@@ -14,7 +14,7 @@ class ReviewsIntegrationController extends Controller
 
         if ($reviewsUrl === '') {
             return response()->json([
-                'message' => 'Reviews service is unavailable.',
+                'message' => __('ui.api.reviews_unavailable'),
             ], 503);
         }
 
@@ -25,7 +25,7 @@ class ReviewsIntegrationController extends Controller
                 ->get($reviewsUrl . '/api/reviews');
         } catch (ConnectionException $exception) {
             return response()->json([
-                'message' => 'Reviews service is unavailable.',
+                'message' => __('ui.api.reviews_unavailable'),
             ], 503);
         }
 
@@ -34,8 +34,8 @@ class ReviewsIntegrationController extends Controller
 
             return response()->json([
                 'message' => $status === 503
-                    ? 'Reviews service is unavailable.'
-                    : 'Reviews service returned an unexpected response.',
+                    ? __('ui.api.reviews_unavailable')
+                    : __('ui.api.reviews_unexpected'),
             ], $status);
         }
 
@@ -47,7 +47,7 @@ class ReviewsIntegrationController extends Controller
             array_filter($reviews, fn ($review) => !is_array($review)) !== []
         ) {
             return response()->json([
-                'message' => 'Reviews service returned an unexpected response.',
+                'message' => __('ui.api.reviews_unexpected'),
             ], 502);
         }
 

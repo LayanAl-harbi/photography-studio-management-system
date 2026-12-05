@@ -29,7 +29,7 @@ class PhotographerController extends Controller
 
         // Return the created account
         return response()->json([
-            'message' => 'Photographer account created successfully.',
+            'message' => __('ui.api.photographer_created'),
             'photographer' => [
                 'id' => $photographer->id,
                 'name' => $photographer->name,
@@ -73,8 +73,8 @@ class PhotographerController extends Controller
 
         return response()->json([
             'message' => $photographer->is_active
-                ? 'Photographer account activated successfully.'
-                : 'Photographer account deactivated successfully.',
+                ? __('ui.api.photographer_activated')
+                : __('ui.api.photographer_deactivated'),
             'photographer' => [
                 'id' => $photographer->id,
                 'name' => $photographer->name,

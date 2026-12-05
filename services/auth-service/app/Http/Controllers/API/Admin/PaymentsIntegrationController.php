@@ -14,7 +14,7 @@ class PaymentsIntegrationController extends Controller
 
         if ($paymentsUrl === '') {
             return response()->json([
-                'message' => 'Payment service is unavailable.',
+                'message' => __('ui.api.payment_unavailable'),
             ], 503);
         }
 
@@ -25,11 +25,11 @@ class PaymentsIntegrationController extends Controller
                 ->get($paymentsUrl . '/api/payments');
         } catch (ConnectionException $exception) {
             return response()->json([
-                'message' => 'Payment service is unavailable.',
+                'message' => __('ui.api.payment_unavailable'),
             ], 503);
         } catch (\Throwable $exception) {
             return response()->json([
-                'message' => 'Payment service request failed.',
+                'message' => __('ui.api.payment_failed'),
             ], 503);
         }
 
@@ -38,8 +38,8 @@ class PaymentsIntegrationController extends Controller
 
             return response()->json([
                 'message' => $status === 503
-                    ? 'Payment service is unavailable.'
-                    : 'Payment service returned an unexpected response.',
+                    ? __('ui.api.payment_unavailable')
+                    : __('ui.api.payment_unexpected'),
             ], $status);
         }
 
@@ -51,7 +51,7 @@ class PaymentsIntegrationController extends Controller
             array_filter($payments, fn ($payment) => !is_array($payment)) !== []
         ) {
             return response()->json([
-                'message' => 'Payment service returned an unexpected response.',
+                'message' => __('ui.api.payment_unexpected'),
             ], 502);
         }
 

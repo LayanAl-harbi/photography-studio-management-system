@@ -1,7 +1,7 @@
 
 @extends('layouts.app')
 
-@section('title', 'Login | Atelier Frame')
+@section('title', __('ui.login.title'))
 
 @section('content')
 
@@ -9,23 +9,23 @@
     <div class="col-md-8 col-lg-6">
 
         <div class="text-center mb-4">
-            <div class="eyebrow mb-3">WELCOME BACK TO THE STUDIO</div>
+            <div class="eyebrow mb-3">{{ __('ui.login.eyebrow') }}</div>
 
             <h1 style="font-size: clamp(38px, 5vw, 58px);">
-                Your story continues <em style="color:#9d7b69;">here.</em>
+                {{ __('ui.login.headline') }} <em style="color:#9d7b69;">{{ __('ui.login.headline_emphasis') }}</em>
             </h1>
 
             <p class="text-secondary mt-3">
-                Sign in to your account and step back into Atelier Frame.
+                {{ __('ui.login.description') }}
             </p>
         </div>
 
         <div class="studio-card p-4 p-md-5">
 
             <div class="text-center mb-4">
-                <span class="serif" style="font-size:26px;">Sign in</span>
+                <span class="serif" style="font-size:26px;">{{ __('ui.login.card_title') }}</span>
                 <p class="text-muted small mt-2 mb-0">
-                    Enter your account details below.
+                    {{ __('ui.login.card_description') }}
                 </p>
             </div>
 
@@ -35,50 +35,50 @@
 
                 <div class="mb-4">
                     <label for="email" class="form-label fw-semibold">
-                        Email address
+                        {{ __('ui.login.email') }}
                     </label>
 
                     <input type="email"
                            class="form-control"
                            id="email"
                            name="email"
-                           placeholder="you@example.com"
+                           placeholder="{{ __('ui.login.email_placeholder') }}"
                            autocomplete="email"
                            required>
                 </div>
 
                 <div class="mb-4">
                     <label for="password" class="form-label fw-semibold">
-                        Password
+                        {{ __('ui.login.password') }}
                     </label>
 
                     <input type="password"
                            class="form-control"
                            id="password"
                            name="password"
-                           placeholder="Enter your password"
+                           placeholder="{{ __('ui.login.password_placeholder') }}"
                            autocomplete="current-password"
                            required>
                 </div>
 
                 <button type="submit" class="btn btn-brown w-100" id="loginButton">
-                    Sign in to your account →
+                    {{ __('ui.login.submit') }}
                 </button>
 
             </form>
 
             <div class="text-center mt-4">
-                <span class="text-muted">New to Atelier Frame?</span>
+                <span class="text-muted">{{ __('ui.login.new_here') }}</span>
                 <a href="{{ route('register') }}"
                    style="color:var(--brown); font-weight:700; text-decoration:none;">
-                    Create an account
+                    {{ __('ui.login.create_account') }}
                 </a>
             </div>
 
         </div>
 
         <p class="text-center mt-4 small" style="color:#e9d9c8;">
-            A little bit of magic in every frame. ♡
+            {{ __('ui.login.tagline') }}
         </p>
 
     </div>
@@ -89,6 +89,7 @@
 @push('scripts')
 <script>
 const PROFILES_REVIEWS_URL = @json(rtrim(config('services.profiles_reviews.url'), '/'));
+const LOGIN_TEXT = @json(__('ui.login.js'));
 
 document.getElementById('loginForm').addEventListener('submit', async function (event) {
     event.preventDefault();
@@ -103,7 +104,7 @@ document.getElementById('loginForm').addEventListener('submit', async function (
     };
 
     loginButton.disabled = true;
-    loginButton.textContent = 'Signing in...';
+    loginButton.textContent = @json(__('ui.login.submitting'));
 
     responseMessage.replaceChildren();
 
@@ -112,7 +113,8 @@ document.getElementById('loginForm').addEventListener('submit', async function (
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                'Accept-Language': document.documentElement.lang
             },
             body: JSON.stringify(formData)
         });
@@ -124,7 +126,7 @@ document.getElementById('loginForm').addEventListener('submit', async function (
             ? 'alert alert-success'
             : 'alert alert-danger';
 
-        alert.textContent = data.message || 'Something went wrong.';
+        alert.textContent = data.message || LOGIN_TEXT.something_wrong;
         responseMessage.appendChild(alert);
 
         if (response.ok) {
@@ -144,13 +146,14 @@ document.getElementById('loginForm').addEventListener('submit', async function (
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
+                        'Accept-Language': document.documentElement.lang,
                         'Authorization': `Bearer ${data.token}`
                     }
                 });
                 const handoffData = await handoffResponse.json();
 
                 if (!handoffResponse.ok || !handoffData.code) {
-                    throw new Error(handoffData.message || 'Unable to continue to your profile.');
+                    throw new Error(handoffData.message || LOGIN_TEXT.unable_to_continue);
                 }
 
                 const handoffForm = document.createElement('form');
@@ -173,12 +176,12 @@ document.getElementById('loginForm').addEventListener('submit', async function (
     } catch (error) {
         const alert = document.createElement('div');
         alert.className = 'alert alert-danger';
-        alert.textContent = error.message || 'Unable to connect to the server.';
+        alert.textContent = error.message || LOGIN_TEXT.unable_to_connect;
         responseMessage.appendChild(alert);
 
     } finally {
         loginButton.disabled = false;
-        loginButton.textContent = 'Sign in to your account →';
+        loginButton.textContent = @json(__('ui.login.submit'));
     }
 });
 </script>
