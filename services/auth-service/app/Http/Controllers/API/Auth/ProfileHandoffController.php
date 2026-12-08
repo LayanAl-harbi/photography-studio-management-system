@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProfileHandoffController extends Controller
 {
@@ -16,6 +17,12 @@ class ProfileHandoffController extends Controller
 
     public function issue(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'audience' => ['sometimes', 'required', 'string', Rule::in(['booking', 'profiles_reviews'])],
+        ]);
+
+        // Keep the existing Profiles/Reviews login flow working when it omits audience.
+        $audience = $validated['audience'] ?? 'profiles_reviews';
         $user = $request->user();
         $token = $request->bearerToken();
 
@@ -25,9 +32,13 @@ class ProfileHandoffController extends Controller
             ], 401);
         }
 
-        if (!in_array($user->role, ['client', 'photographer'], true)) {
+        $allowedRoles = $audience === 'booking'
+            ? ['client']
+            : ['client', 'photographer'];
+
+        if (!in_array($user->role, $allowedRoles, true)) {
             return response()->json([
-                'message' => __('ui.api.profile_role_required'),
+                'message' => __('ui.api.forbidden'),
             ], 403);
         }
 
@@ -38,7 +49,7 @@ class ProfileHandoffController extends Controller
             'token' => Crypt::encryptString($token),
             'user_id' => $user->id,
             'role' => $user->role,
-            'audience' => 'profiles_reviews',
+            'audience' => $audience,
         ], now()->addSeconds(self::CODE_LIFETIME_SECONDS));
 
         return response()->json([
@@ -66,6 +77,7 @@ class ProfileHandoffController extends Controller
 
         $validated = $request->validate([
             'code' => ['required', 'string', 'size:64', 'regex:/^[A-Za-z0-9]+$/'],
+            'audience' => ['required', 'string', Rule::in(['booking', 'profiles_reviews'])],
         ]);
 
         $key = $this->codeKey($validated['code']);
@@ -80,7 +92,7 @@ class ProfileHandoffController extends Controller
         try {
             $handoff = Cache::get($key);
 
-            if (!$handoff || ($handoff['audience'] ?? null) !== 'profiles_reviews') {
+            if (!$handoff || ($handoff['audience'] ?? null) !== $validated['audience']) {
                 return response()->json([
                     'message' => __('ui.api.handoff_invalid'),
                 ], 410);
