@@ -1,3 +1,108 @@
+
 <?php
-use Illuminate\Database\Migrations\Migration; use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;
-return new class extends Migration { public function up():void { Schema::create('packages',function(Blueprint $t){$t->id();$t->string('name');$t->text('description')->nullable();$t->decimal('price',10,2);$t->unsignedSmallInteger('duration');$t->string('image_url')->nullable();$t->unsignedBigInteger('photographer_id');$t->boolean('is_active')->default(true);$t->timestamps();$t->index(['is_active','photographer_id']);}); Schema::create('availabilities',function(Blueprint $t){$t->id();$t->unsignedBigInteger('photographer_id');$t->dateTime('starts_at');$t->dateTime('ends_at');$t->boolean('is_available')->default(true);$t->timestamps();$t->unique(['photographer_id','starts_at']);$t->index(['photographer_id','is_available','starts_at']);}); Schema::create('bookings',function(Blueprint $t){$t->id();$t->unsignedBigInteger('client_id');$t->foreignId('package_id')->constrained('packages')->restrictOnDelete();$t->unsignedBigInteger('photographer_id');$t->foreignId('availability_id')->unique()->constrained('availabilities')->restrictOnDelete();$t->string('status')->default('pending');$t->timestamps();$t->index(['client_id','status']);$t->index(['photographer_id','status']);}); } public function down():void{Schema::dropIfExists('bookings');Schema::dropIfExists('availabilities');Schema::dropIfExists('packages');} };
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | Packages Table
+        |--------------------------------------------------------------------------
+        */
+
+        Schema::create('packages', function (Blueprint $table) {
+            $table->id();
+
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->decimal('price', 10, 2);
+            $table->unsignedSmallInteger('duration');
+
+            $table->string('image_url')->nullable();
+
+            // External user ID from the Auth Service
+            $table->unsignedBigInteger('photographer_id');
+
+            $table->boolean('is_active')->default(true);
+
+            $table->timestamps();
+
+            $table->index(['is_active', 'photographer_id']);
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Availabilities Table
+        |--------------------------------------------------------------------------
+        */
+
+        Schema::create('availabilities', function (Blueprint $table) {
+            $table->id();
+
+            // External user ID from the Auth Service
+            $table->unsignedBigInteger('photographer_id');
+
+            // Display name copied from the Auth Service
+            $table->string('photographer_name')->nullable();
+
+            $table->dateTime('starts_at');
+            $table->dateTime('ends_at');
+
+            $table->boolean('is_available')->default(true);
+
+            $table->timestamps();
+
+            $table->unique(['photographer_id', 'starts_at']);
+
+            $table->index([
+                'photographer_id',
+                'is_available',
+                'starts_at'
+            ]);
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Bookings Table
+        |--------------------------------------------------------------------------
+        */
+
+        Schema::create('bookings', function (Blueprint $table) {
+            $table->id();
+
+            // External user ID from the Auth Service
+            $table->unsignedBigInteger('client_id');
+
+            $table->foreignId('package_id')
+                ->constrained('packages')
+                ->restrictOnDelete();
+
+            // External user ID from the Auth Service
+            $table->unsignedBigInteger('photographer_id');
+
+            $table->foreignId('availability_id')
+                ->unique()
+                ->constrained('availabilities')
+                ->restrictOnDelete();
+
+            $table->string('status')->default('pending');
+
+            $table->timestamps();
+
+            $table->index(['client_id', 'status']);
+            $table->index(['photographer_id', 'status']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('bookings');
+        Schema::dropIfExists('availabilities');
+        Schema::dropIfExists('packages');
+    }
+};
