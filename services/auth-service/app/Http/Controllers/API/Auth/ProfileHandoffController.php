@@ -18,7 +18,7 @@ class ProfileHandoffController extends Controller
     public function issue(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'audience' => ['sometimes', 'required', 'string', Rule::in(['booking', 'profiles_reviews'])],
+            'audience' => ['sometimes', 'required', 'string', Rule::in(['booking', 'booking_browse', 'profiles_reviews', 'payments'])],
         ]);
 
         // Keep the existing Profiles/Reviews login flow working when it omits audience.
@@ -32,7 +32,7 @@ class ProfileHandoffController extends Controller
             ], 401);
         }
 
-        $allowedRoles = $audience === 'booking'
+        $allowedRoles = $audience === 'booking' || $audience === 'booking_browse' || $audience === 'payments'
             ? ['client']
             : ['client', 'photographer'];
 
@@ -77,7 +77,7 @@ class ProfileHandoffController extends Controller
 
         $validated = $request->validate([
             'code' => ['required', 'string', 'size:64', 'regex:/^[A-Za-z0-9]+$/'],
-            'audience' => ['required', 'string', Rule::in(['booking', 'profiles_reviews'])],
+            'audience' => ['required', 'string', Rule::in(['booking', 'booking_browse', 'profiles_reviews', 'payments'])],
         ]);
 
         $key = $this->codeKey($validated['code']);

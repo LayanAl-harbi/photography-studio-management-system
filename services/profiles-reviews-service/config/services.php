@@ -46,4 +46,9 @@ return [
         'url' => env('BOOKING_SERVICE_URL'),
     ],
 
+    'payment_service' => [
+        'url' => env('PAYMENT_SERVICE_URL'),
+        'booking_checkout_secret' => env('BOOKING_PAYMENT_SECRET'),
+    ],
+
 ];

@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReviewPageController;
 use App\Http\Controllers\ProfilePageController;
 use App\Http\Controllers\LogoutPageController;
+use App\Http\Controllers\BookingPageController;
 
 // Home
 Route::get('/', function () {
@@ -27,6 +28,9 @@ Route::get('/client/profile', [
     ProfilePageController::class,
     'client'
 ])->name('client.profile');
+
+Route::post('/booking/start', [BookingPageController::class, 'start'])->name('booking.start');
+Route::get('/continue/{service}', [\App\Http\Controllers\ExternalServiceHandoffController::class, 'go'])->whereIn('service', ['booking','payment'])->name('service.continue');
 
 // Photographer Profile
 Route::get('/photographer/profile', [
@@ -73,5 +77,5 @@ Route::get('/lang/{locale}', function ($locale) {
     abort_unless(in_array($locale, ['en', 'ar'], true), 400);
     session(['locale' => $locale]);
     \Illuminate\Support\Facades\App::setLocale($locale);
-    return back();
+    return redirect()->back()->withCookie(cookie('atelier_locale', $locale, 60 * 24 * 365, '/', null, false, false, false, 'Lax'));
 })->name('language.switch');

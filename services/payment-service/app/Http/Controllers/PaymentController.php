@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Payment;
+use App\Services\PaymentRecordingService;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -17,6 +18,13 @@ class PaymentController extends Controller
     // POST /api/payments - Create a payment record
     public function store(Request $request)
     {
+        if ($request->filled('booking_id')) {
+            $request->validate([
+                'booking_signature' => ['required', 'string', 'size:64'],
+                'package_name' => ['required', 'string', 'max:255'],
+                'booking_status' => ['required', 'in:pending'],
+            ]);
+        }
         $validated = $request->validate([
             'booking_id' => 'required|integer',
             'client_id' => 'required|integer',
@@ -27,12 +35,19 @@ class PaymentController extends Controller
             'transaction_id' => 'nullable|string'
         ]);
 
-        // If status is passed as paid but no date is provided, set the date automatically
-        if (isset($validated['status']) && $validated['status'] === 'paid' && empty($validated['payment_date'])) {
-            $validated['payment_date'] = now();
+        if ($request->filled('booking_id')) {
+            $secret = (string) config('services.booking_checkout.secret');
+            abort_if($secret === '', 503, 'Secure booking payment handoff is not configured.');
+            $canonical = [
+                (string) $validated['booking_id'], (string) $validated['client_id'],
+                number_format((float) $validated['amount'], 2, '.', ''),
+                (string) $request->input('package_name'), (string) $request->input('booking_status'),
+            ];
+            $expected = hash_hmac('sha256', json_encode($canonical, JSON_UNESCAPED_UNICODE), $secret);
+            abort_unless(hash_equals($expected, $request->input('booking_signature')), 403, 'The booking payment details could not be verified.');
         }
 
-        $payment = Payment::create($validated);
+        $payment = app(PaymentRecordingService::class)->record($validated);
 
         return response()->json([
             'message' => 'Payment created successfully',

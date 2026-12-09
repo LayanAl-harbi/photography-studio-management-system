@@ -1,9 +1,5 @@
 <?php
 
-use App\Http\Middleware\RemoteAuth;
-use App\Http\Middleware\RequireRole;
-use App\Http\Middleware\SetLocale;
-use App\Http\Middleware\WebGuard;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,12 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: ['auth/handoff']);
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
         $middleware->alias([
-            'remote.auth' => RemoteAuth::class,
-            'role'        => RequireRole::class,
-            'web.guard'   => WebGuard::class,
+            'auth.client' => \App\Http\Middleware\AuthenticateClient::class,
+            'auth.role' => \App\Http\Middleware\AuthenticateRole::class,
         ]);
-        $middleware->web(append: [SetLocale::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -29,6 +29,24 @@ class ProfileHandoffTest extends TestCase
             ->assertJsonPath('expires_in', 60);
     }
 
+    public function test_client_can_request_package_browse_handoff(): void
+    {
+        $user = User::factory()->create(['role' => 'client']);
+
+        $this->issue($user, 'booking_browse')
+            ->assertOk()
+            ->assertJsonStructure(['code', 'expires_in']);
+    }
+
+    public function test_client_can_request_payment_handoff(): void
+    {
+        $user = User::factory()->create(['role' => 'client']);
+
+        $this->issue($user, 'payments')
+            ->assertOk()
+            ->assertJsonStructure(['code', 'expires_in']);
+    }
+
     public function test_client_can_request_profiles_reviews_handoff(): void
     {
         $user = User::factory()->create(['role' => 'client']);

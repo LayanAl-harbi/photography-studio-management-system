@@ -133,7 +133,7 @@
     <div style="font-family:'Playfair Display',serif; font-style:italic; font-size:26px; color:#583522; line-height:1;">Atelier Frame</div>
     <div class="fw-bold text-uppercase mt-1" style="font-size:9px; letter-spacing:3px; color:#463a35;">PHOTOGRAPHY STUDIO</div>
     <div class="mt-3 mb-1" style="font-size:13px; color:#34241e;">A little bit of magic in every frame.</div>
-    <div class="small" style="color:#6e5b4f;">Payments &amp; Dashboard Service · CS383 Group 5</div>
+    <div class="small" style="color:#6e5b4f;">Payments &amp; Dashboard Service</div>
   </footer>
 
 <script>

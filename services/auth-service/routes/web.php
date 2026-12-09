@@ -2,11 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Middleware\RoleMiddleware;
 
 Route::get('/', function () {
-    return redirect()->away('http://localhost:8000/dashboard');
+    return redirect()->away('http://127.0.0.1:8000/');
 });
 
 
@@ -15,7 +14,6 @@ Route::get('/register', function () {
     return view('auth.register');
 })->name('register');
 
-Route::post('/register', [RegisteredUserController::class, 'store']);
 
 Route::get('/login', function () {
     return view('auth.login');

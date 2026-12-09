@@ -2,6 +2,11 @@
 
 return [
 
+    'auth_service' => ['url' => env('AUTH_SERVICE_URL'), 'profile_handoff_secret' => env('PROFILE_HANDOFF_SECRET')],
+    'profiles_reviews' => ['url' => env('PROFILES_REVIEWS_SERVICE_URL', 'http://127.0.0.1:8003')],
+    'booking_service' => ['url' => env('BOOKING_SERVICE_URL', 'http://127.0.0.1:8001')],
+    'payment_service' => ['url' => env('PAYMENT_SERVICE_URL', 'http://127.0.0.1:8000'), 'booking_checkout_secret' => env('BOOKING_PAYMENT_SECRET')],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
@@ -35,23 +40,15 @@ return [
         ],
     ],
 
-    'profiles_reviews' => [
-        'url' => env('PROFILES_REVIEWS_SERVICE_URL', 'http://127.0.0.1:8003'),
-    ],
-
-    'payment_service' => [
-        'url' => env('PAYMENT_SERVICE_URL', 'http://127.0.0.1:8000'),
-    ],
-
-    'profile_handoff' => [
-        'secret' => env('PROFILE_HANDOFF_SECRET'),
-    ],
-
+    // Authentication Service - Layan
     'auth_service' => [
-        'url' => env('AUTH_SERVICE_URL', 'http://127.0.0.1:8002'),
+        'url' => env('AUTH_SERVICE_URL'),
+        'profile_handoff_secret' => env('PROFILE_HANDOFF_SECRET'),
     ],
 
-    // Optional key so the Payments/Dashboard service can read bookings without a user token
-    'service_api_key' => env('SERVICE_API_KEY'),
+    // Booking Service - Nada
+    'booking_service' => [
+        'url' => env('BOOKING_SERVICE_URL'),
+    ],
 
 ];

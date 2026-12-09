@@ -1,0 +1,4 @@
+<?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
+class PhotographyPackage extends Model { protected $table='packages'; protected $fillable=['name','description','price','duration','image_url','photographer_id','is_active']; protected $casts=['price'=>'decimal:2','duration'=>'integer','photographer_id'=>'integer','is_active'=>'boolean']; }

@@ -1,191 +1,113 @@
 @extends('layouts.app')
 
-@section('title', 'Atelier Frame — Complete Your Payment')
+@section('title', app()->isLocale('ar') ? 'الدفع — Atelier Frame' : 'Payment — Atelier Frame')
 
 @section('content')
-  <!-- Cream Header Banner -->
-  <header class="border-bottom px-4 px-md-5 py-4" style="background-color:#fffcf8; border-color:#dfd0bf !important;">
-    <div class="container-fluid px-0 d-flex flex-wrap justify-content-between align-items-end gap-3">
-      <div>
-        <div class="text-uppercase fw-bold small mb-1" style="letter-spacing:2.5px; font-size:10px; color:#856d5c;">STEP 2 OF 2 · STUDIO BILLING &amp; RECEIPT</div>
-        <h1 class="display-5 mb-0" style="font-family:'Playfair Display',serif; color:#583522;">Complete your <em style="color:#8c5c43;">payment</em></h1>
-      </div>
-      <p class="small mb-0" style="color:#6e5b4f;">Review your itemized booking summary and confirm your payment method below.</p>
-    </div>
-  </header>
+<header class="border-bottom px-4 px-md-5 py-4" style="background:#fffcf8;border-color:#dfd0bf!important">
+  <div class="container-fluid px-0">
+    <div class="text-uppercase fw-bold small mb-1" style="letter-spacing:2px;color:#856d5c">{{ app()->isLocale('ar') ? 'الخطوة الثانية · الدفع' : 'STEP 2 · PAYMENT' }}</div>
+    <h1 class="display-5 mb-0" style="font-family:'Playfair Display',serif;color:#583522">{{ app()->isLocale('ar') ? 'إتمام الدفع' : 'Complete your payment' }}</h1>
+    <p class="small mb-0 mt-2" style="color:#6e5b4f">{{ app()->isLocale('ar') ? 'أدخلي بيانات الدفع لمتابعة الحجز.' : 'Enter your payment details to complete your booking.' }}</p>
+  </div>
+</header>
 
-  <!-- Main Content -->
-  <main class="container-fluid px-4 px-md-5 py-5 flex-grow-1">
-    <div class="row g-5 align-items-stretch">
-
-      <!-- Left: Studio Billing Ticket -->
-      <div class="col-lg-7">
-        <div class="card rounded-0 border h-100" style="background-color:#fffcf8; border-color:#583522; box-shadow:6px 6px 0 #c9def6;">
-
-          <div class="d-flex justify-content-between align-items-center px-4 py-2 border-bottom" style="background-color:#f0e5d7; border-color:#cbbba8 !important; font-size:10px; letter-spacing:2px;">
-            <span class="fw-bold text-uppercase" style="color:#583522;">STUDIO BILLING TICKET</span>
-            <span class="fw-bold" id="ticketRef">TXN-947293</span>
+<main class="container py-5">
+  @if($errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
+  @php
+    $amount = (float)($checkout['amount'] ?? 0);
+    $packageImage = $checkout['package_image_url'] ?? '';
+    if (!is_string($packageImage) || !preg_match('~^https?://~i', $packageImage)) {
+        $packageImage = 'http://127.0.0.1:8001/images/packages/portrait-1.jpg';
+    }
+  @endphp
+  <div class="row g-4 align-items-stretch" dir="ltr">
+    <!-- Payment stays on the left; package photo and details stay on the right. -->
+    <div class="col-lg-7" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
+      <section class="h-100 p-4 p-md-5" style="background:#fffcf8;border:1px solid #dfd0bf;box-shadow:5px 5px 0 #c9def6">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+          <div>
+            <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:1.5px;color:#856d5c">{{ app()->isLocale('ar') ? 'طريقة الدفع' : 'PAYMENT DETAILS' }}</div>
+            <h2 class="h3 mb-0" style="font-family:'Playfair Display',serif;color:#583522">{{ app()->isLocale('ar') ? 'بيانات البطاقة' : 'Card information' }}</h2>
           </div>
+          <strong class="fs-5 text-nowrap" style="color:#583522">{{ number_format($amount,2) }} SAR</strong>
+        </div>
 
-          <div class="p-4 p-md-5">
-            <div class="p-4 mb-4 border" style="background-color:#faf7f1; border-color:#dfd0bf !important;">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">BOOKING SUMMARY</span>
-                <span class="small fw-semibold" style="color:#583522;">Client: Jana Darandari</span>
+        <form method="post" action="{{ route('checkout.complete') }}" id="paymentForm">
+          @csrf
+          <input type="hidden" name="booking_id" value="{{ $checkout['booking_id'] }}">
+          <label for="payment_method" class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'طريقة الدفع' : 'Payment method' }}</label>
+          <select id="payment_method" class="form-select mb-4" name="payment_method" required>
+            <option value="card" @selected(old('payment_method','card') === 'card')>{{ app()->isLocale('ar') ? 'بطاقة ائتمانية أو مدى' : 'Credit or debit card' }}</option>
+            <option value="online" @selected(old('payment_method') === 'online')>{{ app()->isLocale('ar') ? 'دفع إلكتروني' : 'Online payment' }}</option>
+          </select>
+
+          <div id="cardFields">
+            <div class="mb-3">
+              <label for="cardholder_name" class="form-label">{{ app()->isLocale('ar') ? 'الاسم على البطاقة' : 'Name on card' }}</label>
+              <input id="cardholder_name" name="cardholder_name" class="form-control form-control-lg" type="text" autocomplete="cc-name" maxlength="100" value="{{ old('cardholder_name') }}" required>
+              @error('cardholder_name')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label for="card_number" class="form-label">{{ app()->isLocale('ar') ? 'رقم البطاقة' : 'Card number' }}</label>
+              <input id="card_number" name="card_number" class="form-control form-control-lg" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23" pattern="[0-9 ]{13,23}" required>
+              @error('card_number')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+            </div>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label for="expiry_date" class="form-label">{{ app()->isLocale('ar') ? 'تاريخ الانتهاء' : 'Expiry date' }}</label>
+                <input id="expiry_date" name="expiry_date" class="form-control form-control-lg" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5" pattern="(0[1-9]|1[0-2])/[0-9]{2}" required>
+                @error('expiry_date')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
               </div>
-              <div id="summaryItemsList"></div>
-              <div class="d-flex justify-content-between align-items-baseline pt-3 mt-3 border-top" style="border-color:#cbbba8 !important;">
-                <span class="text-uppercase fw-bold small" style="letter-spacing:1.5px; color:#583522;">TOTAL AMOUNT DUE</span>
-                <span class="h2 fw-bold mb-0" style="font-family:'Playfair Display',serif; color:#583522;" id="summaryTotal">$362.25</span>
+              <div class="col-sm-6">
+                <label for="cvv" class="form-label">CVV</label>
+                <input id="cvv" name="cvv" class="form-control form-control-lg" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="4" pattern="[0-9]{3,4}" required>
+                @error('cvv')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
               </div>
             </div>
-
-            <form id="paymentForm">
-              <div class="mb-3 fw-semibold" style="color:#34241e;">Choose Payment Method</div>
-
-              <div class="row g-3 mb-4">
-                <div class="col-md-6">
-                  <label id="cardMethodBox" class="card rounded-0 p-3 border h-100" style="cursor:pointer; background-color:#e9f1f9; border-color:#583522 !important; box-shadow:3px 3px 0 #583522;">
-                    <input type="radio" name="payment_method" value="card" class="d-none" checked>
-                    <div class="fw-bold small" style="color:#34241e;">💳 Credit / Debit Card</div>
-                    <div class="small text-secondary mt-1" style="font-size:12px;">Instant studio card authorization</div>
-                  </label>
-                </div>
-                <div class="col-md-6">
-                  <label id="onlineMethodBox" class="card rounded-0 p-3 border h-100" style="cursor:pointer; background-color:#fff; border-color:#cbbba8 !important;">
-                    <input type="radio" name="payment_method" value="online" class="d-none">
-                    <div class="fw-bold small" style="color:#34241e;">🌐 Online Transfer / Apple Pay</div>
-                    <div class="small text-secondary mt-1" style="font-size:12px;">Digital wallet or online gateway</div>
-                  </label>
-                </div>
-              </div>
-
-              <div id="cardFieldsSection">
-                <div class="row g-3 mb-3">
-                  <div class="col-md-6">
-                    <label class="form-label fw-semibold small" for="cardName">Cardholder Name</label>
-                    <input type="text" id="cardName" class="form-control rounded-0" value="Jana Darandari" required>
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label fw-semibold small" for="cardNumber">Card Number</label>
-                    <input type="text" id="cardNumber" class="form-control rounded-0" placeholder="0000 0000 0000 0000" maxlength="19" required>
-                  </div>
-                </div>
-                <div class="row g-3 mb-4">
-                  <div class="col-md-4">
-                    <label class="form-label fw-semibold small" for="cardExp">Expiration Date</label>
-                    <input type="text" id="cardExp" class="form-control rounded-0" placeholder="MM / YY" maxlength="7" required>
-                  </div>
-                  <div class="col-md-4">
-                    <label class="form-label fw-semibold small" for="cardCvv">CVV / Security Code</label>
-                    <input type="text" id="cardCvv" class="form-control rounded-0" placeholder="123" maxlength="4" required>
-                  </div>
-                  <div class="col-md-4">
-                    <label class="form-label fw-semibold small" for="cardZip">Billing ZIP Code</label>
-                    <input type="text" id="cardZip" class="form-control rounded-0" placeholder="46421" required>
-                  </div>
-                </div>
-              </div>
-
-              <div id="onlineFieldsSection" class="p-3 mb-4 border d-none" style="background-color:#e9f1f9; border-color:#9abedc !important;">
-                <div class="fw-bold small mb-1" style="color:#583522;">Instant Online Studio Gateway</div>
-                <div class="small text-secondary">Clicking Confirm &amp; Pay will generate a verified online payment receipt in <code>Payment_db</code>.</div>
-              </div>
-
-              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-2">
-                <a href="{{ url('/cart') }}" class="text-decoration-none fw-semibold small" style="color:#583522;">← Back to Session Cart</a>
-                <button type="submit" id="confirmPayBtn" class="btn rounded-pill px-5 py-3 fw-semibold" style="background-color:#583522; color:#fff; font-size:14px;">
-                  Confirm &amp; Pay →
-                </button>
-              </div>
-            </form>
-
-            <div id="receiptCard" class="mt-4 p-4 border border-2 d-none" style="background-color:#e9f1f9; border-color:#583522 !important;">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="badge rounded-0 px-3 py-2" style="background-color:#198754;">STATUS: PAID ✓</span>
-                <span class="small fw-bold" id="receiptTxnId"></span>
-              </div>
-              <h3 class="h5 mb-1" style="font-family:'Playfair Display',serif; color:#583522;">Payment Recorded Successfully</h3>
-              <p class="small text-secondary mb-3" id="receiptDetails"></p>
-              <a href="{{ url('/#insights') }}" class="btn btn-sm rounded-0 fw-semibold" style="background-color:#583522; color:#fff;">View Studio Insights ↗</a>
-            </div>
+            <p class="small text-secondary mt-3">{{ app()->isLocale('ar') ? 'وضع تجريبي محلي: لا يتم خصم مبلغ فعلي، ولا تُحفظ بيانات البطاقة.' : 'Local demo mode: no real charge is made, and card details are not stored.' }}</p>
           </div>
-        </div>
-      </div>
 
-      <!-- Right: Full-Height Camera Photo -->
-      <div class="col-lg-5">
-        <div class="h-100 border border-2" style="border-color:#583522 !important; box-shadow:6px 6px 0 #583522; min-height:460px;">
-          <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&q=85&auto=format&fit=crop" alt="Canon DSLR Camera" class="w-100 h-100" style="object-fit:cover;">
-        </div>
-      </div>
-
+          <button type="submit" class="btn w-100 py-3 text-white fw-semibold mt-2" style="background:#583522">{{ app()->isLocale('ar') ? 'ادفع وأكمل الحجز' : 'Pay and finish booking' }} · {{ number_format($amount,2) }} SAR</button>
+          <a href="{{ route('cart') }}" class="btn btn-link w-100 mt-2" style="color:#583522">← {{ app()->isLocale('ar') ? 'العودة إلى السلة' : 'Back to cart' }}</a>
+        </form>
+      </section>
     </div>
-  </main>
+
+    <div class="col-lg-5" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
+      <aside class="h-100 overflow-hidden" style="background:#fffcf8;border:1px solid #dfd0bf;box-shadow:5px 5px 0 #c9def6">
+        <img src="{{ $packageImage }}" alt="{{ $checkout['package_name'] ?? (app()->isLocale('ar') ? 'صورة جلسة تصوير' : 'Photography session') }}" class="w-100" style="height:330px;object-fit:cover" onerror="this.onerror=null;this.src='http://127.0.0.1:8001/images/packages/portrait-1.jpg';">
+        <div class="p-4 p-md-5">
+          <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:1.5px;color:#856d5c">{{ app()->isLocale('ar') ? 'تفاصيل الحجز' : 'BOOKING SUMMARY' }}</div>
+          <h2 class="h2 mb-4" style="font-family:'Playfair Display',serif;color:#583522">{{ $checkout['package_name'] }}</h2>
+          <div class="d-flex justify-content-between gap-3 py-2 border-bottom"><span class="text-secondary">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</span><strong>{{ $checkout['photographer_name'] ?: (app()->isLocale('ar') ? 'سيتم التأكيد' : 'To be confirmed') }}</strong></div>
+          <div class="d-flex justify-content-between gap-3 py-2 border-bottom"><span class="text-secondary">{{ app()->isLocale('ar') ? 'الموعد' : 'Date & time' }}</span><strong class="text-end">{{ \Illuminate\Support\Carbon::parse($checkout['starts_at'])->format('D, M j, Y · g:i A') }}<small class="d-block text-secondary fw-normal">{{ config('app.timezone') }}</small></strong></div>
+          <div class="d-flex justify-content-between gap-3 py-2"><span class="text-secondary">{{ app()->isLocale('ar') ? 'رقم الحجز' : 'Booking' }}</span><strong>#{{ $checkout['booking_id'] }}</strong></div>
+          <hr>
+          <div class="d-flex justify-content-between fs-5"><strong>{{ app()->isLocale('ar') ? 'الإجمالي' : 'Total' }}</strong><strong style="color:#583522">{{ number_format($amount,2) }} SAR</strong></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
 @endsection
 
 @section('scripts')
 <script>
-  const defaultCheckout = {
-    sessions: [
-      { bookingId:'BK-201', title:'Golden Hour Portrait Session', photographer:'Lina Carter', price:180 },
-      { bookingId:'BK-202', title:'Floral Studio Editorial Shoot', photographer:'Amelia Rose', price:140 }
-    ],
-    addons: [{ name:'Vintage Polaroid Print Pack (10 prints)', price:25 }],
-    tax: '17.25',
-    total: '362.25'
+(() => {
+  const method = document.getElementById('payment_method');
+  const cardFields = document.getElementById('cardFields');
+  if (!method || !cardFields) return;
+  const inputs = cardFields.querySelectorAll('input');
+  const syncCardFields = () => {
+    const useCard = method.value === 'card';
+    cardFields.hidden = !useCard;
+    inputs.forEach((input) => {
+      input.disabled = !useCard;
+      input.required = useCard;
+    });
   };
-
-  let checkoutData = defaultCheckout;
-  try {
-    const saved = JSON.parse(localStorage.getItem('atelier_cart_checkout'));
-    if (saved && saved.total) checkoutData = saved;
-  } catch {}
-
-  const txnRef = 'TXN-' + Math.floor(100000 + Math.random() * 900000);
-  document.getElementById('ticketRef').textContent = txnRef;
-
-  document.getElementById('summaryItemsList').innerHTML =
-    checkoutData.sessions.map(s => `<div class="d-flex justify-content-between mb-2"><span><strong>${s.title}</strong> <span class="text-secondary">· ${s.photographer}</span></span><strong>$${Number(s.price).toFixed(2)}</strong></div>`).join('') +
-    (checkoutData.addons || []).map(a => `<div class="d-flex justify-content-between mb-2 small text-secondary"><span>+ ${a.name}</span><span>$${Number(a.price).toFixed(2)}</span></div>`).join('') +
-    `<div class="d-flex justify-content-between small text-secondary pt-2"><span>Studio Tax (5%)</span><span>$${Number(checkoutData.tax).toFixed(2)}</span></div>`;
-  document.getElementById('summaryTotal').textContent = `$${Number(checkoutData.total).toFixed(2)}`;
-
-  document.querySelectorAll('input[name="payment_method"]').forEach(r => r.onchange = () => {
-    const isCard = r.value === 'card';
-    document.getElementById('cardMethodBox').style.cssText = `cursor:pointer; background-color:${isCard?'#e9f1f9':'#fff'}; border-color:${isCard?'#583522':'#cbbba8'} !important; box-shadow:${isCard?'3px 3px 0 #583522':'none'};`;
-    document.getElementById('onlineMethodBox').style.cssText = `cursor:pointer; background-color:${!isCard?'#e9f1f9':'#fff'}; border-color:${!isCard?'#583522':'#cbbba8'} !important; box-shadow:${!isCard?'3px 3px 0 #583522':'none'};`;
-    document.getElementById('cardFieldsSection').classList.toggle('d-none', !isCard);
-    document.getElementById('onlineFieldsSection').classList.toggle('d-none', isCard);
-    ['cardName', 'cardNumber', 'cardExp', 'cardCvv', 'cardZip'].forEach(id => document.getElementById(id).required = isCard);
-  });
-
-  document.getElementById('paymentForm').onsubmit = async (e) => {
-    e.preventDefault();
-    const method = document.querySelector('input[name="payment_method"]:checked').value;
-    const btn = document.getElementById('confirmPayBtn');
-    btn.disabled = true;
-    btn.textContent = 'Processing...';
-
-    try {
-      await fetch('/api/payments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          booking_id: checkoutData.sessions[0] ? checkoutData.sessions[0].bookingId : 'BK-201',
-          client_id: 1,
-          amount: Number(checkoutData.total),
-          payment_method: method,
-          status: 'paid',
-          transaction_id: txnRef
-        })
-      });
-    } catch {}
-
-    document.getElementById('receiptTxnId').textContent = txnRef;
-    document.getElementById('receiptDetails').textContent = `Amount Paid: $${Number(checkoutData.total).toFixed(2)} via ${method.toUpperCase()} · Saved to Payment_db.`;
-    document.getElementById('receiptCard').classList.remove('d-none');
-    btn.textContent = 'Paid ✓';
-  };
+  method.addEventListener('change', syncCardFields);
+  syncCardFields();
+})();
 </script>
 @endsection

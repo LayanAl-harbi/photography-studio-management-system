@@ -212,12 +212,17 @@
     </section>
 
     <section id="section-bookings" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.bookings') }}" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.bookings') }}</h3><p class="text-muted mb-0">{{ __('ui.dashboard.bookings.description') }}</p></div>
-        <div class="card border-0 shadow-sm"><div class="card-body py-5 text-center">
-            <span class="badge bg-secondary-subtle text-secondary mb-3">{{ __('ui.dashboard.overview.not_connected') }}</span>
-            <h5 class="fw-bold">{{ __('ui.dashboard.bookings.pending_title') }}</h5>
-            <p class="text-muted mb-0">{{ __('ui.dashboard.bookings.empty') }}</p>
+        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.bookings') }}</h3><p class="text-muted mb-0">{{ app()->isLocale('ar') ? 'أنشئ حجزًا لعميل مسجل باستخدام باقة وموعد متاحين.' : 'Create a booking for a registered client with an active package and available time.' }}</p></div>
+        <div id="admin-bookings-message" class="mb-3" aria-live="polite"></div>
+        <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'إنشاء حجز للعميل' : 'Create a client booking' }}</div><div class="card-body">
+            <form id="admin-booking-form" class="row g-3 align-items-end">
+                <div class="col-md-3"><label class="form-label" for="admin-booking-client">{{ app()->isLocale('ar') ? 'العميل' : 'Client' }}</label><select class="form-select" id="admin-booking-client" required></select></div>
+                <div class="col-md-3"><label class="form-label" for="admin-booking-package">{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</label><select class="form-select" id="admin-booking-package" required></select></div>
+                <div class="col-md-4"><label class="form-label" for="admin-booking-slot">{{ app()->isLocale('ar') ? 'الموعد المتاح' : 'Available time' }}</label><select class="form-select" id="admin-booking-slot" required><option value="">{{ app()->isLocale('ar') ? 'اختاري باقة أولًا' : 'Choose a package first' }}</option></select></div>
+                <div class="col-md-2"><button class="btn btn-dark w-100" id="admin-booking-submit" type="submit">{{ app()->isLocale('ar') ? 'إنشاء الحجز' : 'Create booking' }}</button></div>
+            </form>
         </div></div>
+        <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'الحجوزات المسجلة' : 'Recorded bookings' }}</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>ID</th><th>{{ app()->isLocale('ar') ? 'العميل' : 'Client' }}</th><th>{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</th><th>{{ app()->isLocale('ar') ? 'الموعد' : 'Session time' }}</th><th>{{ app()->isLocale('ar') ? 'الحالة' : 'Status' }}</th></tr></thead><tbody id="admin-bookings-table"><tr><td colspan="5" class="text-muted text-center py-4">{{ app()->isLocale('ar') ? 'افتحي التبويب لتحميل البيانات.' : 'Open this tab to load data.' }}</td></tr></tbody></table></div></div>
     </section>
 
     <section id="section-payments" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.payments') }}" hidden>
@@ -292,21 +297,34 @@
     </section>
 
     <section id="section-availability" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.availability') }}" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.availability') }}</h3><p class="text-muted mb-0">{{ __('ui.dashboard.availability.description') }}</p></div>
-        <div class="card border-0 shadow-sm"><div class="card-body py-5 text-center">
-            <span class="badge bg-secondary-subtle text-secondary mb-3">{{ __('ui.dashboard.overview.not_connected') }}</span>
-            <h5 class="fw-bold">{{ __('ui.dashboard.availability.not_connected_title') }}</h5>
-            <p class="text-muted mb-0">{{ __('ui.dashboard.availability.empty') }}</p>
+        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.availability') }}</h3><p class="text-muted mb-0">{{ app()->isLocale('ar') ? 'أضيفي مواعيد مستقبلية لمصور نشط. لا يمكن تكرار أو تداخل المواعيد.' : 'Add future times for an active photographer. Overlapping times are rejected.' }}</p></div>
+        <div id="admin-availability-message" class="mb-3" aria-live="polite"></div>
+        <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'إضافة إتاحة' : 'Add availability' }}</div><div class="card-body">
+            <form id="admin-availability-form" class="row g-3 align-items-end">
+                <div class="col-md-4"><label class="form-label" for="admin-availability-photographer">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</label><select class="form-select" id="admin-availability-photographer" required></select></div>
+                <div class="col-md-3"><label class="form-label" for="admin-availability-start">{{ app()->isLocale('ar') ? 'البداية' : 'Starts at' }}</label><input class="form-control" id="admin-availability-start" type="datetime-local" required></div>
+                <div class="col-md-3"><label class="form-label" for="admin-availability-end">{{ app()->isLocale('ar') ? 'النهاية' : 'Ends at' }}</label><input class="form-control" id="admin-availability-end" type="datetime-local" required></div>
+                <div class="col-md-2"><button class="btn btn-dark w-100" id="admin-availability-submit" type="submit">{{ app()->isLocale('ar') ? 'إضافة الموعد' : 'Add time' }}</button></div>
+            </form>
         </div></div>
+        <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'المواعيد القادمة' : 'Upcoming availability' }}</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</th><th>{{ app()->isLocale('ar') ? 'البداية' : 'Starts' }}</th><th>{{ app()->isLocale('ar') ? 'النهاية' : 'Ends' }}</th><th>{{ app()->isLocale('ar') ? 'الحالة' : 'Status' }}</th></tr></thead><tbody id="admin-availability-table"><tr><td colspan="4" class="text-muted text-center py-4">{{ app()->isLocale('ar') ? 'افتحي التبويب لتحميل البيانات.' : 'Open this tab to load data.' }}</td></tr></tbody></table></div></div>
     </section>
 
     <section id="section-packages" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.packages') }}" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.packages') }}</h3><p class="text-muted mb-0">{{ __('ui.dashboard.packages.description') }}</p></div>
-        <div class="card border-0 shadow-sm"><div class="card-body py-5 text-center">
-            <span class="badge bg-secondary-subtle text-secondary mb-3">{{ __('ui.dashboard.overview.not_connected') }}</span>
-            <h5 class="fw-bold">{{ __('ui.dashboard.packages.not_connected_title') }}</h5>
-            <p class="text-muted mb-0">{{ __('ui.dashboard.packages.empty') }}</p>
+        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.packages') }}</h3><p class="text-muted mb-0">{{ app()->isLocale('ar') ? 'أضيفي باقات التصوير وأديري حالة الباقات النشطة.' : 'Create photography packages and manage active package listings.' }}</p></div>
+        <div id="admin-packages-message" class="mb-3" aria-live="polite"></div>
+        <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'إضافة باقة' : 'Add package' }}</div><div class="card-body">
+            <form id="admin-package-form" class="row g-3 align-items-end">
+                <div class="col-md-4"><label class="form-label" for="admin-package-name">{{ app()->isLocale('ar') ? 'اسم الباقة' : 'Package name' }}</label><input class="form-control" id="admin-package-name" maxlength="160" required></div>
+                <div class="col-md-3"><label class="form-label" for="admin-package-photographer">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</label><select class="form-select" id="admin-package-photographer" required></select></div>
+                <div class="col-md-2"><label class="form-label" for="admin-package-price">{{ app()->isLocale('ar') ? 'السعر' : 'Price' }}</label><input class="form-control" id="admin-package-price" type="number" min="0" step="0.01" required></div>
+                <div class="col-md-2"><label class="form-label" for="admin-package-duration">{{ app()->isLocale('ar') ? 'المدة بالدقائق' : 'Duration (min)' }}</label><input class="form-control" id="admin-package-duration" type="number" min="1" max="1440" required></div>
+                <div class="col-md-6"><label class="form-label" for="admin-package-description">{{ app()->isLocale('ar') ? 'الوصف' : 'Description' }}</label><textarea class="form-control" id="admin-package-description" rows="2" maxlength="5000"></textarea></div>
+                <div class="col-md-4"><label class="form-label" for="admin-package-image">{{ app()->isLocale('ar') ? 'رابط الصورة (اختياري)' : 'Image URL (optional)' }}</label><input class="form-control" id="admin-package-image" type="url" maxlength="2048"></div>
+                <div class="col-md-2"><button class="btn btn-dark w-100" id="admin-package-submit" type="submit">{{ app()->isLocale('ar') ? 'حفظ الباقة' : 'Save package' }}</button></div>
+            </form>
         </div></div>
+        <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'الباقات النشطة' : 'Active packages' }}</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</th><th>{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</th><th>{{ app()->isLocale('ar') ? 'السعر' : 'Price' }}</th><th>{{ app()->isLocale('ar') ? 'المدة' : 'Duration' }}</th><th></th></tr></thead><tbody id="admin-packages-table"><tr><td colspan="5" class="text-muted text-center py-4">{{ app()->isLocale('ar') ? 'افتحي التبويب لتحميل البيانات.' : 'Open this tab to load data.' }}</td></tr></tbody></table></div></div>
     </section>
 
 </div>
@@ -400,8 +418,11 @@
 @push('scripts')
 <script>
 const AUTH_API = 'http://127.0.0.1:8002/api';
+const BOOKING_API = 'http://127.0.0.1:8001/api';
 const DASHBOARD_TEXT = @json(__('ui.dashboard.js'));
 let accounts = [];
+let adminPackages = [];
+let adminAvailability = [];
 let reviewsLoading = false;
 let reviewsLoaded = false;
 let paymentsLoading = false;
@@ -488,6 +509,123 @@ function getToken() {
     return sessionStorage.getItem('auth_token');
 }
 
+function adminApiHeaders(json = false) {
+    return localizedHeaders({
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${getToken() || ''}`,
+        ...(json ? { 'Content-Type': 'application/json' } : {})
+    });
+}
+
+async function adminApiRequest(url, options = {}) {
+    const response = await fetch(url, { ...options, headers: { ...adminApiHeaders(Boolean(options.body)), ...(options.headers || {}) } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const validationMessage = data.errors ? Object.values(data.errors).flat().join(' ') : '';
+        throw new Error(validationMessage || data.message || `Request failed (${response.status}).`);
+    }
+    return data;
+}
+
+function setAdminMessage(id, message, type = 'danger') {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.innerHTML = message ? `<div class="alert alert-${type} py-2 mb-0">${escapeHTML(message)}</div>` : '';
+}
+
+function fillAccountSelect(selectId, role, prompt) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    const available = accounts.filter(user => user.role === role && isActive(user.is_active));
+    select.innerHTML = `<option value="">${escapeHTML(prompt)}</option>` + available.map(user =>
+        `<option value="${Number(user.id)}">${escapeHTML(user.name)} — ${escapeHTML(user.email)}</option>`
+    ).join('');
+    select.disabled = available.length === 0;
+    if (!available.length) select.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا يوجد حساب نشط' : 'No active accounts')}</option>`;
+}
+
+function populateAdminAccountSelects() {
+    fillAccountSelect('admin-booking-client', 'client', document.documentElement.lang === 'ar' ? 'اختاري العميل' : 'Choose a client');
+    fillAccountSelect('admin-availability-photographer', 'photographer', document.documentElement.lang === 'ar' ? 'اختاري المصور' : 'Choose a photographer');
+    fillAccountSelect('admin-package-photographer', 'photographer', document.documentElement.lang === 'ar' ? 'اختاري المصور' : 'Choose a photographer');
+}
+
+function formatAdminDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : escapeHTML(date.toLocaleString(document.documentElement.lang));
+}
+
+async function loadAdminPackages() {
+    const body = document.getElementById('admin-packages-table');
+    body.innerHTML = `<tr><td colspan="5" class="text-center py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…')}</td></tr>`;
+    try {
+        const result = await adminApiRequest(`${BOOKING_API}/packages`);
+        adminPackages = result.data || [];
+        const photographerById = new Map(accounts.filter(user => user.role === 'photographer').map(user => [Number(user.id), user.name]));
+        body.innerHTML = adminPackages.length ? adminPackages.map(pkg => `<tr>
+            <td>${escapeHTML(pkg.name)}</td><td>${escapeHTML(photographerById.get(Number(pkg.photographer_id)) || `#${pkg.photographer_id}`)}</td>
+            <td>${escapeHTML(pkg.price)}</td><td>${Number(pkg.duration)} ${escapeHTML(document.documentElement.lang === 'ar' ? 'دقيقة' : 'min')}</td>
+            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-disable-package="${Number(pkg.id)}">${escapeHTML(document.documentElement.lang === 'ar' ? 'إيقاف' : 'Deactivate')}</button></td></tr>`).join('')
+            : `<tr><td colspan="5" class="text-center text-muted py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد باقات نشطة.' : 'No active packages.')}</td></tr>`;
+        const packageSelect = document.getElementById('admin-booking-package');
+        packageSelect.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'اختاري الباقة' : 'Choose a package')}</option>` + adminPackages.map(pkg => `<option value="${Number(pkg.id)}">${escapeHTML(pkg.name)} — ${escapeHTML(pkg.price)}</option>`).join('');
+        packageSelect.disabled = adminPackages.length === 0;
+    } catch (error) {
+        body.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">${escapeHTML(error.message)}</td></tr>`;
+        setAdminMessage('admin-packages-message', error.message);
+    }
+}
+
+async function loadAdminAvailability() {
+    const body = document.getElementById('admin-availability-table');
+    body.innerHTML = `<tr><td colspan="4" class="text-center py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…')}</td></tr>`;
+    try {
+        const result = await adminApiRequest(`${BOOKING_API}/admin/availability`);
+        adminAvailability = result.data || [];
+        const photographers = new Map(accounts.filter(user => user.role === 'photographer').map(user => [Number(user.id), user.name]));
+        body.innerHTML = adminAvailability.length ? adminAvailability.map(slot => {
+            const status = isActive(slot.is_available) && Number(slot.bookings_count || 0) === 0;
+            return `<tr><td>${escapeHTML(photographers.get(Number(slot.photographer_id)) || `#${slot.photographer_id}`)}</td><td>${formatAdminDate(slot.starts_at)}</td><td>${formatAdminDate(slot.ends_at)}</td><td><span class="badge text-bg-${status ? 'success' : 'secondary'}">${escapeHTML(status ? (document.documentElement.lang === 'ar' ? 'متاح' : 'Available') : (document.documentElement.lang === 'ar' ? 'محجوز' : 'Booked'))}</span></td></tr>`;
+        }).join('') : `<tr><td colspan="4" class="text-center text-muted py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد مواعيد قادمة.' : 'No upcoming availability.')}</td></tr>`;
+    } catch (error) {
+        body.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">${escapeHTML(error.message)}</td></tr>`;
+        setAdminMessage('admin-availability-message', error.message);
+    }
+}
+
+async function loadAdminBookings() {
+    const body = document.getElementById('admin-bookings-table');
+    body.innerHTML = `<tr><td colspan="5" class="text-center py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…')}</td></tr>`;
+    try {
+        const result = await adminApiRequest(`${BOOKING_API}/admin/bookings`);
+        const clients = new Map(accounts.filter(user => user.role === 'client').map(user => [Number(user.id), user.name]));
+        const rows = result.data || [];
+        body.innerHTML = rows.length ? rows.map(booking => `<tr><td>${Number(booking.id)}</td><td>${escapeHTML(clients.get(Number(booking.client_id)) || `#${booking.client_id}`)}</td><td>${escapeHTML(booking.package?.name || `#${booking.package_id}`)}</td><td>${formatAdminDate(booking.availability?.starts_at)}</td><td><span class="badge text-bg-warning">${escapeHTML(booking.status || 'pending')}</span></td></tr>`).join('')
+            : `<tr><td colspan="5" class="text-center text-muted py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد حجوزات.' : 'No bookings yet.')}</td></tr>`;
+    } catch (error) {
+        body.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">${escapeHTML(error.message)}</td></tr>`;
+    }
+}
+
+async function loadSlotsForSelectedPackage() {
+    const select = document.getElementById('admin-booking-slot');
+    const pkg = adminPackages.find(item => Number(item.id) === Number(document.getElementById('admin-booking-package').value));
+    if (!pkg) {
+        select.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'اختاري باقة أولًا' : 'Choose a package first')}</option>`;
+        return;
+    }
+    select.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'جارٍ تحميل المواعيد…' : 'Loading times…')}</option>`;
+    try {
+        const result = await adminApiRequest(`${BOOKING_API}/availability?photographer_id=${Number(pkg.photographer_id)}`);
+        const slots = (result.data || []).filter(slot => (new Date(slot.ends_at) - new Date(slot.starts_at)) >= Number(pkg.duration) * 60000);
+        select.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'اختاري الموعد' : 'Choose a time')}</option>` + slots.map(slot => `<option value="${Number(slot.id)}">${formatAdminDate(slot.starts_at)} – ${formatAdminDate(slot.ends_at)}</option>`).join('');
+        if (!slots.length) select.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد مواعيد مناسبة لهذا المصور' : 'No suitable times for this photographer')}</option>`;
+    } catch (error) {
+        select.innerHTML = `<option value="">${escapeHTML(error.message)}</option>`;
+    }
+}
+
 function openDashboardSection(sectionName) {
     const section = document.getElementById(`section-${sectionName}`);
     if (!section) return;
@@ -556,6 +694,7 @@ async function loadAccounts() {
         const data = await response.json();
         accounts = data.users || [];
 
+        populateAdminAccountSelects();
         updateSummary();
         renderAccounts();
 
@@ -1005,7 +1144,105 @@ document.querySelectorAll('[data-dashboard-section]').forEach(button => {
         openDashboardSection(section);
         if (section === 'reviews') loadReviews();
         if (section === 'payments') loadPayments();
+        if (section === 'bookings') { loadAdminPackages(); loadAdminBookings(); }
+        if (section === 'availability') loadAdminAvailability();
+        if (section === 'packages') loadAdminPackages();
     });
+});
+
+document.getElementById('admin-booking-package').addEventListener('change', loadSlotsForSelectedPackage);
+
+document.getElementById('admin-booking-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = document.getElementById('admin-booking-submit');
+    button.disabled = true;
+    setAdminMessage('admin-bookings-message', '');
+    try {
+        const result = await adminApiRequest(`${BOOKING_API}/admin/bookings`, {
+            method: 'POST',
+            body: JSON.stringify({
+                client_id: Number(document.getElementById('admin-booking-client').value),
+                package_id: Number(document.getElementById('admin-booking-package').value),
+                availability_id: Number(document.getElementById('admin-booking-slot').value)
+            })
+        });
+        setAdminMessage('admin-bookings-message', result.message || (document.documentElement.lang === 'ar' ? 'تم إنشاء الحجز بحالة قيد الانتظار.' : 'Booking created with pending status.'), 'success');
+        document.getElementById('admin-booking-form')?.reset();
+        await Promise.all([loadAdminBookings(), loadAdminPackages()]);
+    } catch (error) {
+        setAdminMessage('admin-bookings-message', error.message);
+        await loadSlotsForSelectedPackage();
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.getElementById('admin-availability-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = document.getElementById('admin-availability-submit');
+    button.disabled = true;
+    setAdminMessage('admin-availability-message', '');
+    try {
+        const starts = new Date(document.getElementById('admin-availability-start').value);
+        const ends = new Date(document.getElementById('admin-availability-end').value);
+        if (!(ends > starts)) throw new Error(document.documentElement.lang === 'ar' ? 'وقت النهاية يجب أن يكون بعد البداية.' : 'End time must be after start time.');
+        const result = await adminApiRequest(`${BOOKING_API}/admin/availability`, {
+            method: 'POST',
+            body: JSON.stringify({
+                photographer_id: Number(document.getElementById('admin-availability-photographer').value),
+                starts_at: starts.toISOString(),
+                ends_at: ends.toISOString()
+            })
+        });
+        setAdminMessage('admin-availability-message', result.message || (document.documentElement.lang === 'ar' ? 'تمت إضافة الموعد.' : 'Availability added.'), 'success');
+        document.getElementById('admin-availability-form')?.reset();
+        await loadAdminAvailability();
+    } catch (error) {
+        setAdminMessage('admin-availability-message', error.message);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.getElementById('admin-package-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = document.getElementById('admin-package-submit');
+    button.disabled = true;
+    setAdminMessage('admin-packages-message', '');
+    try {
+        const result = await adminApiRequest(`${BOOKING_API}/packages`, {
+            method: 'POST',
+            body: JSON.stringify({
+                name: document.getElementById('admin-package-name').value.trim(),
+                photographer_id: Number(document.getElementById('admin-package-photographer').value),
+                price: Number(document.getElementById('admin-package-price').value),
+                duration: Number(document.getElementById('admin-package-duration').value),
+                description: document.getElementById('admin-package-description').value.trim() || null,
+                image_url: document.getElementById('admin-package-image').value.trim() || null
+            })
+        });
+        setAdminMessage('admin-packages-message', result.message || (document.documentElement.lang === 'ar' ? 'تم حفظ الباقة.' : 'Package saved.'), 'success');
+        document.getElementById('admin-package-form')?.reset();
+        await loadAdminPackages();
+    } catch (error) {
+        setAdminMessage('admin-packages-message', error.message);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.getElementById('admin-packages-table').addEventListener('click', async event => {
+    const button = event.target.closest('[data-disable-package]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+        await adminApiRequest(`${BOOKING_API}/packages/${Number(button.dataset.disablePackage)}`, { method: 'DELETE' });
+        setAdminMessage('admin-packages-message', document.documentElement.lang === 'ar' ? 'تم إيقاف الباقة.' : 'Package deactivated.', 'success');
+        await loadAdminPackages();
+    } catch (error) {
+        button.disabled = false;
+        setAdminMessage('admin-packages-message', error.message);
+    }
 });
 
 document.getElementById('retry-reviews-button')
@@ -1062,7 +1299,7 @@ document.getElementById('add-photographer-form')
                 </div>
             `;
 
-            form.reset();
+            form?.reset();
 
             await loadAccounts();
 

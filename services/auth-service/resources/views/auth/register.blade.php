@@ -100,6 +100,7 @@
 @push('scripts')
 <script>
 const REGISTER_TEXT = @json(__('ui.register.js'));
+const PROFILES_REVIEWS_URL = @json(rtrim(config('services.profiles_reviews.url'), '/'));
 
 document.getElementById('registerForm').addEventListener('submit', async function (event) {
     event.preventDefault();
@@ -132,11 +133,11 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         const data = await response.json();
 
         if (response.ok) {
-            sessionStorage.setItem('auth_token', data.token);
-            sessionStorage.setItem('user', JSON.stringify(data.user));
-            form.reset();
-            window.location.replace('/');
-            return;
+            const handoffResponse = await fetch('/api/profile-handoff', {method:'POST',headers:{'Accept':'application/json','Authorization':`Bearer ${data.token}`,'Content-Type':'application/json'},body:JSON.stringify({audience:'profiles_reviews'})});
+            const handoffData = await handoffResponse.json();
+            if (!handoffResponse.ok || !handoffData.code) throw new Error(handoffData.message || REGISTER_TEXT.registration_failed);
+            const handoffForm=document.createElement('form'); handoffForm.method='POST'; handoffForm.action=`${PROFILES_REVIEWS_URL}/auth/handoff`;
+            const code=document.createElement('input'); code.type='hidden'; code.name='code'; code.value=handoffData.code; handoffForm.appendChild(code); document.body.appendChild(handoffForm); handoffForm.submit(); return;
         } else {
             let errors = '';
 

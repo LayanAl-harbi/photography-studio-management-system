@@ -2,6 +2,9 @@
 
 return [
 
+    'booking_checkout' => ['secret' => env('BOOKING_PAYMENT_SECRET')],
+    'auth_service' => ['url'=>env('AUTH_SERVICE_URL','http://127.0.0.1:8002'), 'profile_handoff_secret'=>env('PROFILE_HANDOFF_SECRET')],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

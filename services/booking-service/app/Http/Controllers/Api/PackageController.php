@@ -1,71 +1,41 @@
 <?php
-
 namespace App\Http\Controllers\Api;
-
 use App\Http\Controllers\Controller;
-use App\Models\Package;
+use App\Models\PhotographyPackage;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Http;
 class PackageController extends Controller
 {
-    // GET /api/packages  (public: clients browse, dashboard reads)
-    public function index(): JsonResponse
+    private function verifyPhotographer(Request $request, int $photographerId): void
     {
-        return response()->json(['data' => Package::orderBy('id')->get()]);
-    }
-
-    // GET /api/packages/{id}
-    public function show(int $id): JsonResponse
-    {
-        return response()->json(['package' => Package::findOrFail($id)]);
-    }
-
-    // POST /api/packages  (admin)
-    public function store(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'name'        => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'price'       => ['required', 'numeric', 'min:0', 'max:999999.99'],
-            'duration'    => ['required', 'integer', 'min:15', 'max:1440'], // minutes
-        ]);
-
-        $package = Package::create($data);
-
-        return response()->json(['message' => 'Package created successfully.', 'package' => $package], 201);
-    }
-
-    // PUT /api/packages/{id}  (admin)
-    public function update(Request $request, int $id): JsonResponse
-    {
-        $package = Package::findOrFail($id);
-
-        $data = $request->validate([
-            'name'        => ['sometimes', 'required', 'string', 'max:255'],
-            'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'price'       => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],
-            'duration'    => ['sometimes', 'required', 'integer', 'min:15', 'max:1440'],
-        ]);
-
-        $package->update($data);
-
-        return response()->json(['message' => 'Package updated successfully.', 'package' => $package->fresh()]);
-    }
-
-    // DELETE /api/packages/{id}  (admin)
-    public function destroy(int $id): JsonResponse
-    {
-        $package = Package::findOrFail($id);
-
-        if ($package->bookings()->exists()) {
-            return response()->json([
-                'message' => 'This package has bookings and cannot be deleted.',
-            ], 409);
+        $authUrl = rtrim((string) config('services.auth_service.url'), '/');
+        abort_if($authUrl === '', 503, 'Authentication Service is not configured.');
+        try {
+            $response = Http::withToken($request->bearerToken())->acceptJson()->timeout(5)->get($authUrl.'/api/admin/photographers');
+        } catch (ConnectionException) {
+            abort(503, 'Authentication Service is unavailable.');
         }
-
-        $package->delete();
-
-        return response()->json(['message' => 'Package deleted successfully.']);
+        abort_unless($response->successful(), 503, 'Unable to verify the selected photographer.');
+        $photographers = $response->json('photographers', []);
+        $match = collect($photographers)->first(fn ($person) => (int) ($person['id'] ?? 0) === $photographerId);
+        abort_unless($match && ($match['is_active'] ?? false), 422, 'Select an active photographer.');
     }
+
+    public function index():JsonResponse{return response()->json(['data'=>PhotographyPackage::where('is_active',true)->orderBy('name')->get()]);}
+    public function show(int $package):JsonResponse{return response()->json(['data'=>PhotographyPackage::where('is_active',true)->findOrFail($package)]);}
+    public function store(Request $request):JsonResponse
+    {
+        $data=$request->validate(['name'=>['required','string','max:160'],'description'=>['nullable','string','max:5000'],'price'=>['required','numeric','min:0'],'duration'=>['required','integer','min:1','max:1440'],'image_url'=>['nullable','string','max:2048'],'photographer_id'=>['required','integer','min:1'],'is_active'=>['sometimes','boolean']]);
+        $this->verifyPhotographer($request, (int) $data['photographer_id']);
+        $package=PhotographyPackage::create($data+['is_active'=>$data['is_active']??true]); return response()->json(['data'=>$package],201);
+    }
+    public function update(Request $request,int $package):JsonResponse
+    {
+        $data=$request->validate(['name'=>['sometimes','required','string','max:160'],'description'=>['sometimes','nullable','string','max:5000'],'price'=>['sometimes','required','numeric','min:0'],'duration'=>['sometimes','integer','min:1','max:1440'],'image_url'=>['sometimes','nullable','string','max:2048'],'photographer_id'=>['sometimes','integer','min:1'],'is_active'=>['sometimes','boolean']]);
+        if (isset($data['photographer_id'])) $this->verifyPhotographer($request, (int) $data['photographer_id']);
+        $record=PhotographyPackage::findOrFail($package);$record->update($data);return response()->json(['data'=>$record->fresh()]);
+    }
+    public function destroy(int $package):JsonResponse{$record=PhotographyPackage::findOrFail($package);$record->update(['is_active'=>false]);return response()->json(['message'=>'Package disabled.']);}
 }

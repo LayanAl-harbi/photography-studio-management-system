@@ -94,7 +94,7 @@ const LOGIN_TEXT = @json(__('ui.login.js'));
 document.getElementById('loginForm').addEventListener('submit', async function (event) {
     event.preventDefault();
 
-    const form = event.target;
+    const form = event.currentTarget;
     const responseMessage = document.getElementById('responseMessage');
     const loginButton = document.getElementById('loginButton');
 
@@ -130,13 +130,18 @@ document.getElementById('loginForm').addEventListener('submit', async function (
         responseMessage.appendChild(alert);
 
         if (response.ok) {
-            sessionStorage.setItem('auth_token', data.token);
-            sessionStorage.setItem('user', JSON.stringify(data.user));
 
             const role = data.user?.role;
-            form.reset();
+            form?.reset();
 
             if (role === 'admin') {
+                if (!data.token) {
+                    throw new Error(LOGIN_TEXT.unable_to_continue);
+                }
+
+                // The admin dashboard validates the bearer token before revealing its contents.
+                sessionStorage.setItem('auth_token', data.token);
+                sessionStorage.setItem('user', JSON.stringify(data.user));
                 window.location.href = '/admin';
                 return;
             }

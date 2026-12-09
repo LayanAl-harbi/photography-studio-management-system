@@ -10,7 +10,10 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next)
     {
-        App::setLocale(session('locale', 'en'));
+        $locale = request()->cookie('atelier_locale', session('locale', request()->getPreferredLanguage(['en','ar']) ?? 'en'));
+        if (!in_array($locale, ['en','ar'], true)) $locale = 'en';
+        session(['locale' => $locale]);
+        App::setLocale($locale);
 
         return $next($request);
     }

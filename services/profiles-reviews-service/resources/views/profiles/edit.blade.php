@@ -412,73 +412,7 @@
 <div class="site" id="home">
 
     <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg">
-
-        <div class="container-fluid p-0">
-
-            <a href="{{ url('/reviews') }}" class="brand">
-                Atelier Frame
-                <small>{{ __('messages.photography_studio') }}</small>
-            </a>
-
-            <button
-                class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#mainNav"
-                aria-controls="mainNav"
-                aria-expanded="false"
-                aria-label="{{ __('messages.toggle_navigation') }}">
-
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse justify-content-end" id="mainNav">
-
-                <ul class="navbar-nav align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url('/reviews') }}">
-                            {{ __('messages.home') }}
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url('/reviews') }}#photographers">
-                            {{ __('messages.photographers') }}
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url('/reviews') }}#reviews">
-                            {{ __('messages.client_reviews') }}
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link active" href="#">
-                            {{ __('messages.edit_profile') }}
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a
-                            class="nav-link nav-btn"
-                            href="{{ url('/reviews') }}#write-review">
-                            {{ __('messages.rate_your_session') }}
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link studio-language-switch" href="{{ url('/lang/' . (app()->getLocale() == 'ar' ? 'en' : 'ar')) }}" lang="{{ app()->getLocale() == 'ar' ? 'en' : 'ar' }}"><span aria-hidden="true">&#127760;</span> {{ app()->getLocale() == 'ar' ? 'English' : 'العربية' }}</a>
-                    </li>
-                </ul>
-
-            </div>
-
-        </div>
-
-    </nav>
+    @include('partials.navbar')
 
     <!-- PAGE CONTENT -->
     <main class="edit-section">

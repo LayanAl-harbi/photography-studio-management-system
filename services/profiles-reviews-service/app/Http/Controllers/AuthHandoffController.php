@@ -34,7 +34,7 @@ class AuthHandoffController extends Controller
                 'X-Profile-Handoff-Secret' => $handoffSecret,
             ])->acceptJson()->timeout(5)->post(
                 $authUrl . '/api/profile-handoff/redeem',
-                ['code' => $validated['code']]
+                ['code' => $validated['code'], 'audience' => 'profiles_reviews']
             );
 
             if (!$redeem->successful()) {
@@ -72,6 +72,7 @@ class AuthHandoffController extends Controller
             // Use the same key that ProfilePageController already expects.
             $request->session()->regenerate();
             $request->session()->put('auth_token', $token);
+            $request->session()->put('auth_user_id', (int) $userId);
 
             return redirect()->route($role === 'client'
                 ? 'client.profile'

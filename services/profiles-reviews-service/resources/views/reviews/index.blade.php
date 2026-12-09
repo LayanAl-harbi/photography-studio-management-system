@@ -836,63 +836,7 @@ h1, h2, h3, h4, .serif {
 <body>
 <div class="site" id="home">
 
-<nav class="navbar navbar-expand-lg">
-    <div class="container-fluid p-0">
-        <a href="#home" class="brand">
-            Atelier Frame
-            <small>{{ __('messages.photography_studio') }}</small>
-        </a>
-
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNav"
-            aria-controls="mainNav"
-            aria-expanded="false"
-            aria-label="{{ __('messages.toggle_navigation') }}">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse justify-content-end" id="mainNav">
-            <ul class="navbar-nav align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link" href="#home">{{ __('messages.home') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#reviews">{{ __('messages.client_reviews') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link nav-btn" href="#write-review">
-                        {{ __('messages.rate_your_session') }}
-                    </a>
-                </li>
-                @if(session()->has('auth_token'))
-                <li class="nav-item">
-                    <a class="nav-link nav-btn" href="{{ route('profile.me') }}">
-                        {{ __('messages.my_profile_2') }}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <form method="POST" action="{{ route('auth.logout') }}" class="m-0">
-                        @csrf
-                        <button type="submit" class="nav-link nav-btn bg-transparent">
-                            {{ __('messages.logout') }}
-                        </button>
-                    </form>
-                </li>
-                @else
-                <li class="nav-item">
-                    <a class="nav-link nav-btn" href="{{ rtrim(config('services.auth_service.url') ?: 'http://127.0.0.1:8002', '/') . '/login' }}">{{ __('messages.login') }}</a>
-                </li>
-                @endif
-                <li class="nav-item">
-                    <a class="nav-link studio-language-switch" href="{{ url('/lang/' . (app()->getLocale() == 'ar' ? 'en' : 'ar')) }}" lang="{{ app()->getLocale() == 'ar' ? 'en' : 'ar' }}"><span aria-hidden="true">&#127760;</span> {{ app()->getLocale() == 'ar' ? 'English' : 'العربية' }}</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+@include('partials.navbar')
 
 <header class="hero">
     <div class="row align-items-center justify-content-center gy-4">
@@ -1304,6 +1248,7 @@ document.querySelectorAll('.rating-button').forEach(button => button.addEventLis
 
 $('reviewForm').addEventListener('submit', async event => {
     event.preventDefault();
+    const form = event.currentTarget;
     const booking = bookings.find(b => String(b.id) === $('bookingSelect').value);
     const comment = $('comment').value.trim();
     if (!booking) return notify(@json(__('messages.select_a_verified_completed_booking_first')));
@@ -1312,7 +1257,7 @@ $('reviewForm').addEventListener('submit', async event => {
         return notify(@json(__('messages.please_enter_a_name_and_a_comment_of_at_least_10_characters')));
     if (existingIds.has(Number(booking.id))) return notify(@json(__('messages.this_booking_has_already_been_reviewed')));
 
-    const submit = event.target.querySelector('[type="submit"]');
+    const submit = form.querySelector('[type="submit"]');
     submit.disabled = true;
     try {
         const response = await fetch('{{ url('/reviews/submit') }}', {
@@ -1330,7 +1275,7 @@ $('reviewForm').addEventListener('submit', async event => {
         $('reviewFilter').value = String(result.photographer_id);
         $('starFilter').value = 'all';
         renderReviews();
-        event.target.reset();
+        form?.reset();
         rating=0;
         document.querySelectorAll('.rating-button').forEach(x=>{
             x.classList.remove('selected'); x.setAttribute('aria-pressed','false');

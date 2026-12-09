@@ -75,6 +75,7 @@
         }
 
         .language-switcher a {
+            display:inline-block; padding:6px 11px; border:1px solid #816451; border-radius:20px; font-size:11px;
             color: var(--brown);
             text-decoration: none;
             opacity: .72;
@@ -102,6 +103,18 @@
             padding: 16px 5%;
             min-height: 80px;
         }
+
+        .atelier-navbar { background:var(--blue); border-bottom:1px solid var(--brown); min-height:90px; padding:19px 5%; }
+        .atelier-navbar .atelier-brand { font:italic 32px/1 'Playfair Display',Georgia,serif; color:var(--brown); text-decoration:none; white-space:nowrap; }
+        .atelier-navbar .atelier-brand small { display:block; margin-top:7px; font:600 10px 'DM Sans',Arial,sans-serif; letter-spacing:3px; }
+        .atelier-navbar .atelier-link { color:#463a35!important; text-decoration:none; font-size:15px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:10px 11px; white-space:nowrap; }
+        .atelier-navbar .atelier-link:hover,.atelier-navbar .atelier-link[aria-current=page] { color:#8c5c43!important; }
+        .atelier-navbar .atelier-action { display:inline-block; border:1px solid #816451; border-radius:22px; padding:9px 16px; color:var(--brown)!important; text-decoration:none; font-size:14px; font-weight:700; white-space:nowrap; }
+        .atelier-navbar .atelier-action:hover { background:var(--brown); color:#fff!important; }
+        .atelier-navbar .atelier-language { direction:ltr; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+        .atelier-navbar .atelier-language a { border:1px solid #816451; border-radius:18px; padding:7px 11px; color:var(--brown); text-decoration:none; font-size:13px; font-weight:700; }
+        .atelier-navbar .atelier-language a[aria-current=page] { background:var(--brown); color:#fff; }
+        .atelier-navbar form { margin:0; }
 
         .brand {
             font: italic 29px/1 'Playfair Display', Georgia, serif;
@@ -250,49 +263,22 @@
     <div class="site">
 
         <!-- Navbar -->
-        <nav class="navbar navbar-expand-lg site-navbar">
+        <nav class="navbar navbar-expand-lg atelier-navbar">
             <div class="container-fluid p-0">
-
-                <a href="/" class="brand">
-                    Atelier Frame
-                    <small>PHOTOGRAPHY STUDIO</small>
-                </a>
-
-                <button class="navbar-toggler" type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#mainNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse justify-content-end" id="mainNav">
-                    <ul class="navbar-nav align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="/">{{ __('ui.nav.home') }}</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('login') }}">{{ __('ui.nav.login') }}</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link nav-btn" href="{{ route('register') }}">
-                                {{ __('ui.nav.get_started') }}
-                            </a>
-                        </li>
-
-                        <li class="nav-item language-switcher ms-lg-3" aria-label="{{ __('ui.nav.language') }}">
-                            <span class="visually-hidden">{{ __('ui.nav.language') }}:</span>
-                            <a href="{{ route('language.switch', ['locale' => 'en', 'redirect' => request()->getRequestUri()]) }}"
-                               lang="en" dir="ltr" aria-current="{{ app()->isLocale('en') ? 'page' : 'false' }}">EN</a>
-                            <span aria-hidden="true"> / </span>
-                            <a href="{{ route('language.switch', ['locale' => 'ar', 'redirect' => request()->getRequestUri()]) }}"
-                               lang="ar" dir="rtl" aria-current="{{ app()->isLocale('ar') ? 'page' : 'false' }}">AR</a>
-                        </li>
-
+                <a href="http://127.0.0.1:8000/" class="atelier-brand">Atelier Frame<small>PHOTOGRAPHY STUDIO</small></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#atelierMainNav" aria-controls="atelierMainNav" aria-expanded="false" aria-label="{{ app()->isLocale('ar') ? 'فتح قائمة التنقل' : 'Toggle navigation' }}"><span class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse justify-content-end" id="atelierMainNav">
+                    <ul class="navbar-nav align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
+                        <li class="nav-item"><a class="atelier-link" href="http://127.0.0.1:8000/">{{ app()->isLocale('ar') ? 'الرئيسية' : 'Home' }}</a></li>
+                        <li class="nav-item"><a class="atelier-link" href="http://127.0.0.1:8001/packages">{{ app()->isLocale('ar') ? 'الباقات' : 'Packages' }}</a></li>
+                        <li class="nav-item"><a class="atelier-link" href="{{ route('login') }}" aria-current="{{ request()->routeIs('login') ? 'page' : 'false' }}">{{ app()->isLocale('ar') ? 'تسجيل الدخول' : 'Login' }}</a></li>
+                        <li class="nav-item"><a class="atelier-action" href="{{ route('register') }}" aria-current="{{ request()->routeIs('register') ? 'page' : 'false' }}">{{ app()->isLocale('ar') ? 'ابدأ الآن' : 'Get Started' }}</a></li>
+                        <li class="nav-item ms-lg-2"><div class="atelier-language" aria-label="{{ app()->isLocale('ar') ? 'اللغة' : 'Language' }}">
+                            <a href="{{ route('language.switch', ['locale'=>'en','redirect'=>request()->getRequestUri()]) }}" lang="en" dir="ltr" aria-current="{{ app()->isLocale('en') ? 'page' : 'false' }}">EN</a>
+                            <a href="{{ route('language.switch', ['locale'=>'ar','redirect'=>request()->getRequestUri()]) }}" lang="ar" dir="rtl" aria-current="{{ app()->isLocale('ar') ? 'page' : 'false' }}">AR</a>
+                        </div></li>
                     </ul>
                 </div>
-
             </div>
         </nav>
 
