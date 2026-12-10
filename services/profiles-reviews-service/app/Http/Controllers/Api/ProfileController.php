@@ -164,7 +164,7 @@ class ProfileController extends Controller
             }
 
             $response = $http->get(
-                rtrim($authUrl, '/') . '/api/users/' . $id
+                rtrim($authUrl, '/') . '/api/photographers/' . $id
             );
 
         } catch (ConnectionException $e) {

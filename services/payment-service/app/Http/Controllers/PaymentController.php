@@ -28,9 +28,9 @@ class PaymentController extends Controller
         $validated = $request->validate([
             'booking_id' => 'required|integer',
             'client_id' => 'required|integer',
-            'amount' => 'required|numeric',
+            'amount' => 'required|numeric|min:0',
             'payment_method' => 'required|in:card,online',
-            'status' => 'nullable|in:paid,unpaid,refunded',
+            'status' => 'nullable|in:paid,unpaid',
             'payment_date' => 'nullable|date',
             'transaction_id' => 'nullable|string'
         ]);
@@ -45,6 +45,18 @@ class PaymentController extends Controller
             ];
             $expected = hash_hmac('sha256', json_encode($canonical, JSON_UNESCAPED_UNICODE), $secret);
             abort_unless(hash_equals($expected, $request->input('booking_signature')), 403, 'The booking payment details could not be verified.');
+
+            $user = $request->attributes->get('auth_user', []);
+            abort_unless(($user['role'] ?? null) !== 'client' || (int) ($user['id'] ?? 0) === (int) $validated['client_id'], 403, 'You can only pay for your own booking.');
+            app(\App\Services\BookingPaymentVerifier::class)->verify(
+                (string) $request->bearerToken(),
+                (string) ($user['role'] ?? ''),
+                (int) $validated['booking_id'],
+                (int) $validated['client_id'],
+                (float) $validated['amount'],
+                (string) $request->input('package_name'),
+                (string) $request->input('booking_status')
+            );
         }
 
         $payment = app(PaymentRecordingService::class)->record($validated);
@@ -62,12 +74,14 @@ class PaymentController extends Controller
         $totalPayments = Payment::count();
         $paidCount = Payment::where('status', 'paid')->count();
         $unpaidCount = Payment::where('status', 'unpaid')->count();
+        $refundedCount = Payment::where('status', 'refunded')->count();
 
         return response()->json([
             'total_revenue' => $totalRevenue,
             'total_transactions' => $totalPayments,
             'paid_transactions' => $paidCount,
             'unpaid_transactions' => $unpaidCount,
+            'refunded_transactions' => $refundedCount,
         ]);
     }
 

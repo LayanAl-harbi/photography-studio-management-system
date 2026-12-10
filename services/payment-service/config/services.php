@@ -4,6 +4,8 @@ return [
 
     'booking_checkout' => ['secret' => env('BOOKING_PAYMENT_SECRET')],
     'auth_service' => ['url'=>env('AUTH_SERVICE_URL','http://127.0.0.1:8002'), 'profile_handoff_secret'=>env('PROFILE_HANDOFF_SECRET')],
+    'booking_service' => ['url' => env('BOOKING_SERVICE_URL', 'http://127.0.0.1:8001')],
+    'profiles_service' => ['url' => env('PROFILES_SERVICE_URL', 'http://127.0.0.1:8003')],
 
     /*
     |--------------------------------------------------------------------------

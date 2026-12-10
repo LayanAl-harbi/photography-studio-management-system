@@ -19,12 +19,14 @@
       <div class="text-end">
         <span id="dataSourceBadge" class="badge rounded-0 mb-1" style="background-color:#583522;">SYNCING...</span>
         <p class="small mb-0" style="color:#6e5b4f;">Overview of booking counts, popular packages, photographers &amp; peak studio hours.</p>
+        <form method="POST" action="{{ route('payment.logout') }}" class="mt-2">@csrf<button class="btn btn-outline-dark btn-sm" type="submit">Sign out {{ $admin['name'] ?? '' }}</button></form>
       </div>
     </div>
   </header>
 
   <!-- Main Content: All 6 Dashboards -->
   <main class="container-fluid px-4 px-md-5 py-5 flex-grow-1">
+    <div id="dashboardError" class="alert alert-danger" role="status" aria-live="polite" hidden></div>
     <div class="row g-4">
 
       <!-- 1. Booking Summary -->
@@ -36,19 +38,19 @@
           <div class="row g-3 text-center">
             <div class="col-4">
               <div class="p-3 bg-white border" style="border-color:#cbbba8 !important;">
-                <div class="h2 fw-bold mb-0" style="font-family:'Playfair Display',serif; color:#583522;" id="statTotal">48</div>
+                <div class="h2 fw-bold mb-0" style="font-family:'Playfair Display',serif; color:#583522;" id="statTotal">—</div>
                 <div class="small text-secondary fw-semibold">Total</div>
               </div>
             </div>
             <div class="col-4">
               <div class="p-3 bg-white border" style="border-color:#cbbba8 !important;">
-                <div class="h2 fw-bold mb-0 text-warning" id="statPending">11</div>
+                <div class="h2 fw-bold mb-0 text-warning" id="statPending">—</div>
                 <div class="small text-secondary fw-semibold">Pending</div>
               </div>
             </div>
             <div class="col-4">
               <div class="p-3 bg-white border" style="border-color:#cbbba8 !important;">
-                <div class="h2 fw-bold mb-0 text-success" id="statCompleted">37</div>
+                <div class="h2 fw-bold mb-0 text-success" id="statCompleted">—</div>
                 <div class="small text-secondary fw-semibold">Completed</div>
               </div>
             </div>
@@ -73,10 +75,10 @@
 
           <div class="p-4 border d-flex justify-content-between align-items-center" style="background-color:#e9f1f9; border-color:#583522 !important;">
             <div>
-              <div class="h4 fw-bold mb-1" style="color:#583522;" id="topPhName">Lina Carter</div>
-              <div class="small text-secondary">Average Client Rating: <strong id="topPhRating">4.9 ★</strong></div>
+              <div class="h4 fw-bold mb-1" style="color:#583522;" id="topPhName">—</div>
+              <div class="small text-secondary">Average Client Rating: <strong id="topPhRating">—</strong></div>
             </div>
-            <span class="badge rounded-0 fs-6 px-3 py-2" style="background-color:#583522;" id="topPhCount">22 Bookings</span>
+            <span class="badge rounded-0 fs-6 px-3 py-2" style="background-color:#583522;" id="topPhCount">—</span>
           </div>
         </div>
       </div>
@@ -89,10 +91,10 @@
 
           <div class="p-4 border d-flex justify-content-between align-items-center" style="background-color:#faf7f1; border-color:#cbbba8 !important;">
             <div>
-              <div class="h4 fw-bold mb-1" style="color:#583522;" id="topPkgName">Graduation Photography</div>
-              <div class="small text-secondary">Starting at <strong id="topPkgPrice">$180.00</strong></div>
+              <div class="h4 fw-bold mb-1" style="color:#583522;" id="topPkgName">—</div>
+              <div class="small text-secondary">Price <strong id="topPkgPrice">—</strong></div>
             </div>
-            <span class="badge rounded-0 fs-6 px-3 py-2" style="background-color:#583522;" id="topPkgCount">18 Orders</span>
+            <span class="badge rounded-0 fs-6 px-3 py-2" style="background-color:#583522;" id="topPkgCount">—</span>
           </div>
         </div>
       </div>
@@ -105,7 +107,7 @@
               <div class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">05 · CATALOG OVERVIEW</div>
               <h5 class="h4 mb-0 mt-1" style="font-family:'Playfair Display',serif; color:#583522;">Photography Packages</h5>
             </div>
-            <span class="badge rounded-0 fs-6 px-3 py-2" style="background-color:#583522;" id="activePkgBadge">4 Active</span>
+            <span class="badge rounded-0 fs-6 px-3 py-2" style="background-color:#583522;" id="activePkgBadge">—</span>
           </div>
           <div id="packagesChartContainer"></div>
         </div>
@@ -119,9 +121,22 @@
               <div class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">06 · STUDIO TEAM</div>
               <h5 class="h4 mb-0 mt-1" style="font-family:'Playfair Display',serif; color:#583522;">Photographers Activity</h5>
             </div>
-            <span class="badge rounded-0 fs-6 px-3 py-2" style="background-color:#583522;" id="staffCountBadge">3 Staff</span>
+            <span class="badge rounded-0 fs-6 px-3 py-2" style="background-color:#583522;" id="staffCountBadge">—</span>
           </div>
           <div id="photographersChartContainer"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card rounded-0 border-2 h-100 p-4" style="background-color:#f0e5d7; border-color:#583522; box-shadow:5px 5px 0 #583522;">
+          <div class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">07 · PAYMENTS</div>
+          <h5 class="h4 mb-4 mt-1" style="font-family:'Playfair Display',serif; color:#583522;">Payment summary</h5>
+          <div class="row g-3 text-center">
+            <div class="col-6"><div class="p-3 bg-white border"><div class="h3 fw-bold mb-0" id="paymentRevenue">—</div><div class="small text-secondary">Paid revenue (SAR)</div></div></div>
+            <div class="col-6"><div class="p-3 bg-white border"><div class="h3 fw-bold mb-0" id="paymentCount">—</div><div class="small text-secondary">Transactions</div></div></div>
+            <div class="col-6"><div class="p-3 bg-white border"><div class="h3 fw-bold mb-0 text-success" id="paidPaymentCount">—</div><div class="small text-secondary">Paid</div></div></div>
+            <div class="col-6"><div class="p-3 bg-white border"><div class="h3 fw-bold mb-0 text-warning" id="unpaidPaymentCount">—</div><div class="small text-secondary">Unpaid</div></div></div>
+          </div>
         </div>
       </div>
 
@@ -137,90 +152,90 @@
   </footer>
 
 <script>
-  const fallbackStats = {
-    source: 'placeholder',
-    booking_summary: { total: 48, pending: 11, completed: 37 },
-    requested_times: [
-      { slot: '4:00 PM – 6:00 PM (Golden Hour)', count: 21 },
-      { slot: '10:00 AM – 12:00 PM (Morning)', count: 15 },
-      { slot: '2:00 PM – 4:00 PM (Afternoon)', count: 12 }
-    ],
-    top_photographer: { name: 'Lina Carter', sessions: 22, rating: '4.9 ★' },
-    popular_package: { name: 'Graduation Photography', price: '$180.00', count: 18 },
-    packages: [
-      { name: 'Graduation Photography', count: 18, percent: 90 },
-      { name: 'Portrait Photography', count: 14, percent: 70 },
-      { name: 'Family Photography', count: 10, percent: 50 },
-      { name: 'Product Photography', count: 6, percent: 30 }
-    ],
-    active_packages: 4,
-    photographers: [
-      { name: 'Lina Carter', sessions: 22, percent: 88 },
-      { name: 'Amelia Rose', sessions: 16, percent: 64 },
-      { name: 'Sarah Nabil', sessions: 10, percent: 40 }
-    ],
-    staff_count: 3
-  };
-
   function renderDashboard(data) {
-    document.getElementById('dataSourceBadge').textContent =
-      data.source === 'live' ? 'CONNECTED TO MICROSERVICES ✓' : 'PREVIEW DATA (WAITING FOR SERVICES 8001–8003)';
-
+    document.getElementById('dataSourceBadge').textContent = 'LIVE DATA';
+    document.getElementById('dashboardError').hidden = true;
     document.getElementById('statTotal').textContent = data.booking_summary.total;
     document.getElementById('statPending').textContent = data.booking_summary.pending;
     document.getElementById('statCompleted').textContent = data.booking_summary.completed;
 
-    document.getElementById('requestedTimesList').innerHTML = data.requested_times.map(t => `
-      <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center bg-transparent" style="border-color:#dfd0bf;">
-        <span class="fw-semibold">${t.slot}</span>
-        <span class="badge rounded-pill px-3 py-2" style="background-color:#583522;">${t.count} bookings</span>
-      </li>
-    `).join('');
+    const times = document.getElementById('requestedTimesList');
+    times.replaceChildren();
+    (data.requested_times || []).forEach(item => {
+      const row = document.createElement('li');
+      row.className = 'list-group-item px-0 py-3 d-flex justify-content-between align-items-center bg-transparent';
+      const label = document.createElement('span');
+      label.className = 'fw-semibold';
+      label.textContent = item.slot;
+      const count = document.createElement('span');
+      count.className = 'badge rounded-pill px-3 py-2';
+      count.style.backgroundColor = '#583522';
+      count.textContent = `${item.count} bookings`;
+      row.append(label, count);
+      times.append(row);
+    });
 
-    document.getElementById('topPhName').textContent = data.top_photographer.name;
-    document.getElementById('topPhRating').textContent = data.top_photographer.rating;
-    document.getElementById('topPhCount').textContent = `${data.top_photographer.sessions} Bookings`;
+    const photographer = data.top_photographer;
+    document.getElementById('topPhName').textContent = photographer?.name || 'No bookings';
+    document.getElementById('topPhRating').textContent = photographer?.rating == null ? '—' : `${Number(photographer.rating).toFixed(1)} ★`;
+    document.getElementById('topPhCount').textContent = photographer ? `${photographer.sessions} bookings` : '—';
 
-    document.getElementById('topPkgName').textContent = data.popular_package.name;
-    document.getElementById('topPkgPrice').textContent = data.popular_package.price;
-    document.getElementById('topPkgCount').textContent = `${data.popular_package.count} Orders`;
-
+    const packageRow = data.popular_package;
+    document.getElementById('topPkgName').textContent = packageRow?.name || 'No bookings';
+    document.getElementById('topPkgPrice').textContent = packageRow?.price == null ? '—' : `${Number(packageRow.price).toFixed(2)} SAR`;
+    document.getElementById('topPkgCount').textContent = packageRow ? `${packageRow.count} orders` : '—';
     document.getElementById('activePkgBadge').textContent = `${data.active_packages} Active`;
-    document.getElementById('packagesChartContainer').innerHTML = data.packages.map(p => `
-      <div class="mb-3">
-        <div class="d-flex justify-content-between small fw-semibold mb-1">
-          <span>${p.name}</span>
-          <span style="color:#583522;">${p.count} bookings</span>
-        </div>
-        <div class="progress rounded-0" style="height:10px; background-color:#f0e5d7;">
-          <div class="progress-bar" style="width:${p.percent}%; background-color:#583522;"></div>
-        </div>
-      </div>
-    `).join('');
-
     document.getElementById('staffCountBadge').textContent = `${data.staff_count} Staff`;
-    document.getElementById('photographersChartContainer').innerHTML = data.photographers.map(ph => `
-      <div class="mb-3">
-        <div class="d-flex justify-content-between small fw-semibold mb-1">
-          <span>${ph.name}</span>
-          <span style="color:#583522;">${ph.sessions} sessions</span>
-        </div>
-        <div class="progress rounded-0" style="height:10px; background-color:#f0e5d7;">
-          <div class="progress-bar" style="width:${ph.percent}%; background-color:#8c5c43;"></div>
-        </div>
-      </div>
-    `).join('');
+    renderBars('packagesChartContainer', data.packages || [], 'count', 'bookings', '#583522');
+    renderBars('photographersChartContainer', data.photographers || [], 'sessions', 'sessions', '#8c5c43');
+    document.getElementById('paymentRevenue').textContent = Number(data.payment_summary.total_revenue).toFixed(2);
+    document.getElementById('paymentCount').textContent = data.payment_summary.total_transactions;
+    document.getElementById('paidPaymentCount').textContent = data.payment_summary.paid_transactions;
+    document.getElementById('unpaidPaymentCount').textContent = data.payment_summary.unpaid_transactions;
+  }
+
+  function renderBars(targetId, rows, countKey, label, color) {
+    const target = document.getElementById(targetId);
+    target.replaceChildren();
+    rows.forEach(item => {
+      const line = document.createElement('div');
+      line.className = 'mb-3';
+      const labels = document.createElement('div');
+      labels.className = 'd-flex justify-content-between small fw-semibold mb-1';
+      const name = document.createElement('span');
+      name.textContent = item.name;
+      const count = document.createElement('span');
+      count.textContent = `${item[countKey]} ${label}`;
+      labels.append(name, count);
+      const track = document.createElement('div');
+      track.className = 'progress rounded-0';
+      track.style.height = '10px';
+      track.style.backgroundColor = '#f0e5d7';
+      const bar = document.createElement('div');
+      bar.className = 'progress-bar';
+      bar.style.width = `${Math.max(0, Math.min(100, Number(item.percent) || 0))}%`;
+      bar.style.backgroundColor = color;
+      track.append(bar);
+      line.append(labels, track);
+      target.append(line);
+    });
   }
 
   async function loadDashboard() {
-    renderDashboard(fallbackStats);
+    const badge = document.getElementById('dataSourceBadge');
     try {
-      const res = await fetch('/api/dashboard/stats', { headers: { 'Accept': 'application/json' } });
-      if (res.ok) {
-        const liveData = await res.json();
-        renderDashboard(liveData);
+      const res = await fetch('/dashboard/data', { headers: { 'Accept': 'application/json' } });
+      const liveData = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(liveData.message || `Dashboard data unavailable (${res.status}).`);
       }
-    } catch (_) {}
+      renderDashboard(liveData);
+    } catch (error) {
+      badge.textContent = 'UNAVAILABLE';
+      const alert = document.getElementById('dashboardError');
+      alert.textContent = error.message || 'Dashboard data is currently unavailable. Please retry.';
+      alert.hidden = false;
+    }
   }
 
   loadDashboard();

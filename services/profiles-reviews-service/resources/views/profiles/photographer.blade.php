@@ -489,6 +489,15 @@
                         {{ __('messages.all_photographers') }}
                     </a>
 
+                    @if($isOwner && ($user['role'] ?? null) === 'photographer')
+                        <form method="POST" action="{{ route('booking.manage-availability') }}">
+                            @csrf
+                            <button type="submit" class="btn-outline-brown">
+                                {{ app()->isLocale('ar') ? 'إدارة الأوقات المتاحة' : 'Manage availability' }}
+                            </button>
+                        </form>
+                    @endif
+
                 </div>
 
                 <div class="mt-5">

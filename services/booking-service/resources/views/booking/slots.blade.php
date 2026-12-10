@@ -57,12 +57,23 @@
             </label>
           @endforeach
         </fieldset>
-        <button type="submit" class="btn brown-button mt-3">{{ app()->isLocale('ar') ? 'متابعة وإنشاء الحجز' : 'Continue and create booking' }} →</button>
+        <p class="small text-secondary mt-3 mb-2">{{ app()->isLocale('ar') ? 'سيبقى الموعد قيد الانتظار لمدة ' . config('booking.pending_minutes', 15) . ' دقيقة أثناء إكمال المتابعة. إذا لم تكتمل، سيُتاح الموعد مجددًا.' : 'Your selected session stays pending for ' . config('booking.pending_minutes', 15) . ' minutes while you continue. If checkout is not completed, the session becomes available again.' }}</p>
+        <button id="booking-submit" type="submit" class="btn brown-button mt-2">{{ app()->isLocale('ar') ? 'متابعة وإنشاء الحجز' : 'Continue and create booking' }} →</button>
       </form>
     @endif
   </div>
 </main>
 @include('booking.footer')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelector('form[action="{{ route('booking.create') }}"]')?.addEventListener('submit', event => {
+  const selected = event.currentTarget.querySelector('input[name="availability_id"]:checked');
+  if (!selected) return;
+  const button = document.getElementById('booking-submit');
+  if (button.disabled) { event.preventDefault(); return; }
+  button.disabled = true;
+  button.textContent = document.documentElement.lang === 'ar' ? 'جارٍ المتابعة…' : 'Continuing…';
+});
+</script>
 </body>
 </html>

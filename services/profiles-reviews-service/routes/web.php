@@ -30,6 +30,7 @@ Route::get('/client/profile', [
 ])->name('client.profile');
 
 Route::post('/booking/start', [BookingPageController::class, 'start'])->name('booking.start');
+Route::post('/booking/manage-availability', [\App\Http\Controllers\ExternalServiceHandoffController::class, 'manageBooking'])->name('booking.manage-availability');
 Route::get('/continue/{service}', [\App\Http\Controllers\ExternalServiceHandoffController::class, 'go'])->whereIn('service', ['booking','payment'])->name('service.continue');
 
 // Photographer Profile

@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'auth.client' => \App\Http\Middleware\AuthenticateClient::class,
             'auth.role' => \App\Http\Middleware\AuthenticateRole::class,
+            'remote.auth' => \App\Http\Middleware\RemoteAuth::class,
+            'web.guard' => \App\Http\Middleware\WebGuard::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

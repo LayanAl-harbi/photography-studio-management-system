@@ -81,6 +81,8 @@ return [
         'description' => 'Manage the studio from one place',
         'admin' => 'Admin',
         'logout' => 'Logout',
+        'open_booking_management' => 'Booking management',
+        'open_payment_dashboard' => 'Payments dashboard',
         'sections' => [
             'overview' => 'Overview',
             'users' => 'User Management',

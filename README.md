@@ -339,3 +339,5 @@ This project is developed as part of **CS383 – Enterprise Web Application Deve
 | Jana Darandari | Payments & Dashboard Service |
 
 **Photography Studio Management System — Group 5, CS383**
+
+For the normal local service ports and startup commands, see [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md).

@@ -15,7 +15,7 @@ Route::post('/register', [RegisterController::class, 'register']);
 Route::post('/login', [LoginController::class, 'login']);
 
 Route::post('/profile-handoff', [ProfileHandoffController::class, 'issue'])
-    ->middleware(['auth:sanctum', 'role:client,photographer']);
+    ->middleware(['auth:sanctum', 'role:client,photographer,admin']);
 Route::post('/profile-handoff/redeem', [ProfileHandoffController::class, 'redeem']);
 
 Route::get('/user', function (Request $request) {
@@ -27,6 +27,21 @@ Route::get('/user', function (Request $request) {
         'is_active' => $request->user()->is_active,
     ]);
 })->middleware('auth:sanctum');
+
+Route::get('/photographers/{id}', function (int $id) {
+    $photographer = \App\Models\User::query()
+        ->where('role', 'photographer')
+        ->where('is_active', true)
+        ->findOrFail($id);
+
+    return response()->json([
+        'user' => [
+            'id' => $photographer->id,
+            'name' => $photographer->name,
+            'role' => $photographer->role,
+        ],
+    ]);
+})->whereNumber('id');
 
 Route::post('/logout', [LogoutController::class, 'logout'])
     ->middleware('auth:sanctum');

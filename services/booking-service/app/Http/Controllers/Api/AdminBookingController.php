@@ -16,12 +16,24 @@ class AdminBookingController extends Controller
 {
     public function index(): JsonResponse
     {
+        app(\App\Services\BookingCreationService::class)->expirePendingBookings();
         $bookings = Booking::query()->with([
             'package:id,name,price,duration',
             'availability:id,starts_at,ends_at,is_available',
         ])->latest()->get();
 
         return response()->json(['data' => $bookings]);
+    }
+
+    public function show(int $booking): JsonResponse
+    {
+        app(\App\Services\BookingCreationService::class)->expirePendingBookings();
+        $record = Booking::query()->with([
+            'package:id,name,price,duration',
+            'availability:id,starts_at,ends_at,is_available',
+        ])->findOrFail($booking);
+
+        return response()->json(['booking' => $record]);
     }
 
     public function store(Request $request): JsonResponse

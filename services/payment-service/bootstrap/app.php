@@ -13,8 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->validateCsrfTokens(except: ['auth/handoff', 'auth/session-handoff']);
+        $middleware->validateCsrfTokens(except: ['auth/handoff', 'auth/session-handoff', 'auth/dashboard-handoff']);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->alias(['remote.role' => \App\Http\Middleware\RemoteRole::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -17,6 +17,9 @@ public_html/hot
 
 storage/*.key
 .env
+.env.*
+!.env.example
+!.env.*.example
 Homestead.yaml
 Homestead.json
 /.vagrant
@@ -29,3 +32,16 @@ Homestead.json
 .env.production
 .phpactor.json
 auth.json
+
+# Local database files and dumps
+*.sqlite*
+*.db
+*.db-*
+*.sql
+*.sql.gz
+*.dump
+*.ibd
+*.frm
+*.myd
+*.myi
+/ibdata*

@@ -39,6 +39,10 @@ return [
         'url' => env('PROFILES_REVIEWS_SERVICE_URL', 'http://127.0.0.1:8003'),
     ],
 
+    'booking_service' => [
+        'url' => env('BOOKING_SERVICE_URL', 'http://127.0.0.1:8001'),
+    ],
+
     'payment_service' => [
         'url' => env('PAYMENT_SERVICE_URL', 'http://127.0.0.1:8000'),
     ],

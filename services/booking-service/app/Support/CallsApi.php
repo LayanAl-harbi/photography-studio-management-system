@@ -16,7 +16,13 @@ trait CallsApi
     {
         $request = Request::create('/internal', $verb, $input);
         $request->headers->set('Accept', 'application/json');
-        $request->attributes->set('auth_user', session('user'));
+        if (session('token')) {
+            $request->headers->set('Authorization', 'Bearer ' . session('token'));
+        }
+        $user = session('user');
+        $request->attributes->set('auth_user', $user);
+        $request->attributes->set('authenticated_user', $user);
+        $request->attributes->set('authenticated_client', $user);
         $request->attributes->set('auth_token', session('token'));
 
         try {

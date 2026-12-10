@@ -85,6 +85,31 @@ class ProfileHandoffTest extends TestCase
         $this->issue($user, 'booking')->assertForbidden();
     }
 
+    public function test_photographer_can_request_booking_management_handoff_only(): void
+    {
+        $user = User::factory()->create(['role' => 'photographer']);
+
+        $this->issue($user, 'booking_management')->assertOk()->assertJsonStructure(['code', 'expires_in']);
+        $this->issue($user, 'payments_dashboard')->assertForbidden();
+    }
+
+    public function test_admin_can_request_management_and_payment_dashboard_handoffs(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $this->issue($user, 'booking_management')->assertOk()->assertJsonStructure(['code', 'expires_in']);
+        $this->issue($user, 'payments_dashboard')->assertOk()->assertJsonStructure(['code', 'expires_in']);
+        $this->issue($user, 'payments')->assertForbidden();
+    }
+
+    public function test_client_cannot_request_privileged_service_handoffs(): void
+    {
+        $user = User::factory()->create(['role' => 'client']);
+
+        $this->issue($user, 'booking_management')->assertForbidden();
+        $this->issue($user, 'payments_dashboard')->assertForbidden();
+    }
+
     public function test_admin_cannot_request_a_handoff(): void
     {
         $user = User::factory()->create(['role' => 'admin']);

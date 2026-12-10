@@ -7,15 +7,27 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 class AvailabilityController extends Controller
 {
-    public function index(Request $request):JsonResponse{$data=$request->validate(['photographer_id'=>['required','integer','min:1'],'from'=>['sometimes','date']]);$slots=Availability::where('photographer_id',$data['photographer_id'])->where('is_available',true)->where('starts_at','>',now())->when(isset($data['from']),fn($q)=>$q->where('starts_at','>=',$data['from']))->whereNotIn('id',Booking::select('availability_id'))->orderBy('starts_at')->get();return response()->json(['data'=>$slots]);}
+    public function index(Request $request):JsonResponse{app(\App\Services\BookingCreationService::class)->expirePendingBookings();$data=$request->validate(['photographer_id'=>['required','integer','min:1'],'from'=>['sometimes','date']]);$slots=Availability::where('photographer_id',$data['photographer_id'])->where('is_available',true)->where('starts_at','>',now())->when(isset($data['from']),fn($q)=>$q->where('starts_at','>=',$data['from']))->whereDoesntHave('bookings',fn($q)=>$q->whereIn('status',['pending','confirmed','completed']))->orderBy('starts_at')->get();return response()->json(['data'=>$slots]);}
     public function adminIndex(Request $request): JsonResponse
     {
+        app(\App\Services\BookingCreationService::class)->expirePendingBookings();
         $data = $request->validate(['photographer_id' => ['sometimes', 'integer', 'min:1']]);
         $slots = Availability::query()->where('starts_at', '>', now())
             ->when(isset($data['photographer_id']), fn ($query) => $query->where('photographer_id', $data['photographer_id']))
+            ->withCount('bookings')->orderBy('starts_at')->get();
+
+        return response()->json(['data' => $slots]);
+    }
+
+    public function ownIndex(Request $request): JsonResponse
+    {
+        app(\App\Services\BookingCreationService::class)->expirePendingBookings();
+        $user = $request->attributes->get('authenticated_user');
+        $slots = Availability::query()->where('photographer_id', (int) $user['id'])
             ->withCount('bookings')->orderBy('starts_at')->get();
 
         return response()->json(['data' => $slots]);
@@ -44,14 +56,8 @@ class AvailabilityController extends Controller
         );
         abort_unless($photographer, 422, 'Select an active photographer.');
 
-        $overlap = Availability::query()->where('photographer_id', $data['photographer_id'])
-            ->where('starts_at', '<', $data['ends_at'])->where('ends_at', '>', $data['starts_at'])->exists();
-        if ($overlap) {
-            return response()->json(['message' => 'This time overlaps an existing availability slot.'], 422);
-        }
-
-        $slot = Availability::query()->create([
-            'photographer_id' => (int) $data['photographer_id'],
+        $slot = app(\App\Services\AvailabilitySchedulingService::class)->create((int) $data['photographer_id'], [
+            'photographer_name' => $photographer['name'] ?? null,
             'starts_at' => $data['starts_at'],
             'ends_at' => $data['ends_at'],
             'is_available' => true,
@@ -59,13 +65,95 @@ class AvailabilityController extends Controller
 
         return response()->json(['data' => $slot], 201);
     }
+
+    public function updateForPhotographer(Request $request, int $availability): JsonResponse
+    {
+        $slot = Availability::query()->findOrFail($availability);
+
+        $data = $request->validate([
+            'photographer_id' => ['sometimes', 'required', 'integer', 'min:1'],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'ends_at' => ['required', 'date', 'after:starts_at'],
+        ]);
+
+        $photographerId = (int) ($data['photographer_id'] ?? $slot->photographer_id);
+        $startsAt = $data['starts_at'] ?? $slot->starts_at;
+        $endsAt = $data['ends_at'] ?? $slot->ends_at;
+
+        if (isset($data['photographer_id'])) {
+            $authUrl = rtrim((string) config('services.auth_service.url'), '/');
+            abort_if($authUrl === '', 503, 'Authentication Service is not configured.');
+            try {
+                $response = Http::withToken((string) $request->bearerToken())->acceptJson()->timeout(5)
+                    ->get($authUrl . '/api/admin/photographers');
+            } catch (ConnectionException) {
+                abort(503, 'Authentication Service is unavailable.');
+            }
+            abort_unless($response->successful(), 503, 'Unable to verify the selected photographer.');
+            $photographer = collect($response->json('photographers', []))->first(
+                fn ($user) => (int) ($user['id'] ?? 0) === $photographerId && (bool) ($user['is_active'] ?? false)
+            );
+            abort_unless($photographer, 422, 'Select an active photographer.');
+            $data['photographer_name'] = $photographer['name'] ?? null;
+        }
+
+        $updated = app(\App\Services\AvailabilitySchedulingService::class)->update($slot, $photographerId, [
+            'photographer_name' => $data['photographer_name'] ?? $slot->photographer_name,
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+        ]);
+
+        return response()->json(['data' => $updated], 200);
+    }
+
+    public function updateOwn(Request $request, int $availability): JsonResponse
+    {
+        $user = $request->attributes->get('authenticated_user');
+        $data = $request->validate([
+            'starts_at' => ['required', 'date', 'after:now'],
+            'ends_at' => ['required', 'date', 'after:starts_at'],
+        ]);
+
+        $slot = Availability::query()->findOrFail($availability);
+        $updated = app(\App\Services\AvailabilitySchedulingService::class)->update(
+            $slot,
+            (int) $user['id'],
+            $data,
+            (int) $user['id'],
+        );
+        return response()->json(['data' => $updated], 200);
+    }
+
+    public function destroyOwn(Request $request, int $availability): JsonResponse
+    {
+        $user = $request->attributes->get('authenticated_user');
+
+        return DB::transaction(function () use ($availability, $user): JsonResponse {
+            $slot = Availability::query()->lockForUpdate()->findOrFail($availability);
+            abort_unless((int) $slot->photographer_id === (int) $user['id'], 403, 'You can only delete your own availability.');
+            abort_if($slot->bookings()->exists(), 409, 'A booked availability cannot be deleted.');
+            $slot->delete();
+
+            return response()->json(['message' => 'Availability deleted.']);
+        });
+    }
+
+    public function destroy(Request $request, int $availability): JsonResponse
+    {
+        DB::transaction(function () use ($availability): void {
+            $slot = Availability::query()->lockForUpdate()->findOrFail($availability);
+            abort_if($slot->bookings()->exists(), 409, 'A booked availability cannot be deleted.');
+            $slot->delete();
+        });
+
+        return response()->json(['message' => 'Availability deleted.']);
+    }
     public function store(Request $request):JsonResponse
     {
         $data=$request->validate(['starts_at'=>['required','date','after:now'],'ends_at'=>['required','date','after:starts_at']]);
-        $data['photographer_id']=(int)$request->attributes->get('authenticated_user')['id'];$data['is_available']=true;
-        $overlap = Availability::where('photographer_id', $data['photographer_id'])
-            ->where('starts_at', '<', $data['ends_at'])->where('ends_at', '>', $data['starts_at'])->exists();
-        if ($overlap) return response()->json(['message' => 'This time overlaps an existing availability slot.'], 422);
-        $slot=Availability::create($data);return response()->json(['data'=>$slot],201);
+        $user = $request->attributes->get('authenticated_user');
+        $data['photographer_id']=(int)$user['id'];$data['photographer_name']=$user['name'] ?? null;$data['is_available']=true;
+        $slot = app(\App\Services\AvailabilitySchedulingService::class)->create((int) $data['photographer_id'], $data);
+        return response()->json(['data' => $slot], 201);
     }
 }

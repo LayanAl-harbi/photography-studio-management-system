@@ -21,12 +21,13 @@ php artisan serve --port=8001
 |---|---|---|
 | GET | /api/packages , /api/packages/{id} | الكل (بدون توكن) |
 | POST/PUT/DELETE | /api/packages[/{id}] | admin |
-| GET | /api/availabilities?photographer_id=&date= | أي مستخدم مسجّل (العميل يشوف الفاضي فقط) |
-| POST/PUT/DELETE | /api/availabilities[/{id}] | admin، photographer (مواعيده فقط) |
-| GET | /api/bookings , /api/bookings/{id} | client (حجوزاته) / photographer (المسندة له) / admin (الكل) / service |
-| POST | /api/bookings | client, admin |
-| PUT | /api/bookings/{id}  `{"status": "..."}` | admin / photographer (confirmed, completed) / client (cancelled) |
-| DELETE | /api/bookings/{id} | client (حجزه) / admin — يلغي الحجز ويفرّغ الموعد |
+| GET | /api/availability أو /api/availabilities?photographer_id= | يعرض المواعيد المتاحة للمصوّر المحدد |
+| GET/POST | /api/admin/availability | admin — عرض المواعيد أو إضافة موعد لمصوّر نشط |
+| PATCH/DELETE | /api/admin/availability/{id} | admin — تعديل موعد غير محجوز أو حذفه |
+| GET | /api/bookings , /api/bookings/{id} | client — حجوزاته فقط |
+| GET | /api/admin/bookings | admin — جميع الحجوزات |
+| POST | /api/bookings | client |
+| PUT | /api/bookings/{id} `{"status": "..."}` | admin / المصوّر المسند إليه (confirmed, completed) / العميل المالك (cancelled) |
 
 حالات الحجز: `pending → confirmed → completed`، والإلغاء من pending أو confirmed.
 
@@ -46,7 +47,7 @@ curl -s http://127.0.0.1:8001/api/availabilities -H "Authorization: Bearer $TOKE
 curl -s -X POST http://127.0.0.1:8001/api/bookings -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" \
   -d '{"package_id":1,"availability_id":1}'
 
-# 4) نفس الموعد مرة ثانية => 409 (منع الحجز المزدوج)
+# 4) نفس الموعد مرة ثانية => 422 (منع الحجز المزدوج)
 # 5) عميل يحاول POST /api/packages => 403
 ```
 
@@ -63,15 +64,15 @@ curl -s -X POST http://127.0.0.1:8001/api/bookings -H "Authorization: Bearer $TO
 
 | الصفحة | الرابط | من يدخلها |
 |---|---|---|
-| الباقات (الرئيسية) | `/` | الكل |
-| تسجيل الدخول | `/login` | الكل (يمر عبر خدمة Layan، والتوكن يُحفظ في الـ session فقط) |
-| حجز جلسة | `/book` | client, admin |
-| حجوزاتي / الحجوزات | `/my-bookings` | الكل (كل دور يشوف حجوزاته) |
+| استعراض الباقات | `/packages` | الكل |
+| اختيار موعد لباقـة | `/packages/{packageId}/availability` | client مسجل عبر handoff |
 | المواعيد | `/schedule` | admin, photographer |
-| إدارة الباقات | `/admin/packages` | admin |
+| إنشاء الحجز | `POST /bookings` | client مسجل عبر handoff |
+
+إدارة الباقات والحجوزات الإدارية متاحة عبر واجهات API المحمية. صفحات `/login` و`/book` و`/my-bookings` و`/admin/packages` الواردة في نسخ سابقة غير مسجلة في `routes/web.php` الحالية.
 
 - زر **العربية / English** في الشريط العلوي يبدّل اللغة والاتجاه (RTL) — الترجمة في `lang/ar.json`.
-- صفحات الواجهة تستخدم نفس الـ API controllers، فالصلاحيات وقواعد منع الحجز المزدوج واحدة.
+- صفحات الباقات والحجز تستخدم قاعدة بيانات خدمة الحجز. صفحة المواعيد تتحقق من صلاحية الدور في جلسة الخدمة.
 - أضفت عمود `photographer_name` في جدول `availabilities` (migration مستقل) عشان يظهر اسم المصوّر بدون استدعاء خدمة ثانية. هو يُنسخ من خدمة Auth لحظة إنشاء الموعد.
 - لتجربة التدفق كاملاً: سجّلي دخول كأدمن ← أضيفي مصوّراً من خدمة Layan (`POST /api/admin/photographers`) ← أضيفي له مواعيد من `/schedule` ← سجّلي كعميل واحجزي من `/book`.
 

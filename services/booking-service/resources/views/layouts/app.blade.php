@@ -204,11 +204,11 @@
             </li>
           @endif
 
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url('/my-bookings') }}">
-              {{ $u['role'] === 'client' ? __('My bookings') : __('Bookings') }}
-            </a>
-          </li>
+          @if($u['role'] === 'admin')
+            <li class="nav-item"><a class="nav-link" href="{{ route('admin.bookings') }}">{{ __('Manage bookings') }}</a></li>
+          @elseif($u['role'] === 'client')
+            <li class="nav-item"><a class="nav-link" href="{{ url('/my-bookings') }}">{{ __('My bookings') }}</a></li>
+          @endif
 
           @if(in_array($u['role'], ['admin','photographer']))
             <li class="nav-item">

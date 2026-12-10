@@ -26,6 +26,8 @@
 
         <div class="d-flex align-items-center gap-2">
             <span class="badge bg-dark px-3 py-2">{{ __('ui.dashboard.admin') }}</span>
+            <button type="button" class="btn btn-outline-dark" id="booking-management-button">{{ __('ui.dashboard.open_booking_management') }}</button>
+            <button type="button" class="btn btn-outline-dark" id="payment-dashboard-button">{{ __('ui.dashboard.open_payment_dashboard') }}</button>
             <button type="button" class="btn btn-outline-dark" id="logout-button">
                 {{ __('ui.dashboard.logout') }}
             </button>
@@ -417,8 +419,10 @@
 
 @push('scripts')
 <script>
-const AUTH_API = 'http://127.0.0.1:8002/api';
+const AUTH_API = `${window.location.origin}/api`;
 const BOOKING_API = 'http://127.0.0.1:8001/api';
+const BOOKING_SERVICE_URL = @json(rtrim((string) config('services.booking_service.url'), '/'));
+const PAYMENT_SERVICE_URL = @json(rtrim((string) config('services.payment_service.url'), '/'));
 const DASHBOARD_TEXT = @json(__('ui.dashboard.js'));
 let accounts = [];
 let adminPackages = [];
@@ -508,6 +512,46 @@ async function logoutAdmin() {
 function getToken() {
     return sessionStorage.getItem('auth_token');
 }
+
+async function openHandoff(audience, target, intent = null) {
+    const response = await fetch(`${AUTH_API}/profile-handoff`, {
+        method: 'POST',
+        headers: localizedHeaders({
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getToken() || ''}`
+        }),
+        body: JSON.stringify({ audience })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.code) {
+        throw new Error(data.message || 'Could not create a secure service handoff.');
+    }
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = target;
+    const code = document.createElement('input');
+    code.type = 'hidden'; code.name = 'code'; code.value = data.code;
+    form.appendChild(code);
+    if (intent) {
+        const field = document.createElement('input');
+        field.type = 'hidden'; field.name = 'intent'; field.value = intent;
+        form.appendChild(field);
+    }
+    document.body.appendChild(form);
+    form.submit();
+}
+
+document.getElementById('booking-management-button')?.addEventListener('click', async event => {
+    event.currentTarget.disabled = true;
+    try { await openHandoff('booking_management', `${BOOKING_SERVICE_URL}/auth/handoff`, 'manage'); }
+    catch (error) { event.currentTarget.disabled = false; alert(error.message); }
+});
+document.getElementById('payment-dashboard-button')?.addEventListener('click', async event => {
+    event.currentTarget.disabled = true;
+    try { await openHandoff('payments_dashboard', `${PAYMENT_SERVICE_URL}/auth/dashboard-handoff`); }
+    catch (error) { event.currentTarget.disabled = false; alert(error.message); }
+});
 
 function adminApiHeaders(json = false) {
     return localizedHeaders({

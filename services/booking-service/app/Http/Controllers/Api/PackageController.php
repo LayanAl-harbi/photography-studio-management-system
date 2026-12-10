@@ -37,5 +37,12 @@ class PackageController extends Controller
         if (isset($data['photographer_id'])) $this->verifyPhotographer($request, (int) $data['photographer_id']);
         $record=PhotographyPackage::findOrFail($package);$record->update($data);return response()->json(['data'=>$record->fresh()]);
     }
-    public function destroy(int $package):JsonResponse{$record=PhotographyPackage::findOrFail($package);$record->update(['is_active'=>false]);return response()->json(['message'=>'Package disabled.']);}
+    public function destroy(Request $request, int $package):JsonResponse
+    {
+        $record = PhotographyPackage::query()->withCount('bookings')->findOrFail($package);
+        abort_if($record->bookings_count > 0, 409, 'Packages with bookings cannot be deleted; deactivate the package instead.');
+        $record->delete();
+
+        return response()->json(['message' => 'Package deleted.']);
+    }
 }

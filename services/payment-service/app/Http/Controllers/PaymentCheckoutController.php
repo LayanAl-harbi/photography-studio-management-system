@@ -70,6 +70,34 @@ class PaymentCheckoutController extends Controller
      return redirect()->route('cart');
  }
  public function sessionHandoff(Request $request){$v=$request->validate(['code'=>['required','string','size:64','regex:/^[A-Za-z0-9]+$/']]);$auth=rtrim((string)config('services.auth_service.url'),'/');$secret=(string)config('services.auth_service.profile_handoff_secret');abort_if($auth===''||$secret==='',503,'Authentication handoff is not configured.');try{$r=Http::withHeaders(['X-Profile-Handoff-Secret'=>$secret])->acceptJson()->timeout(5)->post($auth.'/api/profile-handoff/redeem',['code'=>$v['code'],'audience'=>'payments']);}catch(ConnectionException){abort(503,'Authentication Service is unavailable.');}abort_unless($r->successful(),401,'The sign-in handoff expired. Please try again.');$token=$r->json('token');$id=$r->json('user_id');try{$u=Http::withToken($token)->acceptJson()->timeout(5)->get($auth.'/api/user');}catch(ConnectionException){abort(503,'Authentication Service is unavailable.');}abort_unless($u->successful()&&(int)$u->json('id')===(int)$id&&$u->json('role')==='client'&&$u->json('is_active'),403,'This active client account could not be verified.');$request->session()->regenerate();$request->session()->put(['auth_token'=>$token,'payment_client'=>['id'=>(int)$id,'name'=>(string)$u->json('name')]]);return redirect('/');}
+ public function dashboardHandoff(Request $request)
+ {
+     $validated = $request->validate(['code' => ['required', 'string', 'size:64', 'regex:/^[A-Za-z0-9]+$/']]);
+     $auth = rtrim((string) config('services.auth_service.url'), '/');
+     $secret = (string) config('services.auth_service.profile_handoff_secret');
+     abort_if($auth === '' || $secret === '', 503, 'Authentication handoff is not configured.');
+     try {
+         $handoff = Http::withHeaders(['X-Profile-Handoff-Secret' => $secret])->acceptJson()->timeout(5)
+             ->post($auth . '/api/profile-handoff/redeem', ['code' => $validated['code'], 'audience' => 'payments_dashboard']);
+     } catch (ConnectionException) {
+         abort(503, 'Authentication Service is unavailable.');
+     }
+     abort_unless($handoff->successful(), 401, 'The dashboard sign-in handoff expired.');
+     $token = $handoff->json('token');
+     $id = $handoff->json('user_id');
+     abort_unless(is_string($token) && $token !== '' && $id, 401, 'Invalid dashboard sign-in handoff.');
+     try {
+         $user = Http::withToken($token)->acceptJson()->timeout(5)->get($auth . '/api/user');
+     } catch (ConnectionException) {
+         abort(503, 'Authentication Service is unavailable.');
+     }
+     abort_unless($user->successful() && (int) $user->json('id') === (int) $id
+         && $user->json('role') === 'admin' && $user->json('is_active'), 403, 'Only active administrators can use the dashboard.');
+     $request->session()->regenerate();
+     $request->session()->put(['auth_token' => $token, 'payment_admin' => $user->json()]);
+
+     return redirect()->route('dashboard');
+ }
  public function continueBooking(Request $request){$token=$request->session()->get('auth_token');abort_unless(is_string($token)&&$token!=='',401,'Please sign in to continue.');$auth=rtrim((string)config('services.auth_service.url'),'/');try{$issue=Http::withToken($token)->acceptJson()->timeout(5)->post($auth.'/api/profile-handoff',['audience'=>'booking_browse']);}catch(ConnectionException){abort(503,'Authentication Service is unavailable.');}abort_unless($issue->successful()&&is_string($issue->json('code')),503,'Could not continue to packages securely.');$target='http://127.0.0.1:8001/auth/handoff?intent=browse';return response()->view('payment-session-handoff',['target'=>$target,'code'=>$issue->json('code'),'intent'=>'browse']);}
   public function cart(Request $request){if(!$request->session()->has('checkout')){if($request->session()->has('payment_confirmation'))return redirect()->route('payment.confirmation');return redirect()->away('http://127.0.0.1:8001/packages')->with('message','Choose a package and time before checking out.');}return view('cart',['checkout'=>$request->session()->get('checkout'),'client'=>$request->session()->get('payment_client')]);}
   public function payment(Request $request){if(!$request->session()->has('checkout')){if($request->session()->has('payment_confirmation'))return redirect()->route('payment.confirmation');return redirect()->away('http://127.0.0.1:8001/packages')->with('message','Choose a package and time before checking out.');}return view('payment',['checkout'=>$request->session()->get('checkout'),'client'=>$request->session()->get('payment_client')]);}
@@ -178,7 +206,19 @@ class PaymentCheckoutController extends Controller
      $expected = hash_hmac('sha256', json_encode($canonical, JSON_UNESCAPED_UNICODE), $secret);
      abort_unless(hash_equals($expected, (string) $checkout['signature']), 403, 'Checkout details have changed.');
 
-     // Card details are used only for validation in this local demo; only payment metadata is stored.
+     $clientToken = (string) $request->session()->get('auth_token', '');
+     abort_if($clientToken === '', 401, 'Sign in again before completing checkout.');
+     app(\App\Services\BookingPaymentVerifier::class)->verify(
+         $clientToken,
+         'client',
+         (int) $checkout['booking_id'],
+         (int) $client['id'],
+         (float) $checkout['amount'],
+         (string) $checkout['package_name'],
+         (string) $checkout['booking_status']
+     );
+
+     // This local demo records payment metadata only; it does not charge a card or contact a provider.
      $payment = app(\App\Services\PaymentRecordingService::class)->record([
          'booking_id' => (int) $checkout['booking_id'],
          'client_id' => (int) $client['id'],

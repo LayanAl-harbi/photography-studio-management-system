@@ -6,8 +6,11 @@ use App\Http\Controllers\Api\AvailabilityController;
 use App\Http\Controllers\Api\PackageController;
 use App\Http\Controllers\Controller;
 use App\Models\Package;
+use App\Models\Availability;
+use App\Models\Booking;
 use App\Services\AuthDirectory;
 use App\Support\CallsApi;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 
 class AdminPageController extends Controller
@@ -17,19 +20,24 @@ class AdminPageController extends Controller
     // ---------------- Packages (admin) ----------------
     public function packages()
     {
-        return view('admin.packages', ['packages' => Package::withCount('bookings')->orderBy('id')->get()]);
+        $photographers = AuthDirectory::photographers(session('token')) ?? collect();
+
+        return view('admin.packages', [
+            'packages' => Package::withCount('bookings')->orderBy('id')->get(),
+            'photographers' => $photographers->where('is_active', true),
+        ]);
     }
 
     public function storePackage(Request $request)
     {
-        [$status, $json] = $this->callApi(PackageController::class, 'store', $request->only('name', 'description', 'price', 'duration'));
+        [$status, $json] = $this->callApi(PackageController::class, 'store', $request->only('name', 'description', 'price', 'duration', 'photographer_id', 'image_url', 'is_active'));
 
         return $this->flash($status, $json, 'Package created successfully.');
     }
 
     public function updatePackage(Request $request, int $id)
     {
-        [$status, $json] = $this->callApi(PackageController::class, 'update', $request->only('name', 'description', 'price', 'duration'), 'PUT', [$id]);
+        [$status, $json] = $this->callApi(PackageController::class, 'update', $request->only('name', 'description', 'price', 'duration', 'photographer_id', 'image_url', 'is_active'), 'PUT', [$id]);
 
         return $this->flash($status, $json, 'Package updated successfully.');
     }
@@ -41,28 +49,128 @@ class AdminPageController extends Controller
         return $this->flash($status, $json, 'Package deleted successfully.');
     }
 
+    public function togglePackage(int $id)
+    {
+        $package = Package::query()->findOrFail($id);
+        [$status, $json] = $this->callApi(PackageController::class, 'update', ['is_active' => !$package->is_active], 'PATCH', [$id]);
+
+        return $this->flash($status, $json, $package->is_active ? 'Package deactivated.' : 'Package activated.');
+    }
+
+    public function bookings(Request $request)
+    {
+        app(\App\Services\BookingCreationService::class)->expirePendingBookings();
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:pending,confirmed,completed,cancelled,failed'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $bookings = Booking::query()->with(['package', 'availability'])
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['q'] ?? null, function ($query, $term) {
+                $query->where(function ($search) use ($term) {
+                    if (ctype_digit($term)) {
+                        $search->whereKey((int) $term)->orWhere('client_id', (int) $term)->orWhere('photographer_id', (int) $term);
+                    }
+                });
+            })
+            ->latest()->paginate(25)->withQueryString();
+
+        return view('admin.bookings', compact('bookings', 'filters'));
+    }
+
+    public function updateBooking(Request $request, int $id)
+    {
+        $data = $request->validate(['status' => ['required', 'in:confirmed,completed,cancelled']]);
+        [$status, $json] = $this->callApi(\App\Http\Controllers\Api\BookingController::class, 'update', $data, 'PUT', [$id]);
+
+        return $this->flash($status, $json, 'Booking updated successfully.');
+    }
+
     // ---------------- Availability (admin, photographer) ----------------
     public function schedule()
     {
-        [, $json] = $this->callApi(AvailabilityController::class, 'index', ['available' => 0], 'GET');
+        app(\App\Services\BookingCreationService::class)->expirePendingBookings();
+        $slots = Availability::query()->where('starts_at', '>', now())
+            ->when(session('user.role') === 'photographer', fn ($query) => $query->where('photographer_id', (int) session('user.id')))
+            ->withCount(['bookings', 'bookings as active_bookings_count' => fn ($query) => $query->whereIn('status', ['pending', 'confirmed', 'completed'])])->orderBy('starts_at')->get()
+            ->map(fn (Availability $slot) => [
+                'id' => $slot->id,
+                'photographer_id' => $slot->photographer_id,
+                'photographer_name' => $slot->photographer_name,
+                'starts_at' => $slot->starts_at->toIso8601String(),
+                'ends_at' => $slot->ends_at->toIso8601String(),
+                'is_booked' => $slot->active_bookings_count > 0,
+            ])->all();
 
         $photographers = session('user.role') === 'admin'
             ? (AuthDirectory::photographers(session('token')) ?? collect())->where('is_active', true)
             : collect();
 
-        return view('admin.schedule', ['slots' => $json['data'] ?? [], 'photographers' => $photographers]);
+        return view('admin.schedule', ['slots' => $slots, 'photographers' => $photographers]);
     }
 
     public function storeSlot(Request $request)
     {
-        [$status, $json] = $this->callApi(AvailabilityController::class, 'store', $request->only('photographer_id', 'date', 'start_time', 'end_time'));
+        $rules = [
+            'date' => ['required', 'date', 'after_or_equal:today'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i'],
+        ];
+        if (session('user.role') === 'admin') {
+            $rules['photographer_id'] = ['required', 'integer', 'min:1'];
+        }
+        $data = $request->validate($rules);
+        $input = [
+            'starts_at' => Carbon::parse($data['date'] . ' ' . $data['start_time'])->format('Y-m-d H:i:s'),
+            'ends_at' => Carbon::parse($data['date'] . ' ' . $data['end_time'])->format('Y-m-d H:i:s'),
+        ];
+        $method = 'store';
+        if (session('user.role') === 'admin') {
+            $method = 'storeForPhotographer';
+            $input['photographer_id'] = (int) $data['photographer_id'];
+        }
+        [$status, $json] = $this->callApi(AvailabilityController::class, $method, $input);
 
         return $this->flash($status, $json, 'Availability created successfully.');
     }
 
+    public function updateSlot(Request $request, int $id)
+    {
+        $rules = [
+            'date' => ['required', 'date', 'after_or_equal:today'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i'],
+        ];
+        if (session('user.role') === 'admin') {
+            $rules['photographer_id'] = ['required', 'integer', 'min:1'];
+        }
+        $data = $request->validate($rules);
+        $input = [
+            'starts_at' => Carbon::parse($data['date'] . ' ' . $data['start_time'])->format('Y-m-d H:i:s'),
+            'ends_at' => Carbon::parse($data['date'] . ' ' . $data['end_time'])->format('Y-m-d H:i:s'),
+        ];
+
+        $slot = Availability::query()->findOrFail($id);
+        if (session('user.role') === 'photographer') {
+            abort_unless((int) $slot->photographer_id === (int) session('user.id'), 403);
+            [$status, $json] = $this->callApi(AvailabilityController::class, 'updateOwn', $input, 'PATCH', [$id]);
+        } else {
+            $input['photographer_id'] = (int) $data['photographer_id'];
+            [$status, $json] = $this->callApi(AvailabilityController::class, 'updateForPhotographer', $input, 'PATCH', [$id]);
+        }
+
+        return $this->flash($status, $json, 'Availability updated successfully.');
+    }
+
     public function destroySlot(int $id)
     {
-        [$status, $json] = $this->callApi(AvailabilityController::class, 'destroy', [], 'DELETE', [$id]);
+        $slot = Availability::query()->findOrFail($id);
+        if (session('user.role') === 'photographer') {
+            abort_unless((int) $slot->photographer_id === (int) session('user.id'), 403);
+        }
+
+        $method = session('user.role') === 'photographer' ? 'destroyOwn' : 'destroy';
+        [$status, $json] = $this->callApi(AvailabilityController::class, $method, [], 'DELETE', [$id]);
 
         return $this->flash($status, $json, 'Availability deleted successfully.');
     }

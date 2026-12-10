@@ -81,6 +81,8 @@ return [
         'description' => 'أدر الاستوديو من مكان واحد',
         'admin' => 'مدير',
         'logout' => 'تسجيل الخروج',
+        'open_booking_management' => 'إدارة الحجوزات',
+        'open_payment_dashboard' => 'لوحة المدفوعات',
         'sections' => [
             'overview' => 'نظرة عامة',
             'users' => 'إدارة المستخدمين',

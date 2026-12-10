@@ -2,154 +2,131 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Payment;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 
 class DashboardController extends Controller
 {
-    public function stats()
+    public function stats(Request $request)
     {
-        $bookingUrl  = env('BOOKING_SERVICE_URL', 'http://127.0.0.1:8001');
-        $authUrl     = env('AUTH_SERVICE_URL', 'http://127.0.0.1:8002');
-        $profilesUrl = env('PROFILES_SERVICE_URL', 'http://127.0.0.1:8003');
+        $token = (string) $request->bearerToken();
+        abort_if($token === '', 401, 'Authentication required.');
 
-        $bookings = $this->safeGet($bookingUrl . '/api/bookings');
-        $packages = $this->safeGet($bookingUrl . '/api/packages');
-        $users    = $this->safeGet($authUrl . '/api/users');
-        $reviews  = $this->safeGet($profilesUrl . '/api/reviews');
+        $bookings = $this->serviceList('services.booking_service.url', '/api/admin/bookings', $token, 'data');
+        $packages = $this->serviceList('services.booking_service.url', '/api/packages', $token, 'data');
+        $users = $this->serviceList('services.auth_service.url', '/api/admin/users', $token, 'users');
+        $photographers = $this->serviceList('services.auth_service.url', '/api/admin/photographers', $token, 'photographers');
+        $reviews = $this->serviceList('services.profiles_service.url', '/api/reviews', $token, null);
 
-        $liveConnected = !empty($bookings) || !empty($packages) || !empty($users) || !empty($reviews);
+        $bookingRows = collect($bookings);
+        $packageMap = collect($packages)->keyBy('id');
+        $photographerMap = collect($photographers)->keyBy('id');
+        $ratings = collect($reviews)->groupBy('photographer_id')
+            ->map(fn (Collection $rows) => $rows->avg('rating'));
 
-        // 1. Booking Summary (Total, Pending, Completed)
-        if (!empty($bookings)) {
-            $bookingSummary = [
-                'total'     => count($bookings),
-                'pending'   => collect($bookings)->where('status', 'pending')->count(),
-                'completed' => collect($bookings)->where('status', 'completed')->count(),
-            ];
-        } else {
-            $bookingSummary = ['total' => 48, 'pending' => 11, 'completed' => 37];
-        }
+        $photographerStats = $bookingRows->groupBy('photographer_id')
+            ->map(function (Collection $rows, $id) use ($photographerMap, $ratings) {
+                $person = $photographerMap->get($id, []);
+                return [
+                    'id' => (int) $id,
+                    'name' => $person['name'] ?? ('Photographer #' . $id),
+                    'sessions' => $rows->count(),
+                    'rating' => $ratings->get($id),
+                ];
+            })->sortByDesc('sessions')->values();
+        $maxPhotographerBookings = max(1, (int) $photographerStats->max('sessions'));
+        $photographerStats = $photographerStats->map(fn (array $person) => $person + [
+            'percent' => (int) round(($person['sessions'] / $maxPhotographerBookings) * 100),
+        ])->values();
 
-        // 2. Most Requested Times
-        if (!empty($bookings)) {
-            $timeCounts = collect($bookings)
-                ->groupBy(fn($b) => $b['time_slot'] ?? $b['start_time'] ?? '4:00 PM – 6:00 PM')
-                ->map(fn($group, $slot) => ['slot' => $slot, 'count' => $group->count()])
-                ->sortByDesc('count')
-                ->take(3)
-                ->values()
-                ->all();
-        } else {
-            $timeCounts = [
-                ['slot' => '4:00 PM – 6:00 PM (Golden Hour)', 'count' => 21],
-                ['slot' => '10:00 AM – 12:00 PM (Morning)',   'count' => 15],
-                ['slot' => '2:00 PM – 4:00 PM (Afternoon)',   'count' => 12],
-            ];
-        }
+        $packageStats = $bookingRows->groupBy('package_id')
+            ->map(function (Collection $rows, $id) use ($packageMap) {
+                $package = $packageMap->get($id, []);
+                return [
+                    'id' => (int) $id,
+                    'name' => $package['name'] ?? ('Package #' . $id),
+                    'price' => isset($package['price']) ? (float) $package['price'] : null,
+                    'count' => $rows->count(),
+                ];
+            })->sortByDesc('count')->values();
+        $maxPackageBookings = max(1, (int) $packageStats->max('count'));
+        $packageStats = $packageStats->map(fn (array $package) => $package + [
+            'percent' => (int) round(($package['count'] / $maxPackageBookings) * 100),
+        ])->values();
 
-        // Map user names & package names by ID if live APIs responded
-        $userMap = collect($users)->keyBy('id');
-        $pkgMap  = collect($packages)->keyBy('id');
+        $requestedTimes = $bookingRows->map(function (array $booking) {
+            $availability = $booking['availability'] ?? [];
+            $startsAt = $availability['starts_at'] ?? null;
+            $endsAt = $availability['ends_at'] ?? null;
+            abort_unless($startsAt && $endsAt, 503, 'Booking Service returned a booking without its availability time.');
 
-        // 3 & 6. Photographers Activity & Most Booked Photographer
-        if (!empty($bookings)) {
-            $phStats = collect($bookings)
-                ->groupBy('photographer_id')
-                ->map(function ($group, $id) use ($userMap, $reviews) {
-                    $name = $userMap[$id]['name'] ?? ('Photographer #' . $id);
-                    $avgRating = collect($reviews)->where('photographer_id', $id)->avg('rating');
-                    return [
-                        'name'     => $name,
-                        'sessions' => $group->count(),
-                        'rating'   => $avgRating ? number_format($avgRating, 1) . ' ★' : '4.9 ★',
-                    ];
-                })
-                ->sortByDesc('sessions')
-                ->values()
-                ->all();
+            return date('H:i', strtotime($startsAt)) . '–' . date('H:i', strtotime($endsAt));
+        })->countBy()->sortDesc()->take(3)
+            ->map(fn (int $count, string $slot) => ['slot' => $slot, 'count' => $count])->values();
 
-            $maxPh = max(1, collect($phStats)->max('sessions'));
-            $phStats = collect($phStats)->map(fn($p) => array_merge($p, [
-                'percent' => (int) round(($p['sessions'] / $maxPh) * 100),
-            ]))->all();
+        $payments = Payment::query();
+        $paidPayments = (clone $payments)->where('status', 'paid');
+        $paymentSummary = [
+            'total_revenue' => (float) (clone $paidPayments)->sum('amount'),
+            'total_transactions' => (int) (clone $payments)->count(),
+            'paid_transactions' => (int) (clone $payments)->where('status', 'paid')->count(),
+            'unpaid_transactions' => (int) (clone $payments)->where('status', 'unpaid')->count(),
+            'refunded_transactions' => (int) (clone $payments)->where('status', 'refunded')->count(),
+        ];
 
-            $topPhotographer = $phStats[0] ?? ['name' => 'Lina Carter', 'sessions' => 22, 'rating' => '4.9 ★'];
-            $staffCount = !empty($users)
-                ? max(1, collect($users)->where('role', 'photographer')->count())
-                : count($phStats);
-        } else {
-            $phStats = [
-                ['name' => 'Lina Carter', 'sessions' => 22, 'percent' => 88, 'rating' => '4.9 ★'],
-                ['name' => 'Amelia Rose', 'sessions' => 16, 'percent' => 64, 'rating' => '4.8 ★'],
-                ['name' => 'Sarah Nabil', 'sessions' => 10, 'percent' => 40, 'rating' => '4.7 ★'],
-            ];
-            $topPhotographer = ['name' => 'Lina Carter', 'sessions' => 22, 'rating' => '4.9 ★'];
-            $staffCount = 3;
-        }
-
-        // 4 & 5. Photography Packages & Most Popular Package
-        if (!empty($bookings)) {
-            $pkgStats = collect($bookings)
-                ->groupBy('package_id')
-                ->map(function ($group, $id) use ($pkgMap) {
-                    $pkg = $pkgMap[$id] ?? null;
-                    return [
-                        'name'  => $pkg['name'] ?? ('Package #' . $id),
-                        'price' => isset($pkg['price']) ? '$' . number_format((float) $pkg['price'], 2) : '$150.00',
-                        'count' => $group->count(),
-                    ];
-                })
-                ->sortByDesc('count')
-                ->values()
-                ->all();
-
-            $maxPkg = max(1, collect($pkgStats)->max('count'));
-            $pkgStats = collect($pkgStats)->map(fn($p) => array_merge($p, [
-                'percent' => (int) round(($p['count'] / $maxPkg) * 100),
-            ]))->all();
-
-            $popularPackage = $pkgStats[0] ?? ['name' => 'Graduation Photography', 'price' => '$180.00', 'count' => 18];
-            $activePackages = !empty($packages) ? count($packages) : count($pkgStats);
-        } else {
-            $pkgStats = [
-                ['name' => 'Graduation Photography', 'price' => '$180.00', 'count' => 18, 'percent' => 90],
-                ['name' => 'Portrait Photography',   'price' => '$150.00', 'count' => 14, 'percent' => 70],
-                ['name' => 'Family Photography',     'price' => '$200.00', 'count' => 10, 'percent' => 50],
-                ['name' => 'Product Photography',    'price' => '$120.00', 'count' => 6,  'percent' => 30],
-            ];
-            $popularPackage = ['name' => 'Graduation Photography', 'price' => '$180.00', 'count' => 18];
-            $activePackages = 4;
-        }
+        $topPhotographer = $photographerStats->first();
+        $popularPackage = $packageStats->first();
 
         return response()->json([
-            'source'            => $liveConnected ? 'live' : 'placeholder',
-            'booking_summary'   => $bookingSummary,
-            'requested_times'   => $timeCounts,
-            'top_photographer'  => $topPhotographer,
-            'popular_package'   => $popularPackage,
-            'packages'          => $pkgStats,
-            'active_packages'   => $activePackages,
-            'photographers'     => $phStats,
-            'staff_count'       => $staffCount,
+            'contract_version' => 1,
+            'source' => 'live',
+            'booking_summary' => [
+                'total' => $bookingRows->count(),
+                'pending' => $bookingRows->where('status', 'pending')->count(),
+                'completed' => $bookingRows->where('status', 'completed')->count(),
+            ],
+            'requested_times' => $requestedTimes,
+            'top_photographer' => $topPhotographer,
+            'popular_package' => $popularPackage,
+            'packages' => $packageStats,
+            'active_packages' => count($packages),
+            'photographers' => $photographerStats,
+            'staff_count' => collect($photographers)->where('is_active', true)->count(),
+            'payment_summary' => $paymentSummary,
+            'source_counts' => [
+                'bookings' => $bookingRows->count(),
+                'packages' => count($packages),
+                'users' => count($users),
+                'photographers' => count($photographers),
+                'reviews' => count($reviews),
+            ],
         ]);
     }
 
-    public function summary()
+    public function summary(Request $request)
     {
-        return $this->stats();
+        return $this->stats($request);
     }
 
-    private function safeGet(string $url): array
+    private function serviceList(string $serviceKey, string $path, string $token, ?string $rootKey): array
     {
+        $base = rtrim((string) config($serviceKey), '/');
+        abort_if($base === '', 503, 'A dashboard service URL is not configured.');
+
         try {
-            $res = Http::timeout(2)->get($url);
-            if (!$res->successful()) {
-                return [];
-            }
-            $json = $res->json();
-            return isset($json['data']) && is_array($json['data']) ? $json['data'] : (is_array($json) ? $json : []);
-        } catch (\Throwable $e) {
-            return [];
+            $response = Http::withToken($token)->acceptJson()->timeout(5)->get($base . $path);
+        } catch (ConnectionException) {
+            abort(503, 'Dashboard data is unavailable because a required service could not be reached.');
         }
+
+        abort_unless($response->successful(), 503, 'Dashboard data is unavailable because a required service returned an error.');
+        $json = $response->json();
+        $data = $rootKey === null ? $json : ($json[$rootKey] ?? null);
+        abort_unless(is_array($data) && array_is_list($data), 503, 'Dashboard data is unavailable because a service returned an unexpected response format.');
+
+        return $data;
     }
 }
