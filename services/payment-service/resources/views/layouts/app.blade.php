@@ -30,13 +30,13 @@
       <div class="collapse navbar-collapse justify-content-end" id="atelierMainNav">
         <ul class="navbar-nav align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
           <li class="nav-item"><a class="atelier-link" href="{{ url('/') }}">{{ app()->isLocale('ar') ? 'الرئيسية' : 'Home' }}</a></li>
-          <li class="nav-item"><a class="atelier-link" href="{{ session()->has('payment_client') ? route('payment.continue.booking') : 'http://127.0.0.1:8001/packages' }}">{{ app()->isLocale('ar') ? 'الباقات' : 'Packages' }}</a></li>
+          <li class="nav-item"><a class="atelier-link" href="{{ session()->has('payment_client') ? route('payment.continue.booking') : rtrim((string) config('services.booking_service.url'), '/') . '/packages' }}">{{ app()->isLocale('ar') ? 'الباقات' : 'Packages' }}</a></li>
           @if(session()->has('payment_client'))
-            <li class="nav-item"><a class="atelier-link" href="http://127.0.0.1:8003/my-profile">{{ app()->isLocale('ar') ? 'الملف الشخصي' : 'Profile' }}</a></li>
+            <li class="nav-item"><a class="atelier-link" href="{{ rtrim((string) config('services.profiles_service.url'), '/') }}/my-profile">{{ app()->isLocale('ar') ? 'الملف الشخصي' : 'Profile' }}</a></li>
             <li class="nav-item"><form method="post" action="{{ route('payment.logout') }}">@csrf<button type="submit" class="atelier-action bg-transparent">{{ app()->isLocale('ar') ? 'تسجيل الخروج' : 'Logout' }}</button></form></li>
           @else
-            <li class="nav-item"><a class="atelier-link" href="http://127.0.0.1:8002/login">{{ app()->isLocale('ar') ? 'تسجيل الدخول' : 'Login' }}</a></li>
-            <li class="nav-item"><a class="atelier-action" href="http://127.0.0.1:8002/register">{{ app()->isLocale('ar') ? 'ابدأ الآن' : 'Get Started' }}</a></li>
+            <li class="nav-item"><a class="atelier-link" href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/login">{{ app()->isLocale('ar') ? 'تسجيل الدخول' : 'Login' }}</a></li>
+            <li class="nav-item"><a class="atelier-action" href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/register">{{ app()->isLocale('ar') ? 'ابدأ الآن' : 'Get Started' }}</a></li>
           @endif
           <li class="nav-item ms-lg-2"><div class="atelier-language" aria-label="{{ app()->isLocale('ar') ? 'اللغة' : 'Language' }}"><a href="{{ route('language.switch','en') }}" lang="en" dir="ltr" aria-current="{{ app()->isLocale('en') ? 'page' : 'false' }}">EN</a><a href="{{ route('language.switch','ar') }}" lang="ar" dir="rtl" aria-current="{{ app()->isLocale('ar') ? 'page' : 'false' }}">AR</a></div></li>
         </ul>
