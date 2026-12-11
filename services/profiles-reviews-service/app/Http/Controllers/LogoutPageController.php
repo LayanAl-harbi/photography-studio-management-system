@@ -13,11 +13,11 @@ class LogoutPageController extends Controller
         $token = $request->session()->get('auth_token');
         $authUrl = config('services.auth_service.url');
 
-        if ($token) {
-            if (!$authUrl) {
-                abort(503, 'Authentication service is not configured.');
-            }
+        if (!$authUrl) {
+            abort(503, 'Authentication service is not configured.');
+        }
 
+        if ($token) {
             try {
                 $response = Http::withToken($token)
                     ->acceptJson()
@@ -36,6 +36,6 @@ class LogoutPageController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('reviews.index');
+        return redirect()->away(rtrim($authUrl, '/') . '/login');
     }
 }

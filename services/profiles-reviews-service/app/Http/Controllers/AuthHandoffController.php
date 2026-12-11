@@ -73,6 +73,7 @@ class AuthHandoffController extends Controller
             $request->session()->regenerate();
             $request->session()->put('auth_token', $token);
             $request->session()->put('auth_user_id', (int) $userId);
+            $request->session()->put('auth_user_role', $role);
 
             return redirect()->route($role === 'client'
                 ? 'client.profile'

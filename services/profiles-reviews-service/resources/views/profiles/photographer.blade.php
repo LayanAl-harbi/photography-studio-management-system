@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
@@ -368,34 +367,6 @@
             margin: 0 auto;
         }
 
-        .paper-section {
-            background: #563322;
-            color: #fff8ef;
-            position: relative;
-            padding: 72px 7%;
-        }
-
-        .paper-section h2 {
-            font-size: clamp(34px, 4vw, 53px);
-        }
-
-        .paper-note {
-            background: #e1d7cb;
-            color: #422e22;
-            padding: 25px 20px;
-            max-width: 550px;
-            margin: 30px auto;
-            transform: rotate(-2deg);
-            box-shadow: 0 7px 15px #2a170f30;
-        }
-
-        .paper-note strong {
-            font-family: Georgia, serif;
-            font-style: italic;
-            font-weight: 400;
-            font-size: 22px;
-        }
-
         .footer {
             background: #c9def6;
             padding: 42px 7%;
@@ -441,10 +412,6 @@
                 letter-spacing: -1px;
             }
 
-            .paper-section {
-                padding: 55px 6%;
-            }
-
             .review-card {
                 padding: 20px;
             }
@@ -483,10 +450,6 @@
 
                     <a href="#reviews" class="btn-brown">
                         {{ __('messages.explore_client_reviews') }}
-                    </a>
-
-                    <a href="{{ url('/reviews') }}" class="btn-outline-brown">
-                        {{ __('messages.all_photographers') }}
                     </a>
 
                     @if($isOwner && ($user['role'] ?? null) === 'photographer')
@@ -654,7 +617,7 @@
                 </div>
 
                 <h2 class="review-title">
-                    {{ __('messages.kind') }} <em>{{ __('messages.words') }}</em>
+                    {{ app()->isLocale('ar') ? __('messages.words') : __('messages.kind') }} <em>{{ app()->isLocale('ar') ? __('messages.kind') : __('messages.words') }}</em>
                     <span
                         aria-hidden="true"
                         style="font-size:.65em;color:#583522">✎</span>
@@ -730,45 +693,7 @@
 
             </div>
 
-            <div class="text-center mt-5">
-
-                <a href="{{ url('/reviews') }}" class="btn-outline-brown">
-                    {{ __('messages.view_all_reviews') }}
-                </a>
-
-            </div>
-
         </div>
-
-    </section>
-
-    <!-- DECORATIVE SECTION -->
-    <section class="paper-section text-center">
-
-        <div class="eyebrow mb-3" style="color:#dac2af">
-            {{ __('messages.more_than_just_pictures') }}
-        </div>
-
-        <h2>
-            {{ __('messages.what_makes_a_moment') }} <em>{{ __('messages.unforgettable') }}</em>
-        </h2>
-
-        <div class="paper-note">
-
-            <strong>
-                {{ __('messages.the_most_beautiful_photographs_are_the_ones_that_tell_your_story') }}
-            </strong>
-
-        </div>
-
-        <a
-            href="{{ url('/reviews') }}#write-review"
-            class="btn"
-            style="background:#c9def6;border-radius:28px;padding:12px 42px;color:#503223;font-size:12px">
-
-            {{ __('messages.tell_us_your_story') }}
-
-        </a>
 
     </section>
 
