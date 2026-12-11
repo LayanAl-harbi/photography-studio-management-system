@@ -72,6 +72,56 @@ class LocalizationTest extends TestCase
             ->assertSee('<option value="photographer">المصورون</option>', false);
     }
 
+    public function test_admin_dashboard_labels_and_payment_values_are_localized(): void
+    {
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('id="payment-dashboard-button">Dashboard</button>', false)
+            ->assertDontSee('Payments dashboard')
+            ->assertDontSee('Quick Actions')
+            ->assertDontSee('Manage Accounts')
+            ->assertSee('${DASHBOARD_TEXT.change_status}', false)
+            ->assertSee('${paymentValue(payment.payment_method)}', false)
+            ->assertSee('${paymentValue(payment.status)}', false)
+            ->assertSee('toggleUserStatus', false)
+            ->assertSee('changeUserRole', false);
+
+        $this->withSession(['locale' => 'ar'])
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('lang="ar" dir="rtl"', false)
+            ->assertSee('id="payment-dashboard-button">لوحة التحكم</button>', false)
+            ->assertSee('${DASHBOARD_TEXT.change_status}', false);
+
+        $this->assertSame('Change Status', __('ui.dashboard.js.change_status', [], 'en'));
+        $this->assertSame('تغيير الحالة', __('ui.dashboard.js.change_status', [], 'ar'));
+        $this->assertSame('paid', __('ui.dashboard.js.payment_values.paid', [], 'en'));
+        $this->assertSame('online', __('ui.dashboard.js.payment_values.online', [], 'en'));
+        $this->assertSame('مدفوع', __('ui.dashboard.js.payment_values.paid', [], 'ar'));
+        $this->assertSame('إلكتروني', __('ui.dashboard.js.payment_values.online', [], 'ar'));
+    }
+
+    public function test_admin_booking_time_empty_and_error_states_and_statuses_are_localized(): void
+    {
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('"no_available_time_slots":"No available time slots"', false)
+            ->assertSee('"confirmed":"Confirmed"', false)
+            ->assertSee('"pending":"Pending"', false)
+            ->assertSee('"available_times_load_failed":"Available times could not be loaded. Please retry."', false)
+            ->assertSee('DASHBOARD_TEXT.booking_statuses[status]', false)
+            ->assertSee('DASHBOARD_TEXT.no_available_time_slots', false)
+            ->assertDontSee('select.innerHTML = `<option value="">${escapeHTML(error.message)}</option>`', false);
+
+        $this->withSession(['locale' => 'ar'])
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('"no_available_time_slots":"لا توجد أوقات متاحة"', false)
+            ->assertSee('"confirmed":"مؤكد"', false)
+            ->assertSee('"pending":"قيد الانتظار"', false)
+            ->assertSee('"available_times_load_failed":"تعذر تحميل الأوقات المتاحة. حاول مرة أخرى."', false);
+    }
+
     public function test_language_switch_rejects_external_redirect_targets(): void
     {
         $this->get('/language/ar?redirect=https%3A%2F%2Fexample.com')

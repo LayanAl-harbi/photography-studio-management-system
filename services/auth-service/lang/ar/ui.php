@@ -82,7 +82,7 @@ return [
         'admin' => 'مدير',
         'logout' => 'تسجيل الخروج',
         'open_booking_management' => 'إدارة الحجوزات',
-        'open_payment_dashboard' => 'لوحة المدفوعات',
+        'open_payment_dashboard' => 'لوحة التحكم',
         'sections' => [
             'overview' => 'نظرة عامة',
             'users' => 'إدارة المستخدمين',
@@ -105,8 +105,6 @@ return [
             'reviews_pending' => 'لم يتم تحميل إحصاءات التقييمات بعد.',
             'recent_accounts' => 'أحدث الحسابات المسجلة',
             'loading_activity' => 'جارٍ تحميل نشاط الحسابات...',
-            'quick_actions' => 'إجراءات سريعة',
-            'manage_accounts' => 'إدارة الحسابات',
             'add_photographer' => 'إضافة مصور',
         ],
         'users' => [
@@ -214,6 +212,17 @@ return [
             'status_update_failed' => 'تعذر تحديث حالة الحساب.',
             'deactivate_action' => 'إلغاء تنشيط',
             'activate_action' => 'تنشيط',
+            'change_status' => 'تغيير الحالة',
+            'payment_values' => [
+                'paid' => 'مدفوع',
+                'online' => 'إلكتروني',
+            ],
+            'booking_statuses' => [
+                'confirmed' => 'مؤكد',
+                'pending' => 'قيد الانتظار',
+            ],
+            'no_available_time_slots' => 'لا توجد أوقات متاحة',
+            'available_times_load_failed' => 'تعذر تحميل الأوقات المتاحة. حاول مرة أخرى.',
             'creating' => 'جارٍ الإنشاء...',
             'photographer_create_failed' => 'تعذر إنشاء حساب المصور.',
             'photographer_created' => 'تم إنشاء حساب المصور بنجاح!',

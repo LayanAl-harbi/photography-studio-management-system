@@ -82,7 +82,7 @@ return [
         'admin' => 'Admin',
         'logout' => 'Logout',
         'open_booking_management' => 'Booking management',
-        'open_payment_dashboard' => 'Payments dashboard',
+        'open_payment_dashboard' => 'Dashboard',
         'sections' => [
             'overview' => 'Overview',
             'users' => 'User Management',
@@ -105,8 +105,6 @@ return [
             'reviews_pending' => 'No review statistics are loaded here yet.',
             'recent_accounts' => 'Recent Account Registrations',
             'loading_activity' => 'Loading account activity...',
-            'quick_actions' => 'Quick Actions',
-            'manage_accounts' => 'Manage Accounts',
             'add_photographer' => 'Add Photographer',
         ],
         'users' => [
@@ -214,6 +212,17 @@ return [
             'status_update_failed' => 'Failed to update account status.',
             'deactivate_action' => 'deactivate',
             'activate_action' => 'activate',
+            'change_status' => 'Change Status',
+            'payment_values' => [
+                'paid' => 'paid',
+                'online' => 'online',
+            ],
+            'booking_statuses' => [
+                'confirmed' => 'Confirmed',
+                'pending' => 'Pending',
+            ],
+            'no_available_time_slots' => 'No available time slots',
+            'available_times_load_failed' => 'Available times could not be loaded. Please retry.',
             'creating' => 'Creating...',
             'photographer_create_failed' => 'Failed to create photographer.',
             'photographer_created' => 'Photographer created successfully!',

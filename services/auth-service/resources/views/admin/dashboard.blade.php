@@ -84,20 +84,11 @@
     </div>
 
         <div class="row g-3 mb-4">
-            <div class="col-lg-8">
+            <div class="col-12">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">{{ __('ui.dashboard.overview.recent_accounts') }}</h5></div>
                     <div class="list-group list-group-flush" id="recent-accounts-list" aria-live="polite">
                         <div class="list-group-item text-muted">{{ __('ui.dashboard.overview.loading_activity') }}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">{{ __('ui.dashboard.overview.quick_actions') }}</h5></div>
-                    <div class="card-body d-flex flex-column align-items-start gap-2">
-                        <button type="button" class="btn btn-dark" data-dashboard-section="users">{{ __('ui.dashboard.overview.manage_accounts') }}</button>
-                        <button type="button" class="btn btn-outline-dark" data-dashboard-section="users" data-bs-toggle="modal" data-bs-target="#addPhotographerModal">{{ __('ui.dashboard.overview.add_photographer') }}</button>
                     </div>
                 </div>
             </div>
@@ -634,7 +625,11 @@ async function loadAdminBookings() {
         const result = await adminApiRequest(`${BOOKING_API}/admin/bookings`);
         const clients = new Map(accounts.filter(user => user.role === 'client').map(user => [Number(user.id), user.name]));
         const rows = result.data || [];
-        body.innerHTML = rows.length ? rows.map(booking => `<tr><td>${Number(booking.id)}</td><td>${escapeHTML(clients.get(Number(booking.client_id)) || `#${booking.client_id}`)}</td><td>${escapeHTML(booking.package?.name || `#${booking.package_id}`)}</td><td>${formatAdminDate(booking.starts_at || booking.availability?.starts_at)}${booking.ends_at ? ` – ${formatAdminDate(booking.ends_at)}` : ''}</td><td><span class="badge text-bg-warning">${escapeHTML(booking.status || 'pending')}</span></td></tr>`).join('')
+        body.innerHTML = rows.length ? rows.map(booking => {
+            const status = String(booking.status || 'pending').toLowerCase();
+            const statusLabel = DASHBOARD_TEXT.booking_statuses[status] || booking.status || 'pending';
+            return `<tr><td>${Number(booking.id)}</td><td>${escapeHTML(clients.get(Number(booking.client_id)) || `#${booking.client_id}`)}</td><td>${escapeHTML(booking.package?.name || `#${booking.package_id}`)}</td><td>${formatAdminDate(booking.starts_at || booking.availability?.starts_at)}${booking.ends_at ? ` – ${formatAdminDate(booking.ends_at)}` : ''}</td><td><span class="badge text-bg-warning">${escapeHTML(statusLabel)}</span></td></tr>`;
+        }).join('')
             : `<tr><td colspan="5" class="text-center text-muted py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد حجوزات.' : 'No bookings yet.')}</td></tr>`;
     } catch (error) {
         body.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">${escapeHTML(error.message)}</td></tr>`;
@@ -653,10 +648,11 @@ async function loadSlotsForSelectedPackage() {
         const duration = Number(document.getElementById('admin-booking-duration').value);
         const result = await adminApiRequest(`${BOOKING_API}/availability?photographer_id=${Number(pkg.photographer_id)}&duration_hours=${duration}`);
         const slots = result.data || [];
-        select.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'اختاري الموعد' : 'Choose a time')}</option>` + slots.map(slot => `<option value="${Number(slot.availability_id)}" data-start="${escapeHTML(slot.starts_at)}">${formatAdminDate(slot.starts_at)} – ${formatAdminDate(slot.ends_at)}</option>`).join('');
-        if (!slots.length) select.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد مواعيد مناسبة لهذا المصور' : 'No suitable times for this photographer')}</option>`;
+        select.innerHTML = slots.length
+            ? `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'اختاري الموعد' : 'Choose a time')}</option>` + slots.map(slot => `<option value="${Number(slot.availability_id)}" data-start="${escapeHTML(slot.starts_at)}">${formatAdminDate(slot.starts_at)} – ${formatAdminDate(slot.ends_at)}</option>`).join('')
+            : `<option value="">${escapeHTML(DASHBOARD_TEXT.no_available_time_slots)}</option>`;
     } catch (error) {
-        select.innerHTML = `<option value="">${escapeHTML(error.message)}</option>`;
+        select.innerHTML = `<option value="">${escapeHTML(DASHBOARD_TEXT.available_times_load_failed)}</option>`;
     }
 }
 
@@ -795,6 +791,11 @@ function showReviewsFeedback(message, type = 'light') {
 function reviewField(value) {
     if (value === null || value === undefined || value === '') return '—';
     return escapeHTML(String(value));
+}
+
+function paymentValue(value) {
+    const key = typeof value === 'string' ? value.toLowerCase() : '';
+    return reviewField(DASHBOARD_TEXT.payment_values[key] || value);
 }
 
 function reviewCreatedDate(value) {
@@ -978,8 +979,8 @@ async function loadPayments(forceRefresh = false) {
                 <td>${reviewField(payment.booking_id)}</td>
                 <td>${reviewField(payment.client_id)}</td>
                 <td class="text-nowrap">${paymentAmount(payment.amount)}</td>
-                <td>${reviewField(payment.payment_method)}</td>
-                <td>${reviewField(payment.status)}</td>
+                <td>${paymentValue(payment.payment_method)}</td>
+                <td>${paymentValue(payment.status)}</td>
                 <td class="text-nowrap">${reviewCreatedDate(payment.payment_date)}</td>
             </tr>
         `).join('');
@@ -1074,7 +1075,7 @@ function renderAccounts() {
 
                         <button class="btn btn-sm ${active ? 'btn-outline-danger' : 'btn-outline-success'}"
                             onclick="toggleUserStatus(${user.id}, ${active})">
-                            ${active ? DASHBOARD_TEXT.deactivate : DASHBOARD_TEXT.activate}
+                            ${DASHBOARD_TEXT.change_status}
                         </button>
 
                     </div>
