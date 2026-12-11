@@ -193,7 +193,7 @@
           </li>
 
           <li class="nav-item">
-            <a class="atelier-link" href="http://127.0.0.1:8000">
+            <a class="atelier-link" href="{{ rtrim((string) config('services.payment_service.url'), '/') }}/">
               Back to Home
             </a>
           </li>

@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->encryptCookies(except: ['atelier_locale']);
         // Allow only the cross-service handoff form POST.
         $middleware->validateCsrfTokens(except: ['auth/handoff']);
     })

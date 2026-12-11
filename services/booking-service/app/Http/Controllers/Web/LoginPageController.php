@@ -51,9 +51,22 @@ class LoginPageController extends Controller
         return redirect('/');
     }
 
-    public function locale(string $locale)
+    public function locale(Request $request, string $locale)
     {
-        session(['locale' => in_array($locale, ['en', 'ar'], true) ? $locale : 'en']);
+        $locale = in_array($locale, ['en', 'ar'], true) ? $locale : 'en';
+        $request->session()->put('locale', $locale);
+
+        return redirect()->back()->withCookie(cookie(
+            'atelier_locale',
+            $locale,
+            60 * 24 * 365,
+            '/',
+            null,
+            $request->isSecure(),
+            true,
+            false,
+            'Lax',
+        ));
 
         return back();
     }

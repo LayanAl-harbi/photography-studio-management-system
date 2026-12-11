@@ -21,10 +21,13 @@ class LocalizationTest extends TestCase
 
     public function test_switching_to_arabic_persists_for_subsequent_auth_pages(): void
     {
-        $this->get('/language/ar?redirect=%2Flogin')
-            ->assertRedirect('/login')
-            ->assertCookie('atelier_locale', 'ar');
+        $response = $this->get('/language/ar?redirect=%2Flogin')
+            ->assertRedirect('/login');
 
+        $localeCookie = collect($response->headers->getCookies())
+            ->first(fn ($cookie) => $cookie->getName() === 'atelier_locale');
+
+        $this->assertSame('ar', $localeCookie?->getValue());
         $this->assertSame('ar', session('locale'));
 
         $this->withSession(['locale' => 'ar'])
@@ -76,5 +79,11 @@ class LocalizationTest extends TestCase
 
         $this->get('/language/ar?redirect=%2F%2Fevil.example')
             ->assertRedirect('/');
+    }
+
+    public function test_localhost_requests_are_canonicalized_to_the_shared_cookie_host(): void
+    {
+        $this->get('http://localhost:8002/login')
+            ->assertRedirect('http://127.0.0.1:8002/login');
     }
 }

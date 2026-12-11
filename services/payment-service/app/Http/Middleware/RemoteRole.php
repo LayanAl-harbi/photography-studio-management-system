@@ -12,6 +12,36 @@ class RemoteRole
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
+        $internalUserId = (string) $request->header('X-Internal-User-Id', '');
+        $internalRole = (string) $request->header('X-Internal-User-Role', '');
+        $internalTimestamp = (string) $request->header('X-Internal-Timestamp', '');
+        $internalSignature = (string) $request->header('X-Internal-Signature', '');
+        $secret = (string) config('services.auth_service.profile_handoff_secret', '');
+
+        if (
+            $internalUserId !== '' &&
+            $internalRole !== '' &&
+            $internalTimestamp !== '' &&
+            $internalSignature !== '' &&
+            $secret !== '' &&
+            ctype_digit($internalTimestamp) &&
+            abs(now()->timestamp - (int) $internalTimestamp) <= 60
+        ) {
+            $expectedSignature = hash_hmac('sha256', "{$internalUserId}|{$internalRole}|{$internalTimestamp}", $secret);
+
+            if (hash_equals($expectedSignature, $internalSignature)) {
+                abort_unless(in_array($internalRole, $roles, true), 403, 'You cannot access this payment resource.');
+
+                $request->attributes->set('auth_user', [
+                    'id' => (int) $internalUserId,
+                    'role' => $internalRole,
+                    'is_active' => true,
+                ]);
+
+                return $next($request);
+            }
+        }
+
         $token = $request->bearerToken();
         abort_unless($token, 401, 'Authentication required.');
 

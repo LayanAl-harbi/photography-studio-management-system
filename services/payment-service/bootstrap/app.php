@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: ['auth/handoff', 'auth/session-handoff', 'auth/dashboard-handoff']);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->encryptCookies(except: ['atelier_locale']);
         $middleware->alias(['remote.role' => \App\Http\Middleware\RemoteRole::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 use App\Http\Middleware\RoleMiddleware;
 
 Route::get('/', function () {
-    return redirect()->away('http://127.0.0.1:8000/');
+    return redirect()->away(rtrim((string) config('services.payment_service.url'), '/') . '/');
 });
 
 

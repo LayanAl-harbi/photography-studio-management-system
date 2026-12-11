@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ]);
                 $middleware->web(append: [SetLocale::class]);
                 $middleware->api(append: [SetLocale::class]);
+                $middleware->encryptCookies(except: ['atelier_locale']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

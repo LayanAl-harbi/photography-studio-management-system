@@ -16,14 +16,14 @@
     <section class="p-4 p-md-5 text-center" style="background:#fffcf8;border:1px solid #dfd0bf">
       <h2 class="h3" style="font-family:'Playfair Display',serif;color:#583522">{{ app()->isLocale('ar') ? 'لا يوجد حجز لمراجعته' : 'There is no booking to review' }}</h2>
       <p class="text-secondary">{{ app()->isLocale('ar') ? 'اختاري باقة وموعدًا متاحًا أولًا.' : 'Choose a package and an available time first.' }}</p>
-      <a class="btn rounded-pill px-4 py-2 text-white" style="background:#583522" href="http://127.0.0.1:8001/packages">{{ app()->isLocale('ar') ? 'العودة إلى الباقات' : 'Back to packages' }}</a>
+      <a class="btn rounded-pill px-4 py-2 text-white" style="background:#583522" href="{{ rtrim((string) config('services.booking_service.url'), '/') }}/packages">{{ app()->isLocale('ar') ? 'العودة إلى الباقات' : 'Back to packages' }}</a>
     </section>
   @else
     @php
       $amount = (float)($checkout['amount'] ?? 0);
       $packageImage = $checkout['package_image_url'] ?? '';
       if (!is_string($packageImage) || !preg_match('~^https?://~i', $packageImage)) {
-          $packageImage = 'http://127.0.0.1:8001/images/packages/portrait-1.jpg';
+          $packageImage = rtrim((string) config('services.booking_service.url'), '/') . '/images/packages/portrait-1.jpg';
       }
     @endphp
     <div class="row g-4 align-items-stretch">
@@ -47,7 +47,7 @@
               </dl>
             </div>
             <div class="col-md-5">
-              <img src="{{ $packageImage }}" alt="{{ $checkout['package_name'] ?? (app()->isLocale('ar') ? 'صورة جلسة تصوير' : 'Photography session') }}" class="w-100 rounded-2" style="height:260px;object-fit:cover" onerror="this.onerror=null;this.src='http://127.0.0.1:8001/images/packages/portrait-1.jpg';">
+              <img src="{{ $packageImage }}" alt="{{ $checkout['package_name'] ?? (app()->isLocale('ar') ? 'صورة جلسة تصوير' : 'Photography session') }}" class="w-100 rounded-2" style="height:260px;object-fit:cover" onerror="this.onerror=null;this.src='{{ rtrim((string) config('services.booking_service.url'), '/') }}/images/packages/portrait-1.jpg';">
             </div>
           </div>
         </section>

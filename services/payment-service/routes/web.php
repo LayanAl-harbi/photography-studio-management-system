@@ -78,8 +78,18 @@ Route::post('/logout', [LogoutController::class, 'logout'])->name('payment.logou
 Route::get('/dashboard', [DashboardPageController::class, 'show'])->name('dashboard');
 Route::get('/dashboard/data', [DashboardPageController::class, 'data'])->name('dashboard.data');
 
-Route::get('/lang/{locale}', function ($locale) {
+Route::get('/lang/{locale}', function (Illuminate\Http\Request $request, string $locale) {
     abort_unless(in_array($locale, ['en', 'ar'], true), 400);
-    session(['locale' => $locale]);
-    return redirect()->back()->withCookie(cookie('atelier_locale', $locale, 525600, '/', null, false, false, false, 'Lax'));
+    $request->session()->put('locale', $locale);
+    return redirect()->back()->withCookie(cookie(
+        'atelier_locale',
+        $locale,
+        60 * 24 * 365,
+        '/',
+        null,
+        $request->isSecure(),
+        true,
+        false,
+        'Lax',
+    ));
 })->name('language.switch');

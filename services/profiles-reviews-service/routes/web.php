@@ -2,6 +2,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\ReviewPageController;
 use App\Http\Controllers\ProfilePageController;
 use App\Http\Controllers\LogoutPageController;
@@ -74,9 +75,18 @@ Route::get('/photographer/profile/{id}', [ProfilePageController::class, 'viewPho
 Route::get('/my-profile', [ProfilePageController::class, 'myProfile'])->name('profile.me');
 
 // Language switch (CS383 Localization).
-Route::get('/lang/{locale}', function ($locale) {
+Route::get('/lang/{locale}', function (Request $request, string $locale) {
     abort_unless(in_array($locale, ['en', 'ar'], true), 400);
-    session(['locale' => $locale]);
-    \Illuminate\Support\Facades\App::setLocale($locale);
-    return redirect()->back()->withCookie(cookie('atelier_locale', $locale, 60 * 24 * 365, '/', null, false, false, false, 'Lax'));
+    $request->session()->put('locale', $locale);
+    return redirect()->back()->withCookie(cookie(
+        'atelier_locale',
+        $locale,
+        60 * 24 * 365,
+        '/',
+        null,
+        $request->isSecure(),
+        true,
+        false,
+        'Lax',
+    ));
 })->name('language.switch');

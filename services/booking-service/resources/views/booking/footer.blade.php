@@ -1,5 +1,5 @@
 <footer class="border-top border-2 px-4 py-5 text-center" style="background:#c9def6;border-color:#583522!important">
-  <a class="text-decoration-none d-inline-block" href="{{ session()->has('auth_token') ? route('booking.continue.home') : 'http://127.0.0.1:8000/' }}">
+  <a class="text-decoration-none d-inline-block" href="{{ session()->has('auth_token') ? route('booking.continue.home') : rtrim((string) config('services.payment_service.url'), '/') . '/' }}">
     <span class="d-block" style="font:italic 30px/1 'Playfair Display',Georgia,serif;color:#583522">Atelier Frame</span>
     <span class="d-block fw-semibold text-uppercase mt-2" style="font-size:9px;letter-spacing:3px;color:#463a35">PHOTOGRAPHY STUDIO</span>
   </a>

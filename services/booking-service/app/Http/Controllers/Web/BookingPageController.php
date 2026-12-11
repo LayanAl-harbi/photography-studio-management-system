@@ -100,7 +100,7 @@ class BookingPageController extends Controller
 
             // Redirect to Payment Service Cart
             return redirect()->away(
-                'http://127.0.0.1:8000/cart?booking_id=' . $bookingId
+                rtrim((string) config('services.payment_service.url'), '/') . '/cart?booking_id=' . $bookingId
             );
         }
 

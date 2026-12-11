@@ -58,7 +58,7 @@
               @if($canBook || $isClient)
                 <a class="btn brown-button w-100" href="{{ route('booking.slots',$package['id']) }}">{{ app()->isLocale('ar') ? 'اختر هذه الباقة' : 'Choose this package' }} →</a>
               @else
-                <a class="btn btn-outline-secondary w-100 rounded-pill" href="http://127.0.0.1:8002/login">{{ app()->isLocale('ar') ? 'سجّل الدخول لبدء الحجز' : 'Sign in to book' }}</a>
+                <a class="btn btn-outline-secondary w-100 rounded-pill" href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/login">{{ app()->isLocale('ar') ? 'سجّل الدخول لبدء الحجز' : 'Sign in to book' }}</a>
               @endif
             </div>
           </article>

@@ -28,7 +28,7 @@
     $amount = (float)($checkout['amount'] ?? 0);
     $packageImage = $checkout['package_image_url'] ?? '';
     if (!is_string($packageImage) || !preg_match('~^https?://~i', $packageImage)) {
-        $packageImage = 'http://127.0.0.1:8001/images/packages/portrait-1.jpg';
+        $packageImage = rtrim((string) config('services.booking_service.url'), '/') . '/images/packages/portrait-1.jpg';
     }
     $startYear = (int) now()->year + 1;
   @endphp
@@ -126,7 +126,7 @@
 
     <div class="col-lg-5" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
       <aside class="h-100 overflow-hidden" style="background:#fffcf8;border:1px solid #dfd0bf;box-shadow:5px 5px 0 #c9def6">
-        <img src="{{ $packageImage }}" alt="{{ $checkout['package_name'] ?? (app()->isLocale('ar') ? 'صورة جلسة تصوير' : 'Photography session') }}" class="w-100" style="height:330px;object-fit:cover" onerror="this.onerror=null;this.src='http://127.0.0.1:8001/images/packages/portrait-1.jpg';">
+        <img src="{{ $packageImage }}" alt="{{ $checkout['package_name'] ?? (app()->isLocale('ar') ? 'صورة جلسة تصوير' : 'Photography session') }}" class="w-100" style="height:330px;object-fit:cover" onerror="this.onerror=null;this.src='{{ rtrim((string) config('services.booking_service.url'), '/') }}/images/packages/portrait-1.jpg';">
         <div class="p-4 p-md-5">
           <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:1.5px;color:#856d5c">{{ app()->isLocale('ar') ? 'تفاصيل الحجز' : 'BOOKING SUMMARY' }}</div>
           <h2 class="h2 mb-4" style="font-family:'Playfair Display',serif;color:#583522">{{ $checkout['package_name'] }}</h2>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
 <head>
@@ -265,14 +264,25 @@
         <!-- Navbar -->
         <nav class="navbar navbar-expand-lg atelier-navbar">
             <div class="container-fluid p-0">
-                <a href="http://127.0.0.1:8000/" class="atelier-brand">Atelier Frame<small>PHOTOGRAPHY STUDIO</small></a>
+                <a href="{{ request()->routeIs('admin.dashboard') ? route('admin.dashboard') : rtrim((string) config('services.payment_service.url'), '/') . '/' }}" class="atelier-brand">Atelier Frame<small>PHOTOGRAPHY STUDIO</small></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#atelierMainNav" aria-controls="atelierMainNav" aria-expanded="false" aria-label="{{ app()->isLocale('ar') ? 'فتح قائمة التنقل' : 'Toggle navigation' }}"><span class="navbar-toggler-icon"></span></button>
                 <div class="collapse navbar-collapse justify-content-end" id="atelierMainNav">
                     <ul class="navbar-nav align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
-                        <li class="nav-item"><a class="atelier-link" href="http://127.0.0.1:8000/">{{ app()->isLocale('ar') ? 'الرئيسية' : 'Home' }}</a></li>
-                        <li class="nav-item"><a class="atelier-link" href="http://127.0.0.1:8001/packages">{{ app()->isLocale('ar') ? 'الباقات' : 'Packages' }}</a></li>
-                        <li class="nav-item"><a class="atelier-link" href="{{ route('login') }}" aria-current="{{ request()->routeIs('login') ? 'page' : 'false' }}">{{ app()->isLocale('ar') ? 'تسجيل الدخول' : 'Login' }}</a></li>
-                        <li class="nav-item"><a class="atelier-action" href="{{ route('register') }}" aria-current="{{ request()->routeIs('register') ? 'page' : 'false' }}">{{ app()->isLocale('ar') ? 'ابدأ الآن' : 'Get Started' }}</a></li>
+                        @if(request()->routeIs('admin.dashboard'))
+                            <li class="nav-item">
+                                <span class="badge bg-dark px-3 py-2 rounded-pill">{{ __('ui.dashboard.admin') }}</span>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" class="atelier-action bg-transparent" id="nav-logout-button">
+                                    {{ __('ui.dashboard.logout') }}
+                                </button>
+                            </li>
+                        @else
+                            <li class="nav-item"><a class="atelier-link" href="{{ rtrim((string) config('services.payment_service.url'), '/') }}/">{{ app()->isLocale('ar') ? 'الرئيسية' : 'Home' }}</a></li>
+                            <li class="nav-item"><a class="atelier-link" href="{{ rtrim((string) config('services.booking_service.url'), '/') }}/packages">{{ app()->isLocale('ar') ? 'الباقات' : 'Packages' }}</a></li>
+                            <li class="nav-item"><a class="atelier-link" href="{{ route('login') }}" aria-current="{{ request()->routeIs('login') ? 'page' : 'false' }}">{{ app()->isLocale('ar') ? 'تسجيل الدخول' : 'Login' }}</a></li>
+                            <li class="nav-item"><a class="atelier-action" href="{{ route('register') }}" aria-current="{{ request()->routeIs('register') ? 'page' : 'false' }}">{{ app()->isLocale('ar') ? 'ابدأ الآن' : 'Get Started' }}</a></li>
+                        @endif
                         <li class="nav-item ms-lg-2"><div class="atelier-language" aria-label="{{ app()->isLocale('ar') ? 'اللغة' : 'Language' }}">
                             <a href="{{ route('language.switch', ['locale'=>'en','redirect'=>request()->getRequestUri()]) }}" lang="en" dir="ltr" aria-current="{{ app()->isLocale('en') ? 'page' : 'false' }}">EN</a>
                             <a href="{{ route('language.switch', ['locale'=>'ar','redirect'=>request()->getRequestUri()]) }}" lang="ar" dir="rtl" aria-current="{{ app()->isLocale('ar') ? 'page' : 'false' }}">AR</a>

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', __('ui.dashboard.title'))
@@ -25,12 +24,7 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-dark px-3 py-2">{{ __('ui.dashboard.admin') }}</span>
-            <button type="button" class="btn btn-outline-dark" id="booking-management-button">{{ __('ui.dashboard.open_booking_management') }}</button>
             <button type="button" class="btn btn-outline-dark" id="payment-dashboard-button">{{ __('ui.dashboard.open_payment_dashboard') }}</button>
-            <button type="button" class="btn btn-outline-dark" id="logout-button">
-                {{ __('ui.dashboard.logout') }}
-            </button>
         </div>
     </div>
 
@@ -82,21 +76,6 @@
         </div>
 
     </div>
-
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6 col-xl-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
-                <p class="text-muted mb-2">{{ __('ui.dashboard.sections.bookings') }}</p><span class="badge bg-secondary-subtle text-secondary">{{ __('ui.dashboard.overview.not_connected') }}</span>
-                <p class="small text-muted mt-2 mb-0">{{ __('ui.dashboard.overview.booking_pending') }}</p>
-            </div></div></div>
-            <div class="col-sm-6 col-xl-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
-                <p class="text-muted mb-2">{{ __('ui.dashboard.sections.payments') }}</p><span class="badge bg-secondary-subtle text-secondary">{{ __('ui.dashboard.overview.pending_integration') }}</span>
-                <p class="small text-muted mt-2 mb-0">{{ __('ui.dashboard.overview.payment_pending') }}</p>
-            </div></div></div>
-            <div class="col-sm-6 col-xl-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
-                <p class="text-muted mb-2">{{ __('ui.dashboard.sections.reviews') }} / {{ __('ui.dashboard.reviews.rating') }}</p><span class="badge bg-secondary-subtle text-secondary">{{ __('ui.dashboard.overview.not_connected') }}</span>
-                <p class="small text-muted mt-2 mb-0">{{ __('ui.dashboard.overview.reviews_pending') }}</p>
-            </div></div></div>
-        </div>
 
         <div class="row g-3 mb-4">
             <div class="col-lg-8">
@@ -420,7 +399,7 @@
 @push('scripts')
 <script>
 const AUTH_API = `${window.location.origin}/api`;
-const BOOKING_API = 'http://127.0.0.1:8001/api';
+const BOOKING_API = @json(rtrim((string) config('services.booking_service.url'), '/') . '/api');
 const BOOKING_SERVICE_URL = @json(rtrim((string) config('services.booking_service.url'), '/'));
 const PAYMENT_SERVICE_URL = @json(rtrim((string) config('services.payment_service.url'), '/'));
 const DASHBOARD_TEXT = @json(__('ui.dashboard.js'));
@@ -485,9 +464,9 @@ async function authorizeAdminPage() {
     }
 }
 
-async function logoutAdmin() {
-    const button = document.getElementById('logout-button');
-    if (button.disabled) return;
+async function logoutAdmin(event) {
+    const button = event?.currentTarget || document.getElementById('nav-logout-button');
+    if (!button || button.disabled) return;
 
     button.disabled = true;
     button.textContent = DASHBOARD_TEXT.logging_out;
@@ -542,11 +521,6 @@ async function openHandoff(audience, target, intent = null) {
     form.submit();
 }
 
-document.getElementById('booking-management-button')?.addEventListener('click', async event => {
-    event.currentTarget.disabled = true;
-    try { await openHandoff('booking_management', `${BOOKING_SERVICE_URL}/auth/handoff`, 'manage'); }
-    catch (error) { event.currentTarget.disabled = false; alert(error.message); }
-});
 document.getElementById('payment-dashboard-button')?.addEventListener('click', async event => {
     event.currentTarget.disabled = true;
     try { await openHandoff('payments_dashboard', `${PAYMENT_SERVICE_URL}/auth/dashboard-handoff`); }
@@ -1295,8 +1269,8 @@ document.getElementById('retry-reviews-button')
 document.getElementById('retry-payments-button')
     .addEventListener('click', () => loadPayments(true));
 
-document.getElementById('logout-button')
-    .addEventListener('click', logoutAdmin);
+document.getElementById('nav-logout-button')
+    ?.addEventListener('click', logoutAdmin);
 
 
 // Add Photographer

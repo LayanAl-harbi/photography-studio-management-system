@@ -16,7 +16,7 @@
 
 <nav class="navbar navbar-expand-lg atelier-navbar">
   <div class="container-fluid p-0">
-    <a href="{{ $atelierSignedIn ? route('service.continue','payment') : 'http://127.0.0.1:8000/' }}" class="atelier-brand">Atelier Frame<small>PHOTOGRAPHY STUDIO</small></a>
+    <a href="{{ $atelierSignedIn ? route('service.continue','payment') : rtrim((string) config('services.payment_service.url'), '/') . '/' }}" class="atelier-brand">Atelier Frame<small>PHOTOGRAPHY STUDIO</small></a>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#atelierMainNav" aria-controls="atelierMainNav" aria-expanded="false" aria-label="{{ app()->getLocale()==='ar' ? 'فتح قائمة التنقل' : 'Toggle navigation' }}"><span class="navbar-toggler-icon"></span></button>
 
@@ -24,16 +24,16 @@
       <ul class="navbar-nav align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
 
         @unless($atelierIsPhotographer)
-          <li class="nav-item"><a class="atelier-link" href="{{ $atelierSignedIn ? route('service.continue','payment') : 'http://127.0.0.1:8000/' }}">{{ app()->getLocale()==='ar' ? 'الرئيسية' : 'Home' }}</a></li>
-          <li class="nav-item"><a class="atelier-link" href="{{ $atelierSignedIn ? route('service.continue','booking') : 'http://127.0.0.1:8001/packages' }}">{{ app()->getLocale()==='ar' ? 'الباقات' : 'Packages' }}</a></li>
+          <li class="nav-item"><a class="atelier-link" href="{{ $atelierSignedIn ? route('service.continue','payment') : rtrim((string) config('services.payment_service.url'), '/') . '/' }}">{{ app()->getLocale()==='ar' ? 'الرئيسية' : 'Home' }}</a></li>
+          <li class="nav-item"><a class="atelier-link" href="{{ $atelierSignedIn ? route('service.continue','booking') : rtrim((string) config('services.booking_service.url'), '/') . '/packages' }}">{{ app()->getLocale()==='ar' ? 'الباقات' : 'Packages' }}</a></li>
         @endunless
 
         @if($atelierSignedIn)
           <li class="nav-item"><a class="atelier-link" href="{{ route('profile.me') }}">{{ app()->getLocale()==='ar' ? 'الملف الشخصي' : 'Profile' }}</a></li>
           <li class="nav-item"><form method="POST" action="{{ route('auth.logout') }}">@csrf<button class="atelier-action bg-transparent" type="submit">{{ app()->getLocale()==='ar' ? 'تسجيل الخروج' : 'Logout' }}</button></form></li>
         @else
-          <li class="nav-item"><a class="atelier-link" href="http://127.0.0.1:8002/login">{{ app()->getLocale()==='ar' ? 'تسجيل الدخول' : 'Login' }}</a></li>
-          <li class="nav-item"><a class="atelier-action" href="http://127.0.0.1:8002/register">{{ app()->getLocale()==='ar' ? 'ابدأ الآن' : 'Get Started' }}</a></li>
+          <li class="nav-item"><a class="atelier-link" href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/login">{{ app()->getLocale()==='ar' ? 'تسجيل الدخول' : 'Login' }}</a></li>
+          <li class="nav-item"><a class="atelier-action" href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/register">{{ app()->getLocale()==='ar' ? 'ابدأ الآن' : 'Get Started' }}</a></li>
         @endif
 
         <li class="nav-item ms-lg-2"><div class="atelier-language" aria-label="{{ app()->getLocale()==='ar' ? 'اللغة' : 'Language' }}">

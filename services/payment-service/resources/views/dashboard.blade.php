@@ -15,10 +15,20 @@
           <em style="color:#8c5c43;">{{ app()->isLocale('ar') ? 'الاستوديو' : 'dashboard' }}</em>
         </h1>
       </div>
-      <div class="text-md-end">
-        <span id="dataSourceBadge" class="badge rounded-0 mb-1" style="background-color:#583522;">
-          {{ app()->isLocale('ar') ? 'جاري المزامنة...' : 'SYNCING...' }}
-        </span>
+      <div class="text-md-end d-flex flex-column align-items-md-end gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span id="dataSourceBadge" class="badge rounded-0" style="background-color:#583522;">
+            {{ app()->isLocale('ar') ? 'جاري المزامنة...' : 'SYNCING...' }}
+          </span>
+          <div class="d-inline-flex align-items-center gap-1" dir="ltr" aria-label="{{ app()->isLocale('ar') ? 'اللغة' : 'Language' }}">
+            <a href="{{ route('language.switch', 'en') }}" lang="en" dir="ltr"
+               class="text-decoration-none fw-bold"
+               style="border:1px solid #816451; border-radius:18px; padding:5px 11px; font-size:12px; {{ app()->isLocale('en') ? 'background:#583522; color:#fff;' : 'color:#583522;' }}">EN</a>
+            <a href="{{ route('language.switch', 'ar') }}" lang="ar" dir="rtl"
+               class="text-decoration-none fw-bold"
+               style="border:1px solid #816451; border-radius:18px; padding:5px 11px; font-size:12px; {{ app()->isLocale('ar') ? 'background:#583522; color:#fff;' : 'color:#583522;' }}">AR</a>
+          </div>
+        </div>
         <p class="small mb-0" style="color:#6e5b4f;">
           {{ app()->isLocale('ar')
             ? 'نظرة عامة على الحجوزات والباقات والمصورين وأوقات الذروة.'
@@ -213,7 +223,7 @@
     <!-- Go Back Button After Payment Summary -->
     <div class="mt-5 text-center">
       <a href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/admin" class="btn rounded-0 px-5 py-3 text-white fw-semibold" style="background-color:#583522;">
-        ← {{ app()->isLocale('ar') ? 'العودة إلى لوحة الإدارة' : 'Go back to Admin Panel' }}
+        {{ app()->isLocale('ar') ? '→ العودة إلى لوحة الإدارة' : '← Go back to Admin Panel' }}
       </a>
     </div>
   </main>

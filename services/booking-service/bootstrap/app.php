@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: ['auth/handoff']);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->encryptCookies(except: ['atelier_locale']);
         $middleware->alias([
             'auth.client' => \App\Http\Middleware\AuthenticateClient::class,
             'auth.role' => \App\Http\Middleware\AuthenticateRole::class,
