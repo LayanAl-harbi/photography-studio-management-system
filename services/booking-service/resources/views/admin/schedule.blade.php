@@ -2,6 +2,11 @@
 @section('title', __('Schedule'))
 @section('content')
 @php($role = session('user.role'))
+@if($role === 'photographer')
+  <a class="btn btn-line mb-3" href="{{ rtrim(config('services.profiles_reviews.url'), '/') . '/my-profile' }}">{{ app()->isLocale('ar') ? '→ الرجوع إلى الملف الشخصي' : '← Back to Profile' }}</a>
+@else
+  <a class="btn btn-line mb-3" href="{{ route('admin.bookings') }}">{{ app()->isLocale('ar') ? '→ الرجوع إلى الحجوزات' : '← Back to Bookings' }}</a>
+@endif
 <div class="mb-4">
   <div class="eyebrow mb-2">{{ $role === 'admin' ? __('Admin') : __('Photographer') }}</div>
   <h1 style="font-size:40px">{{ __('Schedule') }}</h1>

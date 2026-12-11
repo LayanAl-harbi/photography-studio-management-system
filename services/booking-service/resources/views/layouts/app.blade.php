@@ -143,15 +143,27 @@
       border-top: 2px solid var(--brown);
     }
   </style>
+<style>
+  .atelier-navbar{background:#c9def6;border-bottom:1px solid #583522;min-height:90px;padding:19px 5%}
+  .atelier-navbar .atelier-brand{font:italic 32px/1 'Playfair Display',Georgia,serif;color:#583522;text-decoration:none;white-space:nowrap}
+  .atelier-navbar .atelier-brand small{display:block;margin-top:7px;font:600 10px 'DM Sans',Arial,sans-serif;letter-spacing:3px}
+  .atelier-navbar .atelier-link{color:#463a35!important;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:10px 11px;white-space:nowrap}
+  .atelier-navbar .atelier-link:hover,.atelier-navbar .atelier-link[aria-current=page]{color:#8c5c43!important}
+  .atelier-navbar .atelier-action{display:inline-block;border:1px solid #816451;border-radius:22px;padding:9px 16px;color:#583522!important;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
+  .atelier-navbar .atelier-action:hover{background:#583522;color:#fff!important}
+  .atelier-navbar .atelier-language{direction:ltr;display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .atelier-navbar .atelier-language a{border:1px solid #816451;border-radius:18px;padding:7px 11px;color:#583522;text-decoration:none;font-size:13px;font-weight:700}
+  .atelier-navbar .atelier-language a[aria-current=page]{background:#583522;color:#fff}
+</style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
-<nav class="navbar navbar-expand-lg px-4 px-md-5 py-3">
+<nav class="navbar navbar-expand-lg atelier-navbar">
 
   <div class="container-fluid px-0">
 
-    <a href="http://127.0.0.1:8000" class="brand">
+    <a href="{{ $u && $u['role'] === 'photographer' ? rtrim(config('services.profiles_reviews.url'), '/').'/my-profile' : rtrim(config('services.payment_service.url'), '/') }}" class="atelier-brand">
       Atelier Frame
       <small>{{ __('PHOTOGRAPHY STUDIO') }}</small>
     </a>
@@ -168,20 +180,20 @@
 
     <div class="collapse navbar-collapse justify-content-end" id="mainNav">
 
-      <ul class="navbar-nav align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
+      <ul class="navbar-nav align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
 
         @if(!$u)
 
           {{-- Guest Navigation --}}
 
           <li class="nav-item">
-            <a class="nav-link" href="{{ url('/packages') }}">
+            <a class="atelier-link" href="{{ url('/packages') }}">
               {{ __('Packages') }}
             </a>
           </li>
 
           <li class="nav-item">
-            <a class="nav-link" href="http://127.0.0.1:8000">
+            <a class="atelier-link" href="http://127.0.0.1:8000">
               Back to Home
             </a>
           </li>
@@ -189,30 +201,29 @@
         @else
 
           {{-- Logged-in User Navigation --}}
-
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url('/packages') }}">
-              {{ __('Packages') }}
-            </a>
-          </li>
+          @if($u['role'] === 'photographer')
+            <li class="nav-item"><a class="atelier-link" href="{{ rtrim(config('services.profiles_reviews.url'), '/') . '/my-profile' }}">{{ $rtl ? 'الملف الشخصي' : 'Profile' }}</a></li>
+          @else
+            <li class="nav-item"><a class="atelier-link" href="{{ url('/packages') }}">{{ __('Packages') }}</a></li>
+          @endif
 
           @if(in_array($u['role'], ['client','admin']))
             <li class="nav-item">
-              <a class="nav-link" href="{{ url('/book') }}">
+              <a class="atelier-link" href="{{ url('/book') }}">
                 {{ __('Book a session') }}
               </a>
             </li>
           @endif
 
           @if($u['role'] === 'admin')
-            <li class="nav-item"><a class="nav-link" href="{{ route('admin.bookings') }}">{{ __('Manage bookings') }}</a></li>
+            <li class="nav-item"><a class="atelier-link" href="{{ route('admin.bookings') }}">{{ __('Manage bookings') }}</a></li>
           @elseif($u['role'] === 'client')
-            <li class="nav-item"><a class="nav-link" href="{{ url('/my-bookings') }}">{{ __('My bookings') }}</a></li>
+            <li class="nav-item"><a class="atelier-link" href="{{ url('/my-bookings') }}">{{ __('My bookings') }}</a></li>
           @endif
 
           @if(in_array($u['role'], ['admin','photographer']))
             <li class="nav-item">
-              <a class="nav-link" href="{{ url('/schedule') }}">
+              <a class="atelier-link" href="{{ url('/schedule') }}">
                 {{ __('Schedule') }}
               </a>
             </li>
@@ -220,7 +231,7 @@
 
           @if($u['role'] === 'admin')
             <li class="nav-item">
-              <a class="nav-link" href="{{ url('/admin/packages') }}">
+              <a class="atelier-link" href="{{ url('/admin/packages') }}">
                 {{ __('Manage packages') }}
               </a>
             </li>
@@ -229,14 +240,18 @@
           <li class="nav-item">
             <form method="POST" action="{{ url('/logout') }}" class="m-0">
               @csrf
-              <button class="btn btn-studio btn-sm" type="submit">
-                {{ __('Logout') }} ({{ $u['name'] }})
+              <button class="atelier-action bg-transparent" type="submit">
+                {{ __('Logout') }}
               </button>
             </form>
           </li>
 
         @endif
 
+        <li class="nav-item ms-lg-2"><div class="atelier-language" aria-label="{{ $rtl ? 'اللغة' : 'Language' }}">
+          <a href="{{ route('language.switch','en') }}" lang="en" dir="ltr" aria-current="{{ app()->isLocale('en') ? 'page' : 'false' }}">EN</a>
+          <a href="{{ route('language.switch','ar') }}" lang="ar" dir="rtl" aria-current="{{ app()->isLocale('ar') ? 'page' : 'false' }}">AR</a>
+        </div></li>
       </ul>
 
     </div>
