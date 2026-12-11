@@ -29,12 +29,9 @@
     <div class="row g-4 align-items-stretch">
       <div class="col-lg-8">
         <section class="h-100 p-4 p-md-5" style="background:#fffcf8;border:1px solid #dfd0bf;box-shadow:5px 5px 0 #c9def6">
-          <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
-            <div>
-              <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:1.5px;color:#856d5c">{{ app()->isLocale('ar') ? 'الباقة المختارة' : 'SELECTED PACKAGE' }}</div>
-              <h2 class="h2 mb-0" style="font-family:'Playfair Display',serif;color:#583522">{{ $checkout['package_name'] ?? '' }}</h2>
-            </div>
-            <span class="badge rounded-pill px-3 py-2" style="background:#f0e5d7;color:#583522">#{{ $checkout['booking_id'] }}</span>
+          <div class="mb-4">
+            <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:1.5px;color:#856d5c">{{ app()->isLocale('ar') ? 'الباقة المختارة' : 'SELECTED PACKAGE' }}</div>
+            <h2 class="h2 mb-0" style="font-family:'Playfair Display',serif;color:#583522">{{ $checkout['package_name'] ?? '' }}</h2>
           </div>
           <div class="row g-4 align-items-center">
             <div class="col-md-7">
@@ -62,6 +59,10 @@
           <hr style="border-color:#c9b8a7">
           <div class="d-flex justify-content-between fs-5 mb-4"><strong>{{ app()->isLocale('ar') ? 'الإجمالي' : 'Total' }}</strong><strong style="color:#583522">{{ number_format($amount, 2) }} SAR</strong></div>
           <a href="{{ route('payment') }}" class="btn mt-auto py-3 text-white fw-semibold" style="background:#583522">{{ app()->isLocale('ar') ? 'انتقلي للدفع' : 'Go to Payment' }} →</a>
+          <form method="post" action="{{ route('checkout.cancel') }}" class="mt-2">
+            @csrf
+            <button type="submit" class="btn btn-outline-dark w-100">{{ app()->isLocale('ar') ? 'إلغاء وإتاحة الموعد' : 'Cancel & release slot' }}</button>
+          </form>
           <p class="small text-secondary mb-0 mt-3">{{ app()->isLocale('ar') ? 'لن يتم تسجيل الدفع حتى تأكيده في الخطوة التالية.' : 'Payment is recorded only after confirmation on the next step.' }}</p>
         </aside>
       </div>

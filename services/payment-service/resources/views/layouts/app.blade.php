@@ -22,7 +22,8 @@
 </head>
 <body class="d-flex flex-column min-vh-100" style="--bs-body-bg:#faf7f1; --bs-body-color:#34241e; --bs-body-font-family:'DM Sans',sans-serif;">
 
-  <!-- Shared Navigation Bar Across All Pages -->
+  @if(!request()->routeIs('dashboard'))
+  <!-- Shared Navigation Bar -->
   <nav class="navbar navbar-expand-lg atelier-navbar">
     <div class="container-fluid px-0">
       <a class="atelier-brand" href="{{ url('/') }}">Atelier Frame<small>PHOTOGRAPHY STUDIO</small></a>
@@ -34,6 +35,9 @@
           @if(session()->has('payment_client'))
             <li class="nav-item"><a class="atelier-link" href="{{ rtrim((string) config('services.profiles_service.url'), '/') }}/my-profile">{{ app()->isLocale('ar') ? 'الملف الشخصي' : 'Profile' }}</a></li>
             <li class="nav-item"><form method="post" action="{{ route('payment.logout') }}">@csrf<button type="submit" class="atelier-action bg-transparent">{{ app()->isLocale('ar') ? 'تسجيل الخروج' : 'Logout' }}</button></form></li>
+          @elseif(session()->has('payment_admin'))
+            <li class="nav-item"><a class="atelier-link" href="{{ route('dashboard') }}">{{ app()->isLocale('ar') ? 'لوحة التحكم' : 'Dashboard' }}</a></li>
+            <li class="nav-item"><form method="post" action="{{ route('payment.logout') }}">@csrf<button type="submit" class="atelier-action bg-transparent">{{ app()->isLocale('ar') ? 'تسجيل الخروج' : 'Logout' }}</button></form></li>
           @else
             <li class="nav-item"><a class="atelier-link" href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/login">{{ app()->isLocale('ar') ? 'تسجيل الدخول' : 'Login' }}</a></li>
             <li class="nav-item"><a class="atelier-action" href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/register">{{ app()->isLocale('ar') ? 'ابدأ الآن' : 'Get Started' }}</a></li>
@@ -43,6 +47,7 @@
       </div>
     </div>
   </nav>
+  @endif
 
   <!-- Page-Specific Content -->
   @yield('content')

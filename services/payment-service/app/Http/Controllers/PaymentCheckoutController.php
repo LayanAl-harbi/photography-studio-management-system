@@ -144,7 +144,12 @@ class PaymentCheckoutController extends Controller
             abort(503, 'Authentication Service is unavailable.');
         }
         abort_unless($issue->successful() && is_string($issue->json('code')), 503, 'Could not continue to packages securely.');
-        $target = $this->bookingBaseUrl() . '/auth/handoff?intent=browse';
+        $packageId = $request->query('package_id');
+        $query = ['intent' => 'browse'];
+        if (is_numeric($packageId) && (int) $packageId > 0) {
+            $query['package_id'] = (int) $packageId;
+        }
+        $target = $this->bookingBaseUrl() . '/auth/handoff?' . http_build_query($query);
         return response()->view('payment-session-handoff', ['target' => $target, 'code' => $issue->json('code'), 'intent' => 'browse']);
     }
 
@@ -168,6 +173,23 @@ class PaymentCheckoutController extends Controller
             return redirect()->away($this->bookingBaseUrl() . '/packages')->with('message', 'Choose a package and time before checking out.');
         }
         return view('payment', ['checkout' => $request->session()->get('checkout'), 'client' => $request->session()->get('payment_client')]);
+    }
+
+    public function cancel(Request $request)
+    {
+        $checkout = $request->session()->get('checkout');
+        $token = (string) $request->session()->get('auth_token', '');
+        if (is_array($checkout) && !empty($checkout['booking_id']) && $token !== '' && $this->bookingBaseUrl() !== '') {
+            try {
+                Http::withToken($token)->acceptJson()->timeout(5)
+                    ->put($this->bookingBaseUrl() . '/api/bookings/' . (int) $checkout['booking_id'], [
+                        'status' => 'cancelled',
+                    ]);
+            } catch (ConnectionException) {
+            }
+        }
+        $request->session()->forget('checkout');
+        return redirect()->away($this->bookingBaseUrl() . '/packages');
     }
 
     public function confirmation(Request $request)
@@ -206,11 +228,14 @@ class PaymentCheckoutController extends Controller
             return redirect()->route('payment.confirmation');
         }
 
+        $minYear = (int) now()->year + 1;
+
         $validator = Validator::make($request->all(), [
             'payment_method' => ['required', 'in:card,online'],
             'cardholder_name' => ['required_if:payment_method,card', 'nullable', 'string', 'min:2', 'max:100'],
-            'card_number' => ['required_if:payment_method,card', 'nullable', 'string', 'regex:/^[0-9 ]{13,23}$/'],
-            'expiry_date' => ['required_if:payment_method,card', 'nullable', 'string', 'regex:/^(0[1-9]|1[0-2])\\/[0-9]{2}$/'],
+            'card_number' => ['required_if:payment_method,card', 'nullable', 'string', 'regex:/^[0-9 ]{15,23}$/'],
+            'expiry_month' => ['required_if:payment_method,card', 'nullable', 'string', 'regex:/^(0[1-9]|1[0-2])$/'],
+            'expiry_year' => ['required_if:payment_method,card', 'nullable', 'integer', 'min:' . $minYear, 'max:' . ($minYear + 15)],
             'cvv' => ['required_if:payment_method,card', 'nullable', 'string', 'regex:/^[0-9]{3,4}$/'],
         ]);
 
@@ -219,30 +244,19 @@ class PaymentCheckoutController extends Controller
                 return;
             }
 
-            $number = preg_replace('/\\s+/', '', (string) $request->input('card_number'));
-            if ($number !== '' && (strlen($number) < 13 || strlen($number) > 19 || !$this->passesLuhnCheck($number))) {
-                $validator->errors()->add('card_number', app()->isLocale('ar')
-                    ? 'أدخلي رقم بطاقة صحيحًا.'
-                    : 'Enter a valid card number.');
-            }
+            $number = preg_replace('/\s+/', '', (string) $request->input('card_number'));
+            $isAmex = preg_match('/^3[47]/', $number) === 1;
+            $expectedDigits = $isAmex ? 15 : 16;
 
-            $expiry = (string) $request->input('expiry_date');
-            if (preg_match('/^(0[1-9]|1[0-2])\\/([0-9]{2})$/', $expiry, $parts)) {
-                $expiryMonth = (int) $parts[1];
-                $expiryYear = 2000 + (int) $parts[2];
-                $currentMonth = now()->startOfMonth();
-                $cardExpires = now()->setDate($expiryYear, $expiryMonth, 1)->startOfMonth();
-                if ($cardExpires->lt($currentMonth)) {
-                    $validator->errors()->add('expiry_date', app()->isLocale('ar')
-                        ? 'تاريخ انتهاء البطاقة قد مضى.'
-                        : 'The card has expired.');
-                }
+            if ($number !== '' && (strlen($number) !== $expectedDigits || !$this->passesLuhnCheck($number))) {
+                $validator->errors()->add('card_number', app()->isLocale('ar')
+                    ? "أدخلي رقم بطاقة صحيحًا مكونًا من {$expectedDigits} رقمًا."
+                    : "Enter a valid {$expectedDigits}-digit card number.");
             }
         });
 
         if ($validator->fails()) {
-            // Never flash the card number or security code into the session.
-            return back()->withErrors($validator)->withInput($request->except(['card_number', 'cvv']));
+            return back()->withErrors($validator)->withInput($request->except(['card_number', 'pan_display', 'cvv']));
         }
 
         $method = $request->input('payment_method');
@@ -288,7 +302,6 @@ class PaymentCheckoutController extends Controller
             (string) $checkout['booking_status']
         );
 
-        // This local demo records payment metadata only; it does not charge a card or contact a provider.
         $payment = app(\App\Services\PaymentRecordingService::class)->record([
             'booking_id' => (int) $checkout['booking_id'],
             'client_id' => (int) $client['id'],
@@ -297,6 +310,16 @@ class PaymentCheckoutController extends Controller
             'status' => 'paid',
             'payment_date' => now(),
         ]);
+
+        if ($this->bookingBaseUrl() !== '') {
+            try {
+                Http::withToken($clientToken)->acceptJson()->timeout(5)
+                    ->put($this->bookingBaseUrl() . '/api/bookings/' . (int) $checkout['booking_id'], [
+                        'status' => 'confirmed',
+                    ]);
+            } catch (ConnectionException) {
+            }
+        }
 
         $request->session()->put('payment_confirmation', ['checkout' => $checkout]);
         $request->session()->forget('checkout');

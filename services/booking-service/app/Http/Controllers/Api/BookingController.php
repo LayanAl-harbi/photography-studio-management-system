@@ -12,7 +12,7 @@ class BookingController extends Controller
     {
         app(\App\Services\BookingCreationService::class)->expirePendingBookings();
         $clientId = (int) $request->attributes->get('authenticated_client')['id'];
-        return response()->json(['data' => Booking::where('client_id', $clientId)->latest()->get()]);
+        return response()->json(['data' => Booking::with('package')->where('client_id', $clientId)->latest()->get()]);
     }
 
     public function show(Request $request, int $booking): JsonResponse
@@ -39,13 +39,15 @@ class BookingController extends Controller
             $next = $data['status'];
             $allowed = match ($role) {
                 'admin' => true,
-                'client' => $record->client_id === $userId && $next === 'cancelled',
+                'client' => $record->client_id === $userId && in_array($next, ['confirmed', 'cancelled'], true),
                 'photographer' => $record->photographer_id === $userId && in_array($next, ['confirmed', 'completed'], true),
                 default => false,
             };
 
             abort_unless($allowed, 403, 'You cannot change this booking.');
-            abort_unless(in_array($next, Booking::TRANSITIONS[$record->status] ?? [], true), 409, 'This booking status transition is not allowed.');
+            if (!($role === 'client' && $record->status === 'pending' && $next === 'confirmed')) {
+                abort_unless(in_array($next, Booking::TRANSITIONS[$record->status] ?? [], true), 409, 'This booking status transition is not allowed.');
+            }
 
             $slot = Availability::query()->lockForUpdate()->findOrFail($record->availability_id);
             $record->update(['status' => $next, 'expires_at' => null]);
@@ -73,4 +75,3 @@ class BookingController extends Controller
         return response()->json(['message' => 'Booking created successfully.', 'data' => $booking], 201);
     }
 }
-

@@ -28,6 +28,16 @@ Route::get('/user', function (Request $request) {
     ]);
 })->middleware('auth:sanctum');
 
+Route::get('/photographers', function () {
+    $photographers = \App\Models\User::query()
+        ->where('role', 'photographer')
+        ->where('is_active', true)
+        ->orderBy('id')
+        ->get(['id', 'name', 'role']);
+
+    return response()->json(['data' => $photographers]);
+});
+
 Route::get('/photographers/{id}', function (int $id) {
     $photographer = \App\Models\User::query()
         ->where('role', 'photographer')

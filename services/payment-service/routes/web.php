@@ -1,21 +1,66 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
 use App\Http\Controllers\PaymentCheckoutController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\DashboardPageController;
 use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
+    $bookingUrl = rtrim((string) config('services.booking_service.url'), '/');
+    $authUrl = rtrim((string) config('services.auth_service.url'), '/');
+    $profilesUrl = rtrim((string) config('services.profiles_service.url'), '/');
+
     try {
-        $packages = \Illuminate\Support\Facades\Http::timeout(5)
-            ->get(rtrim((string) config('services.booking_service.url'), '/') . '/api/packages')
+        $packages = Http::acceptJson()->timeout(5)
+            ->get($bookingUrl . '/api/packages')
             ->json('data', []);
-    } catch (\Illuminate\Http\Client\ConnectionException) {
+    } catch (ConnectionException) {
         $packages = [];
     }
 
-    return view('home', ['livePackages' => is_array($packages) ? $packages : []]);
+    try {
+        $rawPhotographers = Http::acceptJson()->timeout(5)
+            ->get($authUrl . '/api/photographers')
+            ->json('data', []);
+    } catch (ConnectionException) {
+        $rawPhotographers = [];
+    }
+
+    $photographers = collect(is_array($rawPhotographers) ? $rawPhotographers : [])
+        ->map(function ($ph) use ($profilesUrl) {
+            $id = $ph['id'] ?? null;
+            $profile = [];
+            if ($id && $profilesUrl !== '') {
+                try {
+                    $res = Http::acceptJson()->timeout(3)
+                        ->get($profilesUrl . '/api/photographers/' . $id . '/profile');
+                    if ($res->successful()) {
+                        $json = $res->json();
+                        $profile = is_array($json['data'] ?? null) ? $json['data'] : (is_array($json) ? $json : []);
+                    }
+                } catch (ConnectionException) {
+                    $profile = [];
+                }
+            }
+
+            return [
+                'id' => $id,
+                'name' => $ph['name'] ?? ('Photographer #' . $id),
+                'specialty' => $profile['specialty'] ?? $profile['bio'] ?? null,
+                'image' => $profile['avatar_url'] ?? $profile['photo_url'] ?? $profile['image'] ?? null,
+                'rating' => $profile['rating'] ?? null,
+            ];
+        })
+        ->values()
+        ->all();
+
+    return view('home', [
+        'livePackages' => is_array($packages) ? $packages : [],
+        'livePhotographers' => $photographers,
+    ]);
 });
 
 Route::get('/home', fn () => redirect('/'));
@@ -28,6 +73,7 @@ Route::post('/auth/session-handoff', [PaymentCheckoutController::class, 'session
 Route::post('/auth/dashboard-handoff', [PaymentCheckoutController::class, 'dashboardHandoff'])->name('payment.dashboard.handoff');
 Route::get('/continue/booking', [PaymentCheckoutController::class, 'continueBooking'])->name('payment.continue.booking');
 Route::post('/checkout', [PaymentCheckoutController::class, 'complete'])->name('checkout.complete');
+Route::post('/checkout/cancel', [PaymentCheckoutController::class, 'cancel'])->name('checkout.cancel');
 Route::post('/logout', [LogoutController::class, 'logout'])->name('payment.logout');
 Route::get('/dashboard', [DashboardPageController::class, 'show'])->name('dashboard');
 Route::get('/dashboard/data', [DashboardPageController::class, 'data'])->name('dashboard.data');

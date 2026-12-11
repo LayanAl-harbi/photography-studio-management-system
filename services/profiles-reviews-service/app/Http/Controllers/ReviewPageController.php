@@ -49,9 +49,38 @@ class ReviewPageController extends Controller
         return [$user, $token];
     }
 
-    // List only completed bookings belonging to the current authenticated client.
-    // Requires Nada's Booking Service to expose GET /api/bookings.
-    public function availableBookings(Request $request)
+    private function paidBookingIds(string $token, int $clientId): array
+    {
+        $paymentUrl = config('services.payment_service.url');
+        if (!$paymentUrl) {
+            return [];
+        }
+        try {
+            $res = Http::withToken($token)->acceptJson()->timeout(5)
+                ->get(rtrim($paymentUrl, '/') . '/api/payments');
+            if (!$res->successful()) {
+                return [];
+            }
+            $items = $res->json('data') ?? $res->json('payments') ?? $res->json();
+            if (!is_array($items)) {
+                return [];
+            }
+            return collect($items)
+                ->filter(fn ($p) => is_array($p)
+                    && (int) ($p['client_id'] ?? 0) === $clientId
+                    && ($p['status'] ?? '') === 'paid'
+                    && filter_var($p['booking_id'] ?? null, FILTER_VALIDATE_INT))
+                ->map(fn ($p) => (int) $p['booking_id'])
+                ->unique()
+                ->values()
+                ->all();
+        } catch (ConnectionException) {
+            return [];
+        }
+    }
+
+    // List purchased (confirmed, completed, or paid) bookings belonging to the current authenticated client.
+    public function availableBookings(Request $request, \App\Http\Controllers\Api\ProfileController $profileApi)
     {
         [$user, $token] = $this->authenticatedClient($request);
         $url = config('services.booking_service.url');
@@ -67,19 +96,43 @@ class ReviewPageController extends Controller
         $records = $payload['data'] ?? $payload['bookings'] ?? $payload;
         abort_unless(is_array($records), 503, 'Unexpected booking response.');
         $alreadyReviewed = Review::pluck('booking_id')->map(fn ($v) => (int) $v)->all();
-        $available = collect($records)->filter(fn ($b) => is_array($b)
-            && ($b['status'] ?? '') === 'completed'
-            && (int) ($b['client_id'] ?? 0) === (int) $user['id']
-            && filter_var($b['id'] ?? null, FILTER_VALIDATE_INT)
-            && filter_var($b['photographer_id'] ?? null, FILTER_VALIDATE_INT)
-            && !in_array((int) $b['id'], $alreadyReviewed, true))
-            ->map(fn ($b) => ['id' => (int) $b['id'],
-                'photographer_id' => (int) $b['photographer_id']])->values();
+        $paidIds = $this->paidBookingIds($token, (int) $user['id']);
+
+        $available = collect($records)->filter(function ($b) use ($user, $alreadyReviewed, $paidIds) {
+            if (!is_array($b)) {
+                return false;
+            }
+            $bookingId = (int) ($b['id'] ?? 0);
+            $status = (string) ($b['status'] ?? '');
+            $isPurchased = in_array($status, ['confirmed', 'completed'], true)
+                || ($status !== 'cancelled' && in_array($bookingId, $paidIds, true));
+
+            return $isPurchased
+                && (int) ($b['client_id'] ?? 0) === (int) $user['id']
+                && filter_var($b['id'] ?? null, FILTER_VALIDATE_INT)
+                && filter_var($b['photographer_id'] ?? null, FILTER_VALIDATE_INT)
+                && !in_array($bookingId, $alreadyReviewed, true);
+        })->map(function ($b) use ($profileApi, $token) {
+            $photographerId = (int) $b['photographer_id'];
+            $photographerName = null;
+            $lookup = Request::create('/api/photographers/'.$photographerId.'/profile', 'GET');
+            $lookup->headers->set('Authorization', 'Bearer '.$token);
+            $pRes = $profileApi->photographerProfile($lookup, $photographerId);
+            if ($pRes->isSuccessful()) {
+                $pData = $pRes->getData(true);
+                $photographerName = $pData['photographer']['name'] ?? null;
+            }
+            return [
+                'id' => (int) $b['id'],
+                'photographer_id' => $photographerId,
+                'photographer_name' => $photographerName,
+                'package_name' => $b['package']['name'] ?? ($b['package_name'] ?? null),
+            ];
+        })->values();
+
         return response()->json($available);
     }
 
-    // Keep Sanctum token only in Laravel's session, never in browser JavaScript.
-    // Reuse the existing API's ownership/completed-booking checks.
     public function submit(Request $request, ReviewController $api)
     {
         [, $token] = $this->authenticatedClient($request);

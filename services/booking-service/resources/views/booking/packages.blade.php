@@ -30,7 +30,7 @@
   <header class="package-intro">
     <div class="text-uppercase small fw-bold mb-2" style="letter-spacing:2px;color:#927460">{{ app()->isLocale('ar') ? 'جلسات استوديو التصوير' : 'STUDIO SESSIONS' }}</div>
     <h1 class="display-4 mb-2" style="font-family:'Playfair Display',serif;color:var(--brown)">{{ app()->isLocale('ar') ? 'اكتشف الباقات' : 'Explore packages' }}</h1>
-    <p class="mb-0" style="max-width:760px;color:var(--muted);line-height:1.8">{{ app()->isLocale('ar') ? 'تصفّح تفاصيل الباقات واختر ما يناسب جلستك. يبدأ الحجز بعد تسجيل الدخول.' : 'Browse package details and choose the right fit. Booking starts after sign-in.' }}</p>
+    <p class="mb-0" style="max-width:760px;color:var(--muted);line-height:1.8">{{ app()->isLocale('ar') ? 'تصفّح تفاصيل الباقات واختر ما يناسب جلستك لحجز الموعد مباشرة.' : 'Browse package details and choose the right fit to select your session time directly.' }}</p>
   </header>
 
   @if(count($packages) === 0)
@@ -55,10 +55,8 @@
                 <span class="small text-secondary">{{ $package['duration'] }} {{ app()->isLocale('ar') ? 'دقيقة' : 'min' }}</span>
                 <strong class="price">{{ number_format((float)$package['price'],2) }} <small class="fs-6">{{ app()->isLocale('ar') ? 'ر.س' : 'SAR' }}</small></strong>
               </div>
-              @if($canBook)
+              @if($canBook || $isClient)
                 <a class="btn brown-button w-100" href="{{ route('booking.slots',$package['id']) }}">{{ app()->isLocale('ar') ? 'اختر هذه الباقة' : 'Choose this package' }} →</a>
-              @elseif($isClient)
-                <a class="btn btn-outline-secondary w-100 rounded-pill" href="http://127.0.0.1:8003/my-profile">{{ app()->isLocale('ar') ? 'ابدأ الحجز من ملفك الشخصي' : 'Book from your profile' }}</a>
               @else
                 <a class="btn btn-outline-secondary w-100 rounded-pill" href="http://127.0.0.1:8002/login">{{ app()->isLocale('ar') ? 'سجّل الدخول لبدء الحجز' : 'Sign in to book' }}</a>
               @endif

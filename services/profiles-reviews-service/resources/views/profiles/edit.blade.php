@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
@@ -577,9 +576,9 @@
                                 </button>
 
                                 <a
-                                    href="{{ url('/reviews') }}"
+                                    href="{{ route('client.profile') }}"
                                     class="btn-outline-brown">
-                                    {{ __('messages.back_to_home') }}
+                                    {{ app()->getLocale() === 'ar' ? 'تجاهل التغييرات' : 'Ignore Changes' }}
                                 </a>
 
                             </div>

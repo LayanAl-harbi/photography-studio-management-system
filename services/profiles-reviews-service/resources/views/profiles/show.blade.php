@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
@@ -473,9 +472,9 @@
                             <form method="POST" action="{{ route('booking.start') }}" class="d-inline">@csrf<button type="submit" class="btn-brown">{{ app()->getLocale() === 'ar' ? 'احجز جلسة' : 'Book a Session' }}</button></form>
 
                             <a
-                                href="{{ url('/reviews') }}"
+                                href="{{ route('reviews.create') }}"
                                 class="btn-brown">
-                                {{ __('messages.back_to_home_2') }}
+                                {{ app()->getLocale() === 'ar' ? 'اكتب تقييماً' : 'Make a Review' }}
                             </a>
 
                         </div>

@@ -154,15 +154,15 @@ class ReviewController extends Controller
             ], 503);
         }
 
-        // Verify completed booking and ownership
+        // Verify purchased (confirmed) or completed booking and ownership
         if (
-            $bookingData['status'] !== 'completed' ||
+            !in_array($bookingData['status'], ['confirmed', 'completed'], true) ||
             (int) $bookingData['client_id'] !== (int) $user['id'] ||
             (int) $bookingData['photographer_id'] !==
                 (int) $data['photographer_id']
         ) {
             return response()->json([
-                'message' => 'Only completed bookings belonging to the client can be reviewed.'
+                'message' => 'Only purchased bookings belonging to the client can be reviewed.'
             ], 403);
         }
 

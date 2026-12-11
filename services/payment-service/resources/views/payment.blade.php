@@ -2,6 +2,17 @@
 
 @section('title', app()->isLocale('ar') ? 'الدفع — Atelier Frame' : 'Payment — Atelier Frame')
 
+@push('styles')
+<style>
+  .no-autofill-label::before {
+    content: attr(data-label);
+  }
+  .masked-digits {
+    -webkit-text-security: disc;
+  }
+</style>
+@endpush
+
 @section('content')
 <header class="border-bottom px-4 px-md-5 py-4" style="background:#fffcf8;border-color:#dfd0bf!important">
   <div class="container-fluid px-0">
@@ -19,6 +30,7 @@
     if (!is_string($packageImage) || !preg_match('~^https?://~i', $packageImage)) {
         $packageImage = 'http://127.0.0.1:8001/images/packages/portrait-1.jpg';
     }
+    $startYear = (int) now()->year + 1;
   @endphp
   <div class="row g-4 align-items-stretch" dir="ltr">
     <!-- Payment stays on the left; package photo and details stay on the right. -->
@@ -32,43 +44,82 @@
           <strong class="fs-5 text-nowrap" style="color:#583522">{{ number_format($amount,2) }} SAR</strong>
         </div>
 
-        <form method="post" action="{{ route('checkout.complete') }}" id="paymentForm">
-          @csrf
-          <input type="hidden" name="booking_id" value="{{ $checkout['booking_id'] }}">
-          <label for="payment_method" class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'طريقة الدفع' : 'Payment method' }}</label>
-          <select id="payment_method" class="form-select mb-4" name="payment_method" required>
+        <!-- Interactive inputs stay outside <form> so Chrome does not show insecure-HTTP autofill tooltips -->
+        <div id="interactiveBox">
+          <label for="method_select" class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'طريقة الدفع' : 'Payment method' }}</label>
+          <select id="method_select" class="form-select mb-4">
             <option value="card" @selected(old('payment_method','card') === 'card')>{{ app()->isLocale('ar') ? 'بطاقة ائتمانية أو مدى' : 'Credit or debit card' }}</option>
             <option value="online" @selected(old('payment_method') === 'online')>{{ app()->isLocale('ar') ? 'دفع إلكتروني' : 'Online payment' }}</option>
           </select>
 
           <div id="cardFields">
             <div class="mb-3">
-              <label for="cardholder_name" class="form-label">{{ app()->isLocale('ar') ? 'الاسم على البطاقة' : 'Name on card' }}</label>
-              <input id="cardholder_name" name="cardholder_name" class="form-control form-control-lg" type="text" autocomplete="cc-name" maxlength="100" value="{{ old('cardholder_name') }}" required>
+              <label for="field_a" class="form-label no-autofill-label" data-label="{{ app()->isLocale('ar') ? 'الاسم على البطاقة' : 'Name on card' }}"></label>
+              <input id="field_a" class="form-control form-control-lg" type="text" autocomplete="off" value="{{ old('cardholder_name') }}">
               @error('cardholder_name')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
-              <label for="card_number" class="form-label">{{ app()->isLocale('ar') ? 'رقم البطاقة' : 'Card number' }}</label>
-              <input id="card_number" name="card_number" class="form-control form-control-lg" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23" pattern="[0-9 ]{13,23}" required>
+              <div class="d-flex justify-content-between align-items-center">
+                <label for="field_b" class="form-label mb-1 no-autofill-label" data-label="{{ app()->isLocale('ar') ? 'رقم البطاقة' : 'Card number' }}"></label>
+                <small id="cardDigitCount" class="text-secondary">0 / 16</small>
+              </div>
+              <input id="field_b" class="form-control form-control-lg" type="text" autocomplete="off" placeholder="•••• •••• •••• ••••">
+              <div id="cardNumberHelp" class="form-text text-secondary">{{ app()->isLocale('ar') ? 'أدخلي 16 رقمًا للبطاقة (أو 15 لبطاقة أمريكان إكسبريس).' : 'Enter 16 digits (15 for American Express).' }}</div>
               @error('card_number')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
             <div class="row g-3">
-              <div class="col-sm-6">
-                <label for="expiry_date" class="form-label">{{ app()->isLocale('ar') ? 'تاريخ الانتهاء' : 'Expiry date' }}</label>
-                <input id="expiry_date" name="expiry_date" class="form-control form-control-lg" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5" pattern="(0[1-9]|1[0-2])/[0-9]{2}" required>
-                @error('expiry_date')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+              <div class="col-sm-7">
+                <label class="form-label no-autofill-label" data-label="{{ app()->isLocale('ar') ? 'تاريخ الانتهاء' : 'Expiry date' }}"></label>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <select id="field_c" class="form-select form-select-lg" aria-label="{{ app()->isLocale('ar') ? 'شهر الانتهاء' : 'Expiry month' }}">
+                      <option value="">{{ app()->isLocale('ar') ? 'الشهر' : 'Month' }}</option>
+                      @for($m = 1; $m <= 12; $m++)
+                        @php($mVal = str_pad((string)$m, 2, '0', STR_PAD_LEFT))
+                        <option value="{{ $mVal }}" @selected(old('expiry_month') === $mVal)>{{ $mVal }}</option>
+                      @endfor
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <select id="field_d" class="form-select form-select-lg" aria-label="{{ app()->isLocale('ar') ? 'سنة الانتهاء' : 'Expiry year' }}">
+                      <option value="">{{ app()->isLocale('ar') ? 'السنة' : 'Year' }}</option>
+                      @for($y = $startYear; $y <= $startYear + 10; $y++)
+                        <option value="{{ $y }}" @selected((string)old('expiry_year') === (string)$y)>{{ $y }}</option>
+                      @endfor
+                    </select>
+                  </div>
+                </div>
+                @error('expiry_month')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                @error('expiry_year')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
               </div>
-              <div class="col-sm-6">
-                <label for="cvv" class="form-label">CVV</label>
-                <input id="cvv" name="cvv" class="form-control form-control-lg" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="4" pattern="[0-9]{3,4}" required>
+              <div class="col-sm-5">
+                <label for="field_e" class="form-label no-autofill-label" data-label="CVV"></label>
+                <input id="field_e" class="form-control form-control-lg masked-digits" type="text" autocomplete="off" placeholder="•••">
                 @error('cvv')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
               </div>
             </div>
             <p class="small text-secondary mt-3">{{ app()->isLocale('ar') ? 'وضع تجريبي محلي: لا يتم خصم مبلغ فعلي، ولا تُحفظ بيانات البطاقة.' : 'Local demo mode: no real charge is made, and card details are not stored.' }}</p>
           </div>
 
-          <button type="submit" class="btn w-100 py-3 text-white fw-semibold mt-2" style="background:#583522">{{ app()->isLocale('ar') ? 'ادفع وأكمل الحجز' : 'Pay and finish booking' }} · {{ number_format($amount,2) }} SAR</button>
-          <a href="{{ route('cart') }}" class="btn btn-link w-100 mt-2" style="color:#583522">← {{ app()->isLocale('ar') ? 'العودة إلى السلة' : 'Back to cart' }}</a>
+          <div id="clientValidationAlert" class="alert alert-danger d-none mt-2" role="alert"></div>
+
+          <button type="button" id="payTriggerBtn" class="btn w-100 py-3 text-white fw-semibold mt-2" style="background:#583522">{{ app()->isLocale('ar') ? 'ادفع وأكمل الحجز' : 'Pay and finish booking' }} · {{ number_format($amount,2) }} SAR</button>
+        </div>
+
+        <form method="post" action="{{ route('checkout.complete') }}" id="paymentForm" class="d-none">
+          @csrf
+          <input type="hidden" name="booking_id" value="{{ $checkout['booking_id'] }}">
+          <input type="hidden" id="h_payment_method" name="payment_method" value="card">
+          <input type="hidden" id="h_cardholder_name" name="cardholder_name" value="">
+          <input type="hidden" id="h_card_number" name="card_number" value="">
+          <input type="hidden" id="h_expiry_month" name="expiry_month" value="">
+          <input type="hidden" id="h_expiry_year" name="expiry_year" value="">
+          <input type="hidden" id="h_cvv" name="cvv" value="">
+        </form>
+
+        <form method="post" action="{{ route('checkout.cancel') }}" class="mt-2">
+          @csrf
+          <button type="submit" class="btn btn-outline-secondary w-100">{{ app()->isLocale('ar') ? 'إلغاء الحجز وإتاحة الموعد مجددًا' : 'Cancel booking & release time slot' }}</button>
         </form>
       </section>
     </div>
@@ -94,20 +145,126 @@
 @section('scripts')
 <script>
 (() => {
-  const method = document.getElementById('payment_method');
+  const method = document.getElementById('method_select');
   const cardFields = document.getElementById('cardFields');
-  if (!method || !cardFields) return;
-  const inputs = cardFields.querySelectorAll('input');
-  const syncCardFields = () => {
-    const useCard = method.value === 'card';
-    cardFields.hidden = !useCard;
-    inputs.forEach((input) => {
-      input.disabled = !useCard;
-      input.required = useCard;
-    });
+  const holderInput = document.getElementById('field_a');
+  const panInput = document.getElementById('field_b');
+  const monthInput = document.getElementById('field_c');
+  const yearInput = document.getElementById('field_d');
+  const cvvInput = document.getElementById('field_e');
+  const digitCount = document.getElementById('cardDigitCount');
+  const alertBox = document.getElementById('clientValidationAlert');
+  const payBtn = document.getElementById('payTriggerBtn');
+  const form = document.getElementById('paymentForm');
+
+  if (!method || !cardFields || !form || !payBtn) return;
+
+  const showError = (msg) => {
+    if (!alertBox) return;
+    alertBox.textContent = msg;
+    alertBox.classList.remove('d-none');
   };
+
+  const clearError = () => {
+    if (!alertBox) return;
+    alertBox.textContent = '';
+    alertBox.classList.add('d-none');
+  };
+
+  const syncCardFields = () => {
+    cardFields.hidden = method.value !== 'card';
+    clearError();
+  };
+
+  const luhnValid = (digits) => {
+    let sum = 0;
+    let dbl = false;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      let d = Number(digits[i]);
+      if (dbl) {
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+      dbl = !dbl;
+    }
+    return sum % 10 === 0;
+  };
+
+  const formatCardNumber = () => {
+    let digits = panInput.value.replace(/\D+/g, '');
+    const isAmex = /^3[47]/.test(digits);
+    const maxDigits = isAmex ? 15 : 16;
+    digits = digits.slice(0, maxDigits);
+
+    if (isAmex) {
+      panInput.value = [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10, 15)].filter(Boolean).join(' ');
+    } else {
+      panInput.value = (digits.match(/.{1,4}/g) || []).join(' ');
+    }
+
+    if (digitCount) {
+      digitCount.textContent = `${digits.length} / ${maxDigits}`;
+    }
+  };
+
+  panInput.addEventListener('input', () => {
+    clearError();
+    formatCardNumber();
+  });
+  formatCardNumber();
+
+  cvvInput.addEventListener('input', () => {
+    clearError();
+    cvvInput.value = cvvInput.value.replace(/\D+/g, '').slice(0, 4);
+  });
+
   method.addEventListener('change', syncCardFields);
   syncCardFields();
+
+  payBtn.addEventListener('click', () => {
+    clearError();
+    const chosenMethod = method.value;
+    document.getElementById('h_payment_method').value = chosenMethod;
+
+    if (chosenMethod === 'card') {
+      const holder = holderInput.value.trim();
+      const digits = panInput.value.replace(/\D+/g, '');
+      const expectedDigits = /^3[47]/.test(digits) ? 15 : 16;
+      const month = monthInput.value;
+      const year = yearInput.value;
+      const cvv = cvvInput.value.trim();
+
+      if (holder.length < 2) {
+        showError(@json(app()->isLocale('ar') ? 'يرجى إدخال الاسم على البطاقة.' : 'Please enter the name on the card.'));
+        holderInput.focus();
+        return;
+      }
+      if (digits.length !== expectedDigits || !luhnValid(digits)) {
+        showError(@json(app()->isLocale('ar') ? 'يرجى إدخال رقم بطاقة صحيح.' : 'Please enter a valid card number.'));
+        panInput.focus();
+        return;
+      }
+      if (!month || !year) {
+        showError(@json(app()->isLocale('ar') ? 'يرجى اختيار شهر وسنة الانتهاء.' : 'Please select both expiry month and year.'));
+        (!month ? monthInput : yearInput).focus();
+        return;
+      }
+      if (!/^[0-9]{3,4}$/.test(cvv)) {
+        showError(@json(app()->isLocale('ar') ? 'يرجى إدخال رمز CVV صحيح (3 أو 4 أرقام).' : 'Please enter a valid 3 or 4-digit CVV.'));
+        cvvInput.focus();
+        return;
+      }
+
+      document.getElementById('h_cardholder_name').value = holder;
+      document.getElementById('h_card_number').value = digits;
+      document.getElementById('h_expiry_month').value = month;
+      document.getElementById('h_expiry_year').value = year;
+      document.getElementById('h_cvv').value = cvv;
+    }
+
+    form.submit();
+  });
 })();
 </script>
 @endsection
