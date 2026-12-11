@@ -12,7 +12,7 @@
       <label class="form-label fw-semibold">{{ __('Package') }}</label>
       <select name="package" class="form-select" onchange="this.form.submit()">
         @foreach($packages as $p)
-          <option value="{{ $p->id }}" @selected($selected && $selected->id === $p->id)>{{ $p->name }} — {{ number_format($p->price, 2) }} {{ __('SAR') }} ({{ $p->duration }} {{ __('min') }})</option>
+          <option value="{{ $p->id }}" @selected($selected && $selected->id === $p->id)>{{ $p->name }} — {{ number_format($p->price, 2) }} {{ __('SAR') }} ({{ (int) ($p->duration / 60) }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }})</option>
         @endforeach
       </select>
     </div>

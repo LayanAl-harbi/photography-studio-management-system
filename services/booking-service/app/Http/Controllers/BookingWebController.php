@@ -9,6 +9,7 @@ use App\Models\PhotographyPackage;
 use App\Models\Availability;
 use App\Models\Booking;
 use App\Services\BookingCreationService;
+use App\Services\AvailabilitySlotService;
 use Illuminate\Validation\ValidationException;
 
 class BookingWebController extends Controller
@@ -119,18 +120,9 @@ class BookingWebController extends Controller
         $package = $packageModel->toArray();
         abort_unless(!empty($package['photographer_id']), 503, 'Package photographer information is missing.');
 
-        $slotModels = Availability::where('photographer_id', $package['photographer_id'])
-            ->where('is_available', true)
-            ->where('starts_at', '>', now())
-            ->whereDoesntHave('bookings', fn ($query) => $query->whereIn('status', ['pending', 'confirmed', 'completed']))
-            ->orderBy('starts_at')
-            ->get();
-
-        $slots = $slotModels
-            ->filter(fn ($slot) => $slot->ends_at->greaterThanOrEqualTo($slot->starts_at->addMinutes((int) $package['duration'])))
-            ->map(fn ($slot) => $slot->toArray())
-            ->values()
-            ->all();
+        $durationHours = (int) $request->query('duration_hours', (int) ($package['duration'] / 60));
+        abort_unless(in_array($durationHours, AvailabilitySlotService::DURATIONS, true), 422, 'Choose a 2, 4, or 6 hour session.');
+        $slots = app(AvailabilitySlotService::class)->forPhotographer((int) $package['photographer_id'], $durationHours);
 
         $photographerName = null;
         $profiles = rtrim((string) config('services.profiles_reviews.url'), '/');
@@ -145,11 +137,12 @@ class BookingWebController extends Controller
         }
 
         $request->session()->put('package_'.$packageId, $package);
-        $request->session()->put('slots_'.$packageId, $slots);
+        $request->session()->put('slots_'.$packageId.'_'.$durationHours, $slots);
 
         return view('booking.slots', [
             'package' => $package,
             'slots' => $slots,
+            'durationHours' => $durationHours,
             'photographerName' => $photographerName,
         ]);
     }
@@ -160,10 +153,15 @@ class BookingWebController extends Controller
         $data = $request->validate([
             'package_id' => ['required', 'integer', 'min:1'],
             'availability_id' => ['required', 'integer', 'min:1'],
+            'starts_at' => ['required', 'date'],
+            'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ]);
         $package = $request->session()->get('package_'.$data['package_id']);
-        $slot = collect($request->session()->get('slots_'.$data['package_id'], []))->first(
-            fn ($item) => (int) ($item['id'] ?? 0) === (int) $data['availability_id']
+        $offers = $request->session()->get('slots_'.$data['package_id'].'_'.$data['duration_hours'], []);
+        $slot = collect($offers)->first(
+            fn ($item) => (int) ($item['availability_id'] ?? 0) === (int) $data['availability_id']
+                && ($item['starts_at'] ?? null) === $data['starts_at']
+                && (int) ($item['duration_hours'] ?? 0) === (int) $data['duration_hours']
         );
         abort_unless(is_array($package) && is_array($slot), 422, 'Your selected package or time expired. Please choose an available slot again.');
 
@@ -214,14 +212,25 @@ class BookingWebController extends Controller
         }
 
         try {
-            $created = app(BookingCreationService::class)->create((int) $user['id'], (int) $data['package_id'], (int) $data['availability_id']);
+            $created = app(BookingCreationService::class)->create(
+                (int) $user['id'], (int) $data['package_id'], (int) $data['availability_id'],
+                (string) $data['starts_at'], (int) $data['duration_hours'],
+            );
         } catch (ValidationException $e) {
-            return redirect()->route('booking.slots', $data['package_id'])
+            return redirect()->route('booking.slots', [
+                'packageId' => $data['package_id'],
+                'duration_hours' => $data['duration_hours'],
+            ])
                 ->with('booking_error', collect($e->errors())->flatten()->first() ?: 'That time slot is no longer available. Choose another slot.');
         }
 
         $booking = $created->toArray();
-        $startsAt = $slot['starts_at'];
+        $startsAt = \Illuminate\Support\Carbon::parse(
+            $created->getRawOriginal('starts_at'), AvailabilitySlotService::TIMEZONE,
+        )->toIso8601String();
+        $endsAt = \Illuminate\Support\Carbon::parse(
+            $created->getRawOriginal('ends_at'), AvailabilitySlotService::TIMEZONE,
+        )->toIso8601String();
         $profiles = rtrim((string) config('services.profiles_reviews.url'), '/');
         $photographer = '';
         if ($profiles) {
@@ -242,6 +251,8 @@ class BookingWebController extends Controller
             'package_name' => (string) $package['name'],
             'photographer_name' => (string) $photographer,
             'starts_at' => (string) $startsAt,
+            'ends_at' => (string) $endsAt,
+            'duration_hours' => (string) $created->duration_hours,
             'booking_status' => (string) ($booking['status'] ?? 'pending'),
             'package_id' => (string) $package['id'],
             'package_image_url' => (string) ($package['image_url'] ?? ''),

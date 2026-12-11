@@ -11,7 +11,25 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 class AvailabilityController extends Controller
 {
-    public function index(Request $request):JsonResponse{app(\App\Services\BookingCreationService::class)->expirePendingBookings();$data=$request->validate(['photographer_id'=>['required','integer','min:1'],'from'=>['sometimes','date']]);$slots=Availability::where('photographer_id',$data['photographer_id'])->where('is_available',true)->where('starts_at','>',now())->when(isset($data['from']),fn($q)=>$q->where('starts_at','>=',$data['from']))->whereDoesntHave('bookings',fn($q)=>$q->whereIn('status',['pending','confirmed','completed']))->orderBy('starts_at')->get();return response()->json(['data'=>$slots]);}
+    public function index(Request $request):JsonResponse
+    {
+        app(\App\Services\BookingCreationService::class)->expirePendingBookings();
+        $data=$request->validate([
+            'photographer_id'=>['required','integer','min:1'],
+            'from'=>['sometimes','date'],
+            'duration_hours'=>['sometimes','integer','in:2,4,6'],
+        ]);
+        if (isset($data['duration_hours'])) {
+            $slots = app(\App\Services\AvailabilitySlotService::class)->forPhotographer((int)$data['photographer_id'], (int)$data['duration_hours']);
+            if (isset($data['from'])) {
+                $slots = array_values(array_filter($slots, fn ($slot) => $slot['starts_at'] >= $data['from']));
+            }
+            return response()->json(['data'=>$slots]);
+        }
+        $slots=Availability::where('photographer_id',$data['photographer_id'])->where('is_available',true)
+            ->orderBy('starts_at')->get();
+        return response()->json(['data'=>$slots]);
+    }
     public function adminIndex(Request $request): JsonResponse
     {
         app(\App\Services\BookingCreationService::class)->expirePendingBookings();

@@ -1,6 +1,14 @@
 @extends('layouts.app')
 @section('title', __('Schedule'))
 @section('content')
+<style>
+  .availability-entry { border:1px solid #e3d5c7; background:linear-gradient(135deg,#fffcf8,#f6f0e8); }
+  .availability-entry .time-field { background:#fff; border:1px solid #d8c8b8; padding:12px 14px; }
+  .availability-entry .time-field:focus { border-color:#816451; box-shadow:0 0 0 .18rem rgba(88,53,34,.12); }
+  .availability-window { display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:10px; }
+  .availability-window-separator { padding-bottom:12px; color:#927460; font-weight:700; }
+  @media(max-width:575px){.availability-window{gap:6px}.availability-window-separator{padding-bottom:12px}}
+</style>
 @php($role = session('user.role'))
 @if($role === 'photographer')
   <a class="btn btn-line mb-3" href="{{ rtrim(config('services.profiles_reviews.url'), '/') . '/my-profile' }}">{{ app()->isLocale('ar') ? '→ الرجوع إلى الملف الشخصي' : '← Back to Profile' }}</a>
@@ -14,9 +22,14 @@
 @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
 @if(session('error'))<div class="alert alert-danger" role="alert">{{ session('error') }}</div>@endif
 
-<form method="POST" action="{{ url('/schedule') }}" class="studio-card p-4 mb-4">
+<form method="POST" action="{{ url('/schedule') }}" class="studio-card availability-entry p-4 p-lg-5 mb-4">
   @csrf
-  <h3 class="mb-3" style="font-size:20px">{{ __('Add an available time') }}</h3>
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div><div class="eyebrow mb-2">{{ app()->isLocale('ar') ? 'إتاحة المصور' : 'PHOTOGRAPHER AVAILABILITY' }}</div><h3 class="mb-1" style="font-size:22px">{{ __('Add an available time') }}</h3>
+      <p class="text-muted mb-0 small">{{ app()->isLocale('ar') ? 'حددي الفترة التي تكونين متاحة فيها. يمكن إضافة أكثر من فترة في اليوم بشرط عدم تداخلها.' : 'Choose the hours you are available. Add multiple non-overlapping periods for the same day.' }}</p>
+    </div>
+    <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ app()->isLocale('ar') ? '08:00 صباحًا – 22:00 مساءً' : '08:00 AM – 10:00 PM' }}</span>
+  </div>
   <div class="row g-3">
     @if($role === 'admin')
       <div class="col-md-3">
@@ -27,10 +40,13 @@
         </select>
       </div>
     @endif
-    <div class="col-md-3"><label class="form-label">{{ __('Date') }}</label><input class="form-control" type="date" name="date" min="{{ now()->toDateString() }}" required></div>
-    <div class="col-md-2"><label class="form-label">{{ __('Start') }}</label><input class="form-control" type="time" name="start_time" required></div>
-    <div class="col-md-2"><label class="form-label">{{ __('End') }}</label><input class="form-control" type="time" name="end_time" required></div>
-    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-studio w-100" type="submit">{{ __('Add') }}</button></div>
+    <div class="col-md-4"><label class="form-label fw-semibold" for="availability-date">{{ __('Date') }}</label><input id="availability-date" class="form-control time-field" type="date" name="date" min="{{ now()->toDateString() }}" required></div>
+    <div class="col-md-5"><label class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'الفترة المتاحة' : 'Available hours' }}</label><div class="availability-window">
+      <div><label class="small text-muted mb-1" for="availability-start">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input id="availability-start" class="form-control time-field" type="time" name="start_time" min="08:00" max="22:00" value="08:00" required></div>
+      <span class="availability-window-separator">—</span>
+      <div><label class="small text-muted mb-1" for="availability-end">{{ app()->isLocale('ar') ? 'إلى' : 'To' }}</label><input id="availability-end" class="form-control time-field" type="time" name="end_time" min="08:00" max="22:00" value="10:00" required></div>
+    </div></div>
+    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-studio w-100 py-3" type="submit">{{ app()->isLocale('ar') ? 'إضافة الفترة' : 'Add availability' }} <span aria-hidden="true">＋</span></button></div>
   </div>
 </form>
 
@@ -59,8 +75,8 @@
                   </select>
                 @endif
                 <label class="form-label">{{ __('Date') }}</label><input class="form-control mb-2" type="date" name="date" value="{{ $startsAt->format('Y-m-d') }}" min="{{ now()->toDateString() }}" required>
-                <label class="form-label">{{ __('Start') }}</label><input class="form-control mb-2" type="time" name="start_time" value="{{ $startsAt->format('H:i') }}" required>
-                <label class="form-label">{{ __('End') }}</label><input class="form-control mb-2" type="time" name="end_time" value="{{ $endsAt->format('H:i') }}" required>
+                <label class="form-label">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input class="form-control mb-2" type="time" name="start_time" min="08:00" max="22:00" value="{{ $startsAt->format('H:i') }}" required>
+                <label class="form-label">{{ app()->isLocale('ar') ? 'إلى' : 'To' }}</label><input class="form-control mb-2" type="time" name="end_time" min="08:00" max="22:00" value="{{ $endsAt->format('H:i') }}" required>
                 <button class="btn btn-studio btn-sm" type="submit">{{ __('Save changes') }}</button>
               </form>
             </details>

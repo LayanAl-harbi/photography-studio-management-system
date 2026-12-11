@@ -10,7 +10,6 @@ use App\Models\Availability;
 use App\Models\Booking;
 use App\Services\AuthDirectory;
 use App\Support\CallsApi;
-use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 
 class AdminPageController extends Controller
@@ -30,14 +29,28 @@ class AdminPageController extends Controller
 
     public function storePackage(Request $request)
     {
-        [$status, $json] = $this->callApi(PackageController::class, 'store', $request->only('name', 'description', 'price', 'duration', 'photographer_id', 'image_url', 'is_active'));
+        [$status, $json] = $this->callApi(
+            PackageController::class,
+            'store',
+            $request->only('name', 'description', 'price', 'duration', 'photographer_id', 'image_url', 'is_active'),
+            'POST',
+            [],
+            $request->hasFile('image') ? ['image' => $request->file('image')] : [],
+        );
 
         return $this->flash($status, $json, 'Package created successfully.');
     }
 
     public function updatePackage(Request $request, int $id)
     {
-        [$status, $json] = $this->callApi(PackageController::class, 'update', $request->only('name', 'description', 'price', 'duration', 'photographer_id', 'image_url', 'is_active'), 'PUT', [$id]);
+        [$status, $json] = $this->callApi(
+            PackageController::class,
+            'update',
+            $request->only('name', 'description', 'price', 'duration', 'photographer_id', 'image_url', 'is_active'),
+            'PUT',
+            [$id],
+            $request->hasFile('image') ? ['image' => $request->file('image')] : [],
+        );
 
         return $this->flash($status, $json, 'Package updated successfully.');
     }
@@ -114,15 +127,15 @@ class AdminPageController extends Controller
         $rules = [
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
         ];
         if (session('user.role') === 'admin') {
             $rules['photographer_id'] = ['required', 'integer', 'min:1'];
         }
         $data = $request->validate($rules);
         $input = [
-            'starts_at' => Carbon::parse($data['date'] . ' ' . $data['start_time'])->format('Y-m-d H:i:s'),
-            'ends_at' => Carbon::parse($data['date'] . ' ' . $data['end_time'])->format('Y-m-d H:i:s'),
+            'starts_at' => $data['date'] . ' ' . $data['start_time'] . ':00',
+            'ends_at' => $data['date'] . ' ' . $data['end_time'] . ':00',
         ];
         $method = 'store';
         if (session('user.role') === 'admin') {
@@ -139,15 +152,15 @@ class AdminPageController extends Controller
         $rules = [
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
         ];
         if (session('user.role') === 'admin') {
             $rules['photographer_id'] = ['required', 'integer', 'min:1'];
         }
         $data = $request->validate($rules);
         $input = [
-            'starts_at' => Carbon::parse($data['date'] . ' ' . $data['start_time'])->format('Y-m-d H:i:s'),
-            'ends_at' => Carbon::parse($data['date'] . ' ' . $data['end_time'])->format('Y-m-d H:i:s'),
+            'starts_at' => $data['date'] . ' ' . $data['start_time'] . ':00',
+            'ends_at' => $data['date'] . ' ' . $data['end_time'] . ':00',
         ];
 
         $slot = Availability::query()->findOrFail($id);

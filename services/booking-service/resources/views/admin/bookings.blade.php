@@ -35,8 +35,8 @@
     <thead><tr><th>{{ __('Booking') }}</th><th>{{ __('Package') }}</th><th>{{ __('Session') }}</th><th>{{ __('Client') }}</th><th>{{ __('Photographer') }}</th><th>{{ __('Status') }}</th><th>{{ __('Actions') }}</th></tr></thead>
     <tbody>
     @forelse($bookings as $booking)
-      @php($startsAt = $booking->availability?->starts_at)
-      @php($endsAt = $booking->availability?->ends_at)
+      @php($startsAt = $booking->starts_at ?? $booking->availability?->starts_at)
+      @php($endsAt = $booking->ends_at ?? $booking->availability?->ends_at)
       <tr>
         <td>#{{ $booking->id }}</td>
         <td>{{ $booking->package?->name ?? __('Package unavailable') }}</td>
@@ -51,7 +51,7 @@
               <dl class="row small mb-3">
                 <dt class="col-5">{{ __('Booking ID') }}</dt><dd class="col-7">{{ $booking->id }}</dd>
                 <dt class="col-5">{{ __('Package price') }}</dt><dd class="col-7">{{ $booking->package ? number_format((float) $booking->package->price, 2) . ' ' . __('SAR') : '—' }}</dd>
-                <dt class="col-5">{{ __('Duration') }}</dt><dd class="col-7">{{ $booking->package?->duration ?? '—' }} {{ __('min') }}</dd>
+                <dt class="col-5">{{ __('Duration') }}</dt><dd class="col-7">{{ $booking->duration_hours ? $booking->duration_hours . ' ' . (app()->isLocale('ar') ? 'ساعات' : 'hours') : (int) (($booking->package?->duration ?? 0) / 60) . ' ' . (app()->isLocale('ar') ? 'ساعات' : 'hours') }}</dd>
                 <dt class="col-5">{{ __('Created') }}</dt><dd class="col-7">{{ $booking->created_at?->format('Y-m-d H:i') }}</dd>
               </dl>
               @if($booking->status === 'pending')

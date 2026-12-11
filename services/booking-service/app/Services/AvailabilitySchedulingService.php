@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Availability;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -11,6 +12,7 @@ class AvailabilitySchedulingService
     public function create(int $photographerId, array $attributes): Availability
     {
         return DB::transaction(function () use ($photographerId, $attributes): Availability {
+            $this->assertBusinessHours($attributes['starts_at'], $attributes['ends_at']);
             $this->lockPhotographers([$photographerId]);
             $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at']);
 
@@ -27,12 +29,27 @@ class AvailabilitySchedulingService
                 abort_unless((int) $slot->photographer_id === $ownerId, 403, 'You can only edit your own availability.');
             }
             abort_if($slot->bookings()->exists(), 409, 'A booked availability cannot be changed.');
+            $this->assertBusinessHours($attributes['starts_at'], $attributes['ends_at']);
 
             $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], $slot->id);
             $slot->update($attributes + ['photographer_id' => $photographerId]);
 
             return $slot->fresh();
         });
+    }
+
+    private function assertBusinessHours(mixed $startsAt, mixed $endsAt): void
+    {
+        $start = CarbonImmutable::parse($startsAt, AvailabilitySlotService::TIMEZONE);
+        $end = CarbonImmutable::parse($endsAt, AvailabilitySlotService::TIMEZONE);
+        if ($start->toDateString() !== $end->toDateString()
+            || $start->format('H:i:s') < '08:00:00'
+            || $end->format('H:i:s') > '22:00:00'
+            || !$end->greaterThan($start)) {
+            throw ValidationException::withMessages([
+                'starts_at' => 'Choose an available time on the same date between 08:00 and 22:00.',
+            ]);
+        }
     }
 
     private function lockPhotographers(array $photographerIds): void

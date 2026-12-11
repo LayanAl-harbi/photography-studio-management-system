@@ -48,7 +48,7 @@
                 </div>
 
                 <div class="small text-muted mb-3">
-                    {{ $p->duration }} {{ __('min') }}
+                    {{ (int) ($p->duration / 60) }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}
                 </div>
 
                 @if(session('user.role') === 'client')

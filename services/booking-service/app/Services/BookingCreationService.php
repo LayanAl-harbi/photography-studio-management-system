@@ -1,33 +1,77 @@
 <?php
+
 namespace App\Services;
-use App\Models\Availability;use App\Models\Booking;use App\Models\PhotographyPackage;use Illuminate\Support\Facades\DB;use Illuminate\Validation\ValidationException;
+
+use App\Models\Availability;
+use App\Models\Booking;
+use App\Models\PhotographyPackage;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
 class BookingCreationService
 {
-    public function create(int $clientId, int $packageId, int $availabilityId): Booking
+    public function create(int $clientId, int $packageId, int $availabilityId, string $startsAt, int $durationHours): Booking
     {
-        return DB::transaction(function () use ($clientId, $packageId, $availabilityId) {
-            $package = PhotographyPackage::where('is_active', true)->findOrFail($packageId);
-            $slot = Availability::query()->lockForUpdate()->findOrFail($availabilityId);
-            $this->expirePendingForSlot($slot);
-            $fits = $slot->ends_at->greaterThanOrEqualTo($slot->starts_at->addMinutes((int) $package->duration));
-            $taken = Booking::where('availability_id', $slot->id)->whereIn('status', ['pending', 'confirmed', 'completed'])->exists();
+        if (!in_array($durationHours, AvailabilitySlotService::DURATIONS, true)) {
+            throw ValidationException::withMessages(['duration_hours' => 'Session duration must be 2, 4, or 6 hours.']);
+        }
 
-            if (!$slot->is_available || $slot->starts_at->isPast() || !$fits
-                || (int) $slot->photographer_id !== (int) $package->photographer_id || $taken) {
-                throw ValidationException::withMessages(['availability_id' => 'This time slot is no longer available. Please choose another slot.']);
+        return DB::transaction(function () use ($clientId, $packageId, $availabilityId, $startsAt, $durationHours): Booking {
+            $package = PhotographyPackage::query()->where('is_active', true)->findOrFail($packageId);
+            $photographerId = (int) $package->photographer_id;
+            $this->lockPhotographer($photographerId);
+            $window = Availability::query()->lockForUpdate()->findOrFail($availabilityId);
+            $this->expirePendingForPhotographer($photographerId);
+
+            $start = CarbonImmutable::parse($startsAt, AvailabilitySlotService::TIMEZONE);
+            $end = $start->addHours($durationHours);
+            $windowStart = CarbonImmutable::parse($window->getRawOriginal('starts_at'), AvailabilitySlotService::TIMEZONE);
+            $windowEnd = CarbonImmutable::parse($window->getRawOriginal('ends_at'), AvailabilitySlotService::TIMEZONE);
+            $workStart = $start->setTime(8, 0);
+            $workEnd = $start->setTime(22, 0);
+
+            $validWindow = (int) $window->photographer_id === $photographerId
+                && $window->is_available
+                && $windowStart->toDateString() === $start->toDateString()
+                && $start->greaterThan(CarbonImmutable::now(AvailabilitySlotService::TIMEZONE))
+                && !$start->lt($workStart)
+                && !$end->gt($workEnd)
+                && !$start->lt($windowStart)
+                && !$end->gt($windowEnd);
+
+            $conflict = Booking::query()
+                ->where('photographer_id', $photographerId)
+                ->whereIn('status', ['pending', 'confirmed'])
+                ->where(function ($query) use ($start, $end): void {
+                    $query->where(function ($timed) use ($start, $end): void {
+                        $timed->whereNotNull('starts_at')->whereNotNull('ends_at')
+                            ->where('starts_at', '<', $end->format('Y-m-d H:i:s'))
+                            ->where('ends_at', '>', $start->format('Y-m-d H:i:s'));
+                    })->orWhere(function ($legacy) use ($start): void {
+                        $legacy->whereNull('starts_at')->whereHas('availability', function ($availability) use ($start): void {
+                            $availability->whereDate('starts_at', $start->toDateString());
+                        });
+                    });
+                })->exists();
+
+            if (!$validWindow || $conflict) {
+                throw ValidationException::withMessages([
+                    'starts_at' => 'This time is unavailable or overlaps another session. Please choose another time.',
+                ]);
             }
 
-            $booking = Booking::create([
+            return Booking::query()->create([
                 'client_id' => $clientId,
                 'package_id' => $package->id,
-                'photographer_id' => $package->photographer_id,
-                'availability_id' => $slot->id,
+                'photographer_id' => $photographerId,
+                'availability_id' => $window->id,
+                'starts_at' => $start->format('Y-m-d H:i:s'),
+                'ends_at' => $end->format('Y-m-d H:i:s'),
+                'duration_hours' => $durationHours,
                 'status' => 'pending',
                 'expires_at' => now()->addMinutes((int) config('booking.pending_minutes', 15)),
             ]);
-            $slot->update(['is_available' => false]);
-
-            return $booking;
         });
     }
 
@@ -38,22 +82,25 @@ class BookingCreationService
                 ->where('expires_at', '<=', now())->lockForUpdate()->get();
             foreach ($expired as $booking) {
                 $booking->update(['status' => 'failed']);
-                Availability::query()->whereKey($booking->availability_id)->where('starts_at', '>', now())
-                    ->update(['is_available' => true]);
             }
             return $expired->count();
         });
     }
 
-    private function expirePendingForSlot(Availability $slot): void
+    private function expirePendingForPhotographer(int $photographerId): void
     {
-        $expired = Booking::query()->where('availability_id', $slot->id)->where('status', 'pending')
-            ->whereNotNull('expires_at')->where('expires_at', '<=', now())->lockForUpdate()->get();
-        foreach ($expired as $booking) {
-            $booking->update(['status' => 'failed']);
-        }
-        if ($expired->isNotEmpty() && $slot->starts_at->isFuture()) {
-            $slot->update(['is_available' => true]);
-        }
+        Booking::query()->where('photographer_id', $photographerId)->where('status', 'pending')
+            ->whereNotNull('expires_at')->where('expires_at', '<=', now())
+            ->lockForUpdate()->update(['status' => 'failed']);
+    }
+
+    private function lockPhotographer(int $photographerId): void
+    {
+        DB::table('photographer_availability_locks')->insertOrIgnore([
+            'photographer_id' => $photographerId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('photographer_availability_locks')->where('photographer_id', $photographerId)->lockForUpdate()->first();
     }
 }

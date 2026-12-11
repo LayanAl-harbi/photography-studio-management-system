@@ -34,26 +34,34 @@
     @if(!empty($package['description']))<p class="mb-4" style="color:var(--muted);line-height:1.7">{{ $package['description'] }}</p>@endif
     <div class="d-flex flex-wrap align-items-center gap-3 py-3 border-top border-bottom mb-4">
       <strong class="fs-5" style="color:var(--brown)">{{ number_format((float)$package['price'],2) }} {{ app()->isLocale('ar') ? 'ر.س' : 'SAR' }}</strong>
-      <span class="text-secondary">{{ $package['duration'] }} {{ app()->isLocale('ar') ? 'دقيقة' : 'minutes' }}</span>
+      <span class="text-secondary">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}: {{ $durationHours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</span>
       @if($photographerName)<span class="text-secondary">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}: <strong class="text-dark">{{ $photographerName }}</strong></span>@endif
     </div>
 
     <h2 class="h3 mb-3" style="font-family:'Playfair Display',serif;color:var(--brown)">{{ app()->isLocale('ar') ? 'اختر موعدًا متاحًا' : 'Choose an available time' }}</h2>
     @if(session('booking_error'))<div class="alert alert-danger" role="alert">{{ session('booking_error') }}</div>@endif
+    <form method="get" action="{{ route('booking.slots', $package['id']) }}" class="mb-4">
+      <label class="form-label fw-semibold" for="duration-hours">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session duration' }}</label>
+      <select class="form-select" id="duration-hours" name="duration_hours" style="max-width:260px" onchange="this.form.submit()">
+        @foreach([2,4,6] as $hours)<option value="{{ $hours }}" @selected($durationHours === $hours)>{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach
+      </select>
+      <noscript><button class="btn brown-button mt-2" type="submit">{{ app()->isLocale('ar') ? 'عرض الأوقات' : 'Show times' }}</button></noscript>
+    </form>
     @if(empty($slots))
       <div class="alert border mb-0" style="background:#faf7f1;border-color:#dfd0bf!important">{{ app()->isLocale('ar') ? 'لا توجد مواعيد قادمة متاحة حاليًا. تحققي لاحقًا.' : 'There are no upcoming available times right now. Please check again later.' }}</div>
     @else
       <form method="post" action="{{ route('booking.create') }}">
         @csrf
         <input type="hidden" name="package_id" value="{{ $package['id'] }}">
+        <input type="hidden" name="duration_hours" value="{{ $durationHours }}">
         <fieldset>
           <legend class="visually-hidden">{{ app()->isLocale('ar') ? 'المواعيد المتاحة' : 'Available times' }}</legend>
-          @foreach($slots as $slot)
-            @php($startsAt = \Illuminate\Support\Carbon::parse($slot['starts_at']))
-            @php($endsAt = \Illuminate\Support\Carbon::parse($slot['ends_at']))
-            <label class="slot-option" for="availability-{{ $slot['id'] }}">
+          @foreach($slots as $index => $slot)
+            @php($startsAt = \Illuminate\Support\Carbon::parse($slot['starts_at'], \App\Services\AvailabilitySlotService::TIMEZONE))
+            @php($endsAt = \Illuminate\Support\Carbon::parse($slot['ends_at'], \App\Services\AvailabilitySlotService::TIMEZONE))
+            <label class="slot-option" for="availability-{{ $index }}">
               <span><strong>{{ $startsAt->format('D, M j, Y · g:i A') }}</strong><small class="d-block text-muted mt-1">{{ $startsAt->format('g:i A') }} – {{ $endsAt->format('g:i A') }}</small></span>
-              <input id="availability-{{ $slot['id'] }}" type="radio" name="availability_id" value="{{ $slot['id'] }}" required>
+              <span class="d-flex align-items-center gap-2"><input type="hidden" name="starts_at" value="{{ $slot['starts_at'] }}" disabled><input id="availability-{{ $index }}" type="radio" name="availability_id" value="{{ $slot['availability_id'] }}" data-start="{{ $slot['starts_at'] }}" required></span>
             </label>
           @endforeach
         </fieldset>
@@ -69,6 +77,9 @@
 document.querySelector('form[action="{{ route('booking.create') }}"]')?.addEventListener('submit', event => {
   const selected = event.currentTarget.querySelector('input[name="availability_id"]:checked');
   if (!selected) return;
+  const startInput = event.currentTarget.querySelector('input[name="starts_at"]');
+  startInput.value = selected.dataset.start;
+  startInput.disabled = false;
   const button = document.getElementById('booking-submit');
   if (button.disabled) { event.preventDefault(); return; }
   button.disabled = true;

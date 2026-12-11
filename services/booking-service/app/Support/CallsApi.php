@@ -12,9 +12,9 @@ use Illuminate\Validation\ValidationException;
 trait CallsApi
 {
     /** @return array{0:int,1:array} [status, json] */
-    protected function callApi(string $controller, string $method, array $input = [], string $verb = 'POST', array $args = []): array
+    protected function callApi(string $controller, string $method, array $input = [], string $verb = 'POST', array $args = [], array $files = []): array
     {
-        $request = Request::create('/internal', $verb, $input);
+        $request = Request::create('/internal', $verb, $input, [], $files);
         $request->headers->set('Accept', 'application/json');
         if (session('token')) {
             $request->headers->set('Authorization', 'Bearer ' . session('token'));

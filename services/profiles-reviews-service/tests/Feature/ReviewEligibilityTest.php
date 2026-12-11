@@ -89,6 +89,29 @@ class ReviewEligibilityTest extends TestCase
             ->assertJsonCount(1, 'reviews');
     }
 
+    public function test_photographer_owner_page_renders_with_verified_session(): void
+    {
+        Http::fake(['auth.test/api/user' => Http::response([
+            'id' => 22, 'name' => 'Test Photographer', 'role' => 'photographer', 'is_active' => true,
+        ], 200)]);
+
+        $this->withSession([
+            'auth_token' => 'photographer-token',
+            'auth_user_id' => 22,
+            'auth_user_role' => 'photographer',
+        ])->get('/photographer/profile')->assertOk()
+            ->assertSee('Test Photographer')->assertSee('Manage availability');
+    }
+
+    public function test_expired_photographer_session_is_sent_to_login_instead_of_a_false_403(): void
+    {
+        Http::fake(['auth.test/api/user' => Http::response(['message' => 'Unauthenticated.'], 401)]);
+
+        $this->withSession(['auth_token' => 'expired-photographer-token', 'auth_user_id' => 22])
+            ->post('/booking/manage-availability')->assertRedirect('http://auth.test/login')
+            ->assertSessionMissing('auth_token');
+    }
+
     private function fakeClientAndBooking(string $status, int $clientId, int $photographerId): void
     {
         Http::fake([

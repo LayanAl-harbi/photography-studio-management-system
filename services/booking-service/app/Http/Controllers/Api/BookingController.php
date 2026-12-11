@@ -1,7 +1,6 @@
 <?php
 namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
-use App\Models\Availability;
 use App\Models\Booking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -49,12 +48,7 @@ class BookingController extends Controller
                 abort_unless(in_array($next, Booking::TRANSITIONS[$record->status] ?? [], true), 409, 'This booking status transition is not allowed.');
             }
 
-            $slot = Availability::query()->lockForUpdate()->findOrFail($record->availability_id);
             $record->update(['status' => $next, 'expires_at' => null]);
-            if ($next === 'cancelled') {
-                $slot->update(['is_available' => $slot->starts_at->isFuture()]);
-            }
-
             return response()->json(['booking' => $record->fresh()]);
         });
     }
@@ -64,12 +58,16 @@ class BookingController extends Controller
         $data = $request->validate([
             'package_id' => ['required', 'integer', 'min:1'],
             'availability_id' => ['required', 'integer', 'min:1'],
+            'starts_at' => ['required', 'date'],
+            'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ]);
         $clientId = (int) $request->attributes->get('authenticated_client')['id'];
         $booking = app(\App\Services\BookingCreationService::class)->create(
             $clientId,
             (int) $data['package_id'],
             (int) $data['availability_id'],
+            (string) $data['starts_at'],
+            (int) $data['duration_hours'],
         );
 
         return response()->json(['message' => 'Booking created successfully.', 'data' => $booking], 201);

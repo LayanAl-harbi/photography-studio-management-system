@@ -50,7 +50,13 @@ class ExternalServiceHandoffController extends Controller
 
         try {
             $user = Http::withToken($token)->acceptJson()->timeout(5)->get($auth . '/api/user');
-            abort_unless($user->successful() && $user->json('role') === 'photographer' && $user->json('is_active'), 403, 'Only active photographers can manage availability.');
+            if ($user->status() === 401) {
+                $request->session()->forget(['auth_token', 'auth_user_id', 'auth_user_role']);
+                return redirect()->away($auth . '/login');
+            }
+            abort_unless($user->successful(), $user->serverError() ? 503 : 502, 'Authentication Service could not verify your account.');
+            abort_unless($user->json('role') === 'photographer', 403, 'Only photographers can manage availability.');
+            abort_unless((bool) $user->json('is_active'), 403, 'Your photographer account is inactive.');
             $issued = Http::withToken($token)->acceptJson()->timeout(5)
                 ->post($auth . '/api/profile-handoff', ['audience' => 'booking_management']);
         } catch (ConnectionException) {

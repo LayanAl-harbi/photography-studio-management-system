@@ -39,7 +39,7 @@
                 <dt class="small text-secondary fw-normal">{{ app()->isLocale('ar') ? 'المصور' : 'PHOTOGRAPHER' }}</dt>
                 <dd class="fw-semibold mb-3">{{ $checkout['photographer_name'] ?: (app()->isLocale('ar') ? 'سيتم التأكيد' : 'To be confirmed') }}</dd>
                 <dt class="small text-secondary fw-normal">{{ app()->isLocale('ar') ? 'الموعد' : 'SESSION TIME' }}</dt>
-                <dd class="fw-semibold mb-3">{{ \Illuminate\Support\Carbon::parse($checkout['starts_at'])->format('D, M j, Y · g:i A') }} <small class="text-secondary">{{ config('app.timezone') }}</small></dd>
+                <dd class="fw-semibold mb-3">{{ \Illuminate\Support\Carbon::parse($checkout['starts_at'])->timezone('Asia/Riyadh')->format('D, M j, Y · g:i A') }} – {{ \Illuminate\Support\Carbon::parse($checkout['ends_at'])->timezone('Asia/Riyadh')->format('g:i A') }} <small class="text-secondary">{{ app()->isLocale('ar') ? $checkout['duration_hours'] . ' ساعات' : $checkout['duration_hours'] . ' hours' }} · Asia/Riyadh</small></dd>
                 <dt class="small text-secondary fw-normal">{{ app()->isLocale('ar') ? 'العميل' : 'CLIENT' }}</dt>
                 <dd class="fw-semibold mb-3">{{ $client['name'] ?? '' }}</dd>
                 <dt class="small text-secondary fw-normal">{{ app()->isLocale('ar') ? 'حالة الحجز' : 'BOOKING STATUS' }}</dt>

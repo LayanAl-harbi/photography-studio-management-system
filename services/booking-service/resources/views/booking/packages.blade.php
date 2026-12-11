@@ -43,7 +43,8 @@
           <article class="package-card">
             @php($img = $package['image_url'] ?? null)
             @if($img && preg_match('~^https?://~i', $img))
-              <img class="package-photo" src="{{ $img }}" alt="{{ $package['name'] ?? '' }}">
+              <img class="package-photo" src="{{ $img }}" alt="{{ $package['name'] ?? '' }}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <div class="package-photo d-flex align-items-center justify-content-center" aria-hidden="true" hidden style="color:#927460;font-size:42px">✦</div>
             @else
               <div class="package-photo d-flex align-items-center justify-content-center" aria-hidden="true" style="color:#927460;font-size:42px">✦</div>
             @endif
@@ -52,7 +53,7 @@
               <h2 class="h3 mt-2 mb-3" style="font-family:'Playfair Display',serif;color:var(--brown)">{{ $package['name'] }}</h2>
               @if(!empty($package['description']))<p class="mb-4" style="color:var(--muted);line-height:1.7">{{ $package['description'] }}</p>@endif
               <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-4">
-                <span class="small text-secondary">{{ $package['duration'] }} {{ app()->isLocale('ar') ? 'دقيقة' : 'min' }}</span>
+                <span class="small text-secondary">{{ (int) ($package['duration'] / 60) }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</span>
                 <strong class="price">{{ number_format((float)$package['price'],2) }} <small class="fs-6">{{ app()->isLocale('ar') ? 'ر.س' : 'SAR' }}</small></strong>
               </div>
               @if($canBook || $isClient)

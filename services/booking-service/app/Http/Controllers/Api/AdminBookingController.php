@@ -42,6 +42,8 @@ class AdminBookingController extends Controller
             'client_id' => ['required', 'integer', 'min:1'],
             'package_id' => ['required', 'integer', 'min:1'],
             'availability_id' => ['required', 'integer', 'min:1'],
+            'starts_at' => ['required', 'date'],
+            'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ]);
 
         $this->verifyActiveClient($request, (int) $data['client_id']);
@@ -50,6 +52,8 @@ class AdminBookingController extends Controller
             (int) $data['client_id'],
             (int) $data['package_id'],
             (int) $data['availability_id'],
+            (string) $data['starts_at'],
+            (int) $data['duration_hours'],
         );
 
         return response()->json([

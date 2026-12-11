@@ -6,8 +6,15 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 class PackageController extends Controller
 {
+    private function publicImageUrl(string $path): string
+    {
+        $url = Storage::disk('public')->url($path);
+        return str_starts_with($url, '/') ? rtrim((string) config('app.url'), '/') . $url : $url;
+    }
+
     private function verifyPhotographer(Request $request, int $photographerId): void
     {
         $authUrl = rtrim((string) config('services.auth_service.url'), '/');
@@ -27,15 +34,46 @@ class PackageController extends Controller
     public function show(int $package):JsonResponse{return response()->json(['data'=>PhotographyPackage::where('is_active',true)->findOrFail($package)]);}
     public function store(Request $request):JsonResponse
     {
-        $data=$request->validate(['name'=>['required','string','max:160'],'description'=>['nullable','string','max:5000'],'price'=>['required','numeric','min:0'],'duration'=>['required','integer','min:1','max:1440'],'image_url'=>['nullable','string','max:2048'],'photographer_id'=>['required','integer','min:1'],'is_active'=>['sometimes','boolean']]);
+        $data=$request->validate([
+            'name'=>['required','string','max:160'],
+            'description'=>['nullable','string','max:5000'],
+            'price'=>['required','numeric','min:0'],
+            'duration'=>['required','integer','in:120,240,360'],
+            'image_url'=>['nullable','string','max:2048','url'],
+            'image'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
+            'photographer_id'=>['required','integer','min:1'],
+            'is_active'=>['sometimes','boolean'],
+        ]);
         $this->verifyPhotographer($request, (int) $data['photographer_id']);
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('packages', 'public');
+            abort_unless($path, 500, 'Unable to save the package image.');
+            $data['image_url'] = $this->publicImageUrl($path);
+        }
+        unset($data['image']);
         $package=PhotographyPackage::create($data+['is_active'=>$data['is_active']??true]); return response()->json(['data'=>$package],201);
     }
     public function update(Request $request,int $package):JsonResponse
     {
-        $data=$request->validate(['name'=>['sometimes','required','string','max:160'],'description'=>['sometimes','nullable','string','max:5000'],'price'=>['sometimes','required','numeric','min:0'],'duration'=>['sometimes','integer','min:1','max:1440'],'image_url'=>['sometimes','nullable','string','max:2048'],'photographer_id'=>['sometimes','integer','min:1'],'is_active'=>['sometimes','boolean']]);
+        $data=$request->validate([
+            'name'=>['sometimes','required','string','max:160'],
+            'description'=>['sometimes','nullable','string','max:5000'],
+            'price'=>['sometimes','required','numeric','min:0'],
+            'duration'=>['sometimes','integer','in:120,240,360'],
+            'image_url'=>['sometimes','nullable','string','max:2048','url'],
+            'image'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
+            'photographer_id'=>['sometimes','integer','min:1'],
+            'is_active'=>['sometimes','boolean'],
+        ]);
         if (isset($data['photographer_id'])) $this->verifyPhotographer($request, (int) $data['photographer_id']);
-        $record=PhotographyPackage::findOrFail($package);$record->update($data);return response()->json(['data'=>$record->fresh()]);
+        $record=PhotographyPackage::findOrFail($package);
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('packages', 'public');
+            abort_unless($path, 500, 'Unable to save the package image.');
+            $data['image_url'] = $this->publicImageUrl($path);
+        }
+        unset($data['image']);
+        $record->update($data);return response()->json(['data'=>$record->fresh()]);
     }
     public function destroy(Request $request, int $package):JsonResponse
     {
