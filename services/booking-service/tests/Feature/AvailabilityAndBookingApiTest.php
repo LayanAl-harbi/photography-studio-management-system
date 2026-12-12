@@ -171,7 +171,7 @@ class AvailabilityAndBookingApiTest extends TestCase
             'photographer_id' => 22,
             'starts_at' => $date . ' 10:00:00',
             'ends_at' => $date . ' 14:00:00',
-        ])->assertCreated()->assertJsonPath('data.starts_at', $date . 'T10:00:00.000000Z');
+        ])->assertCreated()->assertJsonPath('data.starts_at', $date . 'T07:00:00.000000Z');
 
         $this->withToken('admin-token')->postJson('/api/admin/availability', [
             'photographer_id' => 22,

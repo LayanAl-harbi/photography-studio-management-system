@@ -14,6 +14,6 @@
     <noscript><p>{{ app()->isLocale('ar') ? 'اضغطي للمتابعة.' : 'Select continue to proceed.' }}</p><button type="submit" form="checkout">{{ app()->isLocale('ar') ? 'متابعة للدفع' : 'Continue to checkout' }}</button></noscript>
   </main>
   <form id="checkout" method="post" action="{{ $target }}" hidden><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="code" value="{{ $code }}">@foreach($context as $key=>$value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach</form>
-  <script>document.getElementById('checkout').submit()</script>
+  <script>requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('checkout').submit()))</script>
 </body>
 </html>

@@ -155,8 +155,8 @@ class ReviewController extends Controller
         }
 
         $status = (string) $bookingData['status'];
-        $isPurchased = in_array($status, ['confirmed', 'completed'], true);
-        if (in_array($status, ['pending', 'failed'], true)) {
+        $isPurchased = $status === 'completed';
+        if (in_array($status, ['confirmed', 'pending', 'failed'], true)) {
             $paymentUrl = rtrim((string) config('services.payment_service.url'), '/');
             if ($paymentUrl !== '') {
                 try {

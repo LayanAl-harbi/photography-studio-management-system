@@ -25,6 +25,6 @@
         <input type="hidden" name="code" value="{{ $code }}">
         @if(str_contains($target, '8001/auth/handoff'))<input type="hidden" name="intent" value="{{ $intent }}">@endif
     </form>
-    <script>document.getElementById('handoff').submit();</script>
+    <script>requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('handoff').submit()));</script>
 </body>
 </html>

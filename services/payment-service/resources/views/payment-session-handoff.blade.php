@@ -17,6 +17,6 @@
     <input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="code" value="{{ $code }}"><input type="hidden" name="intent" value="{{ $intent }}">
     @foreach(($context ?? []) as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
   </form>
-  <script>document.getElementById('handoff').submit();</script>
+  <script>requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('handoff').submit()));</script>
 </body>
 </html>

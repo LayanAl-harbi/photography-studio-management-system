@@ -17,6 +17,7 @@ class ReviewEligibilityTest extends TestCase
         config([
             'services.auth_service.url' => 'http://auth.test',
             'services.booking_service.url' => 'http://booking.test',
+            'services.payment_service.url' => 'http://payment.test',
         ]);
     }
 
@@ -126,6 +127,7 @@ class ReviewEligibilityTest extends TestCase
                     'photographer_id' => $photographerId,
                 ],
             ], 200),
+            'payment.test/api/payments/mine' => Http::response(['data' => []], 200),
         ]);
     }
 }

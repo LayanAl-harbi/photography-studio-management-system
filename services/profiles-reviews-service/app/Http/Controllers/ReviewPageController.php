@@ -96,8 +96,9 @@ class ReviewPageController extends Controller
         $records = $payload['data'] ?? $payload['bookings'] ?? $payload;
         abort_unless(is_array($records), 503, 'Unexpected booking response.');
         $alreadyReviewed = Review::pluck('booking_id')->map(fn ($v) => (int) $v)->all();
-        $hasPending = collect($records)->contains(fn ($booking) => is_array($booking) && in_array(($booking['status'] ?? ''), ['pending', 'failed'], true));
-        $paidIds = $hasPending ? $this->paidBookingIds($token, (int) $user['id']) : [];
+        $needsPaymentProof = collect($records)->contains(fn ($booking) => is_array($booking)
+            && in_array(($booking['status'] ?? ''), ['confirmed', 'pending', 'failed'], true));
+        $paidIds = $needsPaymentProof ? $this->paidBookingIds($token, (int) $user['id']) : [];
 
         $available = collect($records)->filter(function ($b) use ($user, $alreadyReviewed, $paidIds) {
             if (!is_array($b)) {
@@ -105,8 +106,8 @@ class ReviewPageController extends Controller
             }
             $bookingId = (int) ($b['id'] ?? 0);
             $status = (string) ($b['status'] ?? '');
-            $isPurchased = in_array($status, ['confirmed', 'completed'], true)
-                || (in_array($status, ['pending', 'failed'], true) && in_array($bookingId, $paidIds, true));
+            $isPurchased = $status === 'completed'
+                || (in_array($status, ['confirmed', 'pending', 'failed'], true) && in_array($bookingId, $paidIds, true));
 
             return $isPurchased
                 && (int) ($b['client_id'] ?? 0) === (int) $user['id']
