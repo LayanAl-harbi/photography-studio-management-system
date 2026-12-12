@@ -57,12 +57,13 @@ class AvailabilityAndBookingApiTest extends TestCase
             'date' => $date,
             'duration_hours' => 4,
             'start_time' => '10:00',
-            'end_time' => '14:00',
         ])->assertRedirect();
 
         $this->assertDatabaseHas('availabilities', [
             'photographer_id' => 22,
             'starts_at' => $date . ' 10:00:00',
+            'ends_at' => $date . ' 14:00:00',
+            'duration_hours' => 4,
         ]);
 
         $this->withSession([
@@ -410,11 +411,11 @@ class AvailabilityAndBookingApiTest extends TestCase
             ->assertDontSee($startsAt->copy()->addDay()->toDateString());
         $newDate = $startsAt->copy()->addDays(3)->toDateString();
         $this->withSession($photographerSession)->put('/schedule/' . $own->id, [
-            'date' => $newDate, 'duration_hours' => 4, 'start_time' => '08:00', 'end_time' => '17:00',
+            'date' => $newDate, 'duration_hours' => 4, 'start_time' => '08:00',
         ])->assertRedirect();
         $this->assertDatabaseHas('availabilities', ['id' => $own->id, 'starts_at' => $newDate . ' 08:00:00']);
         $this->withSession($photographerSession)->put('/schedule/' . $other->id, [
-            'date' => $newDate, 'duration_hours' => 4, 'start_time' => '08:00', 'end_time' => '17:00',
+            'date' => $newDate, 'duration_hours' => 4, 'start_time' => '08:00',
         ])->assertForbidden();
         $this->withSession($photographerSession)->post('/schedule/' . $other->id . '/delete')->assertForbidden();
         $this->withSession($photographerSession)

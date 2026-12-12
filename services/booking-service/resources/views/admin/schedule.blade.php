@@ -22,11 +22,11 @@
 @if(session('success'))<div class="alert alert-success" role="status">{{ session('success') }}</div>@endif
 @if(session('error'))<div class="alert alert-danger" role="alert">{{ session('error') }}</div>@endif
 
-<form method="POST" action="{{ url('/schedule') }}" class="studio-card availability-entry p-4 p-lg-5 mb-4">
+<form method="POST" action="{{ url('/schedule') }}" class="studio-card availability-entry availability-form p-4 p-lg-5 mb-4">
   @csrf
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
     <div><div class="eyebrow mb-2">{{ app()->isLocale('ar') ? 'إتاحة المصور' : 'PHOTOGRAPHER AVAILABILITY' }}</div><h3 class="mb-1" style="font-size:22px">{{ __('Add an available time') }}</h3>
-      <p class="text-muted mb-0 small">{{ app()->isLocale('ar') ? 'حددي مدة الجلسة أولاً، ثم أضيفي الفترات المتاحة لهذه المدة. يمكن تكرار الوقت نفسه لمدد مختلفة.' : 'Choose the session length, then add the time windows you can offer for it. You can list the same hours for different durations.' }}</p>
+      <p class="text-muted mb-0 small">{{ app()->isLocale('ar') ? 'اختاري مدة الجلسة ووقت بدايتها؛ سيحسب النظام وقت النهاية تلقائيًا. أضيفي كل موعد متاح بشكل مستقل.' : 'Choose a session length and its start time; the end time is calculated automatically. Add each available session separately.' }}</p>
     </div>
     <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ app()->isLocale('ar') ? '08:00 صباحًا – 22:00 مساءً' : '08:00 AM – 10:00 PM' }}</span>
   </div>
@@ -40,13 +40,9 @@
         </select>
       </div>
     @endif
-    <div class="col-md-3"><label class="form-label fw-semibold" for="availability-duration">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</label><select id="availability-duration" class="form-select time-field" name="duration_hours" required><option value="">—</option>@foreach([2,4,6] as $hours)<option value="{{ $hours }}">{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach</select></div>
-    <div class="col-md-3"><label class="form-label fw-semibold" for="availability-date">{{ __('Date') }}</label><input id="availability-date" class="form-control time-field" type="date" name="date" min="{{ now()->toDateString() }}" required></div>
-    <div class="col-md-5"><label class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'الفترة المتاحة لهذه المدة' : 'Available hours for this duration' }}</label><div class="availability-window">
-      <div><label class="small text-muted mb-1" for="availability-start">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input id="availability-start" class="form-control time-field" type="time" name="start_time" min="08:00" max="22:00" value="08:00" required></div>
-      <span class="availability-window-separator">—</span>
-      <div><label class="small text-muted mb-1" for="availability-end">{{ app()->isLocale('ar') ? 'إلى' : 'To' }}</label><input id="availability-end" class="form-control time-field" type="time" name="end_time" min="08:00" max="22:00" value="10:00" required></div>
-    </div></div>
+    <div class="col-md-2"><label class="form-label fw-semibold" for="availability-duration">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</label><select id="availability-duration" class="form-select time-field duration-picker" name="duration_hours" required><option value="">—</option>@foreach([2,4,6] as $hours)<option value="{{ $hours }}">{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach</select></div>
+    <div class="col-md-2"><label class="form-label fw-semibold" for="availability-date">{{ __('Date') }}</label><input id="availability-date" class="form-control time-field" type="date" name="date" min="{{ now()->toDateString() }}" required></div>
+    <div class="col-md-3"><label class="form-label fw-semibold" for="availability-start">{{ app()->isLocale('ar') ? 'وقت البداية' : 'Start time' }}</label><input id="availability-start" class="form-control time-field start-picker" type="time" name="start_time" min="08:00" max="20:00" step="3600" required><div class="form-text">{{ app()->isLocale('ar') ? 'النهاية تلقائيًا: ' : 'End time: ' }}<strong class="end-preview">—</strong></div></div>
     <div class="col-md-3 d-flex align-items-end"><button class="btn btn-studio w-100 py-3" type="submit">{{ app()->isLocale('ar') ? 'إضافة الفترة' : 'Add availability' }} <span aria-hidden="true">＋</span></button></div>
   </div>
 </form>
@@ -68,7 +64,7 @@
           @unless($s['is_booked'])
             <details class="mb-2">
               <summary class="btn btn-line btn-sm">{{ __('Edit') }}</summary>
-              <form method="POST" action="{{ route('schedule.update', $s['id']) }}" class="studio-card p-3 mt-2 text-start" style="min-width:270px">
+              <form method="POST" action="{{ route('schedule.update', $s['id']) }}" class="studio-card availability-form p-3 mt-2 text-start" style="min-width:270px">
                 @csrf @method('PUT')
                 @if($role === 'admin')
                   <label class="form-label">{{ __('Photographer') }}</label>
@@ -76,10 +72,10 @@
                     @foreach($photographers as $ph)<option value="{{ $ph['id'] }}" @selected((int) $s['photographer_id'] === (int) $ph['id'])>{{ $ph['name'] }} (#{{ $ph['id'] }})</option>@endforeach
                   </select>
                 @endif
-                <label class="form-label">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</label><select class="form-select mb-2" name="duration_hours" required><option value="" disabled @selected(!$s['duration_hours'])>—</option>@foreach([2,4,6] as $hours)<option value="{{ $hours }}" @selected((int) ($s['duration_hours'] ?? 0) === $hours)>{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach</select>
+                <label class="form-label">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</label><select class="form-select mb-2 duration-picker" name="duration_hours" required><option value="" disabled @selected(!$s['duration_hours'])>—</option>@foreach([2,4,6] as $hours)<option value="{{ $hours }}" @selected((int) ($s['duration_hours'] ?? 0) === $hours)>{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach</select>
                 <label class="form-label">{{ __('Date') }}</label><input class="form-control mb-2" type="date" name="date" value="{{ $startsAt->format('Y-m-d') }}" min="{{ now()->toDateString() }}" required>
-                <label class="form-label">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input class="form-control mb-2" type="time" name="start_time" min="08:00" max="22:00" value="{{ $startsAt->format('H:i') }}" required>
-                <label class="form-label">{{ app()->isLocale('ar') ? 'إلى' : 'To' }}</label><input class="form-control mb-2" type="time" name="end_time" min="08:00" max="22:00" value="{{ $endsAt->format('H:i') }}" required>
+                <label class="form-label">{{ app()->isLocale('ar') ? 'وقت البداية' : 'Start time' }}</label><input class="form-control mb-2 start-picker" type="time" name="start_time" min="08:00" max="20:00" step="3600" value="{{ $startsAt->format('H:i') }}" required>
+                <div class="small text-muted mb-2">{{ app()->isLocale('ar') ? 'وقت النهاية تلقائيًا: ' : 'End time: ' }}<strong class="end-preview">{{ $endsAt->format('H:i') }}</strong></div>
                 <button class="btn btn-studio btn-sm" type="submit">{{ __('Save changes') }}</button>
               </form>
             </details>
@@ -97,4 +93,25 @@
     </tbody>
   </table>
 </div>
+<script>
+(() => {
+  document.querySelectorAll('.availability-form').forEach(form => {
+    const duration = form.querySelector('.duration-picker');
+    const start = form.querySelector('.start-picker');
+    const endPreview = form.querySelector('.end-preview');
+    const updatePreview = () => {
+      const hours = Number(duration.value || 2);
+      const maxStart = 22 - hours;
+      start.max = `${String(maxStart).padStart(2, '0')}:00`;
+      if (!start.value) { endPreview.textContent = '—'; return; }
+      const [h, m] = start.value.split(':').map(Number);
+      const end = h * 60 + m + hours * 60;
+      endPreview.textContent = `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+    };
+    duration.addEventListener('change', updatePreview);
+    start.addEventListener('input', updatePreview);
+    updatePreview();
+  });
+})();
+</script>
 @endsection

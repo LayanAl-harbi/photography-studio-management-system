@@ -128,16 +128,16 @@ class AdminPageController extends Controller
         $rules = [
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
             'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ];
         if (session('user.role') === 'admin') {
             $rules['photographer_id'] = ['required', 'integer', 'min:1'];
         }
         $data = $request->validate($rules);
+        $startsAt = \Carbon\CarbonImmutable::parse($data['date'] . ' ' . $data['start_time'], \App\Services\AvailabilitySlotService::TIMEZONE);
         $input = [
-            'starts_at' => $data['date'] . ' ' . $data['start_time'] . ':00',
-            'ends_at' => $data['date'] . ' ' . $data['end_time'] . ':00',
+            'starts_at' => $startsAt->format('Y-m-d H:i:s'),
+            'ends_at' => $startsAt->addHours((int) $data['duration_hours'])->format('Y-m-d H:i:s'),
             'duration_hours' => (int) $data['duration_hours'],
         ];
         $method = 'store';
@@ -155,16 +155,16 @@ class AdminPageController extends Controller
         $rules = [
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
             'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ];
         if (session('user.role') === 'admin') {
             $rules['photographer_id'] = ['required', 'integer', 'min:1'];
         }
         $data = $request->validate($rules);
+        $startsAt = \Carbon\CarbonImmutable::parse($data['date'] . ' ' . $data['start_time'], \App\Services\AvailabilitySlotService::TIMEZONE);
         $input = [
-            'starts_at' => $data['date'] . ' ' . $data['start_time'] . ':00',
-            'ends_at' => $data['date'] . ' ' . $data['end_time'] . ':00',
+            'starts_at' => $startsAt->format('Y-m-d H:i:s'),
+            'ends_at' => $startsAt->addHours((int) $data['duration_hours'])->format('Y-m-d H:i:s'),
             'duration_hours' => (int) $data['duration_hours'],
         ];
 
