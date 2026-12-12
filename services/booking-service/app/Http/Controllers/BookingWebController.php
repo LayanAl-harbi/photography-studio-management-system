@@ -120,13 +120,18 @@ class BookingWebController extends Controller
         $package = $packageModel->toArray();
         abort_unless(!empty($package['photographer_id']), 503, 'Package photographer information is missing.');
 
-        $durationHours = (int) $request->query('duration_hours', (int) ($package['duration'] / 60));
-        abort_unless(in_array($durationHours, AvailabilitySlotService::DURATIONS, true), 422, 'Choose a 2, 4, or 6 hour session.');
-        $slots = app(AvailabilitySlotService::class)->forPhotographer((int) $package['photographer_id'], $durationHours);
+        $durationHours = $request->query('duration_hours');
+        if ($durationHours !== null) {
+            abort_unless(ctype_digit((string) $durationHours) && in_array((int) $durationHours, AvailabilitySlotService::DURATIONS, true), 422, 'Choose a 2, 4, or 6 hour session.');
+            $durationHours = (int) $durationHours;
+            $slots = app(AvailabilitySlotService::class)->forPhotographer((int) $package['photographer_id'], $durationHours);
+            $request->session()->put('slots_'.$packageId.'_'.$durationHours, $slots);
+        } else {
+            $durationHours = null;
+            $slots = [];
+        }
 
         $request->session()->put('package_'.$packageId, $package);
-        $request->session()->put('slots_'.$packageId.'_'.$durationHours, $slots);
-
         return view('booking.slots', [
             'package' => $package,
             'slots' => $slots,

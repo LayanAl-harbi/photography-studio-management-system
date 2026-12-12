@@ -478,25 +478,18 @@ class AvailabilityAndBookingApiTest extends TestCase
         $this->assertDatabaseHas('packages', ['name' => 'Portrait Upload', 'image_url' => $imageUrl]);
     }
 
-    public function test_package_duration_api_only_accepts_two_four_or_six_hours(): void
+    public function test_package_duration_is_not_set_by_admin_and_client_chooses_session_length(): void
     {
         $this->fakeAdminAndPhotographer();
         $payload = [
-            'name' => 'Duration choices', 'price' => 100, 'duration' => 120,
+            'name' => 'Duration choices', 'price' => 100,
             'photographer_id' => 22,
         ];
 
-        foreach ([120, 240, 360] as $duration) {
-            $payload['duration'] = $duration;
-            $this->withToken('admin-token')->postJson('/api/packages', $payload)->assertCreated();
-        }
+        $package = $this->withToken('admin-token')->postJson('/api/packages', $payload + ['duration' => 360])
+            ->assertCreated()->assertJsonPath('data.duration', 120)->json('data');
+        $this->assertDatabaseHas('packages', ['id' => $package['id'], 'duration' => 120]);
 
-        foreach ([60, 180, 300] as $duration) {
-            $payload['duration'] = $duration;
-            $this->withToken('admin-token')->postJson('/api/packages', $payload)->assertUnprocessable();
-        }
-
-        $this->assertDatabaseCount('packages', 3);
     }
 
     public function test_booking_service_admin_package_form_passes_uploaded_image_to_the_api_controller(): void

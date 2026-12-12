@@ -32,7 +32,7 @@ class AdminPageController extends Controller
         [$status, $json] = $this->callApi(
             PackageController::class,
             'store',
-            $request->only('name', 'description', 'price', 'duration', 'photographer_id', 'image_url', 'is_active'),
+            $request->only('name', 'description', 'price', 'photographer_id', 'image_url', 'is_active'),
             'POST',
             [],
             $request->hasFile('image') ? ['image' => $request->file('image')] : [],
@@ -46,7 +46,7 @@ class AdminPageController extends Controller
         [$status, $json] = $this->callApi(
             PackageController::class,
             'update',
-            $request->only('name', 'description', 'price', 'duration', 'photographer_id', 'image_url', 'is_active'),
+            $request->only('name', 'description', 'price', 'photographer_id', 'image_url', 'is_active'),
             'PUT',
             [$id],
             $request->hasFile('image') ? ['image' => $request->file('image')] : [],

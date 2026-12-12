@@ -38,12 +38,12 @@ class PackageController extends Controller
             'name'=>['required','string','max:160'],
             'description'=>['nullable','string','max:5000'],
             'price'=>['required','numeric','min:0'],
-            'duration'=>['required','integer','in:120,240,360'],
             'image_url'=>['nullable','string','max:2048','url'],
             'image'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
             'photographer_id'=>['required','integer','min:1'],
             'is_active'=>['sometimes','boolean'],
         ]);
+        $data['duration'] = 120;
         $this->verifyPhotographer($request, (int) $data['photographer_id']);
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('packages', 'public');
@@ -59,7 +59,6 @@ class PackageController extends Controller
             'name'=>['sometimes','required','string','max:160'],
             'description'=>['sometimes','nullable','string','max:5000'],
             'price'=>['sometimes','required','numeric','min:0'],
-            'duration'=>['sometimes','integer','in:120,240,360'],
             'image_url'=>['sometimes','nullable','string','max:2048','url'],
             'image'=>['nullable','image','mimes:jpg,jpeg,png,webp','max:5120'],
             'photographer_id'=>['sometimes','integer','min:1'],

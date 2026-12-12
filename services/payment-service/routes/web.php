@@ -29,6 +29,14 @@ Route::get('/', function () {
         $rawPhotographers = [];
     }
 
+    try {
+        $rawReviews = $profilesUrl !== ''
+            ? Http::acceptJson()->timeout(5)->get($profilesUrl . '/api/reviews')->json()
+            : [];
+    } catch (ConnectionException) {
+        $rawReviews = [];
+    }
+
     $photographers = collect(is_array($rawPhotographers) ? $rawPhotographers : [])
         ->map(function ($ph) use ($profilesUrl) {
             $id = $ph['id'] ?? null;
@@ -60,6 +68,7 @@ Route::get('/', function () {
     return view('home', [
         'livePackages' => is_array($packages) ? $packages : [],
         'livePhotographers' => $photographers,
+        'liveReviews' => is_array($rawReviews) ? $rawReviews : [],
     ]);
 });
 

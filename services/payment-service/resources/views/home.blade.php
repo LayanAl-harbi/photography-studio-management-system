@@ -203,9 +203,7 @@
         </div>
       </div>
       <div class="row g-4" id="reviewGrid">
-        <div class="col-12 text-center py-4 text-secondary">
-          {{ app()->isLocale('ar') ? 'لا توجد تقييمات مسجلة في قاعدة البيانات بعد.' : 'No reviews recorded in the database yet.' }}
-        </div>
+        <div class="col-12 text-center py-4 text-secondary">{{ app()->isLocale('ar') ? 'جارٍ تحميل التقييمات…' : 'Loading reviews…' }}</div>
       </div>
     </div>
   </section>
@@ -223,5 +221,31 @@ if (track && track.firstElementChild) {
     requestAnimationFrame(moveRibbon);
   })();
 }
+
+const liveReviews = @json($liveReviews ?? []);
+const photographerNames = Object.fromEntries(@json($livePhotographers ?? []).map(p => [String(p.id), p.name]));
+const reviewGrid = document.getElementById('reviewGrid');
+const emptyReviewsText = @json(app()->isLocale('ar') ? 'لا توجد تقييمات مسجلة في قاعدة البيانات بعد.' : 'No reviews recorded in the database yet.');
+function renderReviews() {
+  const photographer = document.getElementById('reviewFilter')?.value ?? 'all';
+  const stars = document.getElementById('starFilter')?.value ?? 'all';
+  const filtered = liveReviews.filter(review =>
+    (photographer === 'all' || String(review.photographer_id) === photographer) &&
+    (stars === 'all' || Number(review.rating) === Number(stars))
+  );
+  if (!filtered.length) {
+    reviewGrid.innerHTML = `<div class="col-12 text-center py-4 text-secondary">${emptyReviewsText}</div>`;
+    return;
+  }
+  reviewGrid.innerHTML = filtered.map(review => {
+    const name = photographerNames[String(review.photographer_id)] || @json(app()->isLocale('ar') ? 'المصور' : 'Photographer');
+    const date = review.created_at ? new Date(review.created_at).toLocaleDateString(document.documentElement.lang === 'ar' ? 'ar' : 'en') : '';
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    return `<div class="col-md-6"><article class="h-100 p-4 bg-white border rounded-2"><div class="text-warning fs-5" aria-label="${safe(review.rating)} stars">${'★'.repeat(Math.max(0, Math.min(5, Number(review.rating) || 0)))}${'☆'.repeat(5-Math.max(0, Math.min(5, Number(review.rating) || 0)))}</div><p class="my-3" style="white-space:pre-line">${safe(review.comment)}</p><div class="small text-secondary">${safe(name)}${date ? ` · ${safe(date)}` : ''}</div></article></div>`;
+  }).join('');
+}
+document.getElementById('reviewFilter')?.addEventListener('change', renderReviews);
+document.getElementById('starFilter')?.addEventListener('change', renderReviews);
+renderReviews();
 </script>
 @endsection

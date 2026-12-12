@@ -53,7 +53,7 @@
               <h2 class="h3 mt-2 mb-3" style="font-family:'Playfair Display',serif;color:var(--brown)">{{ $package['name'] }}</h2>
               @if(!empty($package['description']))<p class="mb-4" style="color:var(--muted);line-height:1.7">{{ $package['description'] }}</p>@endif
               <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-4">
-                <span class="small text-secondary">{{ (int) ($package['duration'] / 60) }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</span>
+                <span class="small text-secondary">{{ app()->isLocale('ar') ? 'اختاري مدة الجلسة عند الحجز' : 'Choose session length when booking' }}</span>
                 <strong class="price">{{ number_format((float)$package['price'],2) }} <small class="fs-6">{{ app()->isLocale('ar') ? 'ر.س' : 'SAR' }}</small></strong>
               </div>
               @if($canBook || $isClient)

@@ -34,7 +34,7 @@
     @if(!empty($package['description']))<p class="mb-4" style="color:var(--muted);line-height:1.7">{{ $package['description'] }}</p>@endif
     <div class="d-flex flex-wrap align-items-center gap-3 py-3 border-top border-bottom mb-4">
       <strong class="fs-5" style="color:var(--brown)">{{ number_format((float)$package['price'],2) }} {{ app()->isLocale('ar') ? 'ر.س' : 'SAR' }}</strong>
-      <span class="text-secondary">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}: {{ $durationHours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</span>
+      @if($durationHours)<span class="text-secondary">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}: {{ $durationHours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</span>@endif
       @if($photographerName)<span class="text-secondary">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}: <strong class="text-dark">{{ $photographerName }}</strong></span>@endif
     </div>
 
@@ -43,11 +43,14 @@
     <form method="get" action="{{ route('booking.slots', $package['id']) }}" class="mb-4">
       <label class="form-label fw-semibold" for="duration-hours">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session duration' }}</label>
       <select class="form-select" id="duration-hours" name="duration_hours" style="max-width:260px" onchange="this.form.submit()">
+        <option value="" disabled @selected(!$durationHours)>{{ app()->isLocale('ar') ? 'اختاري المدة' : 'Choose a duration' }}</option>
         @foreach([2,4,6] as $hours)<option value="{{ $hours }}" @selected($durationHours === $hours)>{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach
       </select>
       <noscript><button class="btn brown-button mt-2" type="submit">{{ app()->isLocale('ar') ? 'عرض الأوقات' : 'Show times' }}</button></noscript>
     </form>
-    @if(empty($slots))
+    @if(!$durationHours)
+      <div class="alert border mb-0" style="background:#faf7f1;border-color:#dfd0bf!important">{{ app()->isLocale('ar') ? 'اختاري مدة الجلسة لعرض الأوقات المتاحة.' : 'Choose a session length to see available times.' }}</div>
+    @elseif(empty($slots))
       <div class="alert border mb-0" style="background:#faf7f1;border-color:#dfd0bf!important">{{ app()->isLocale('ar') ? 'لا توجد مواعيد قادمة متاحة حاليًا. تحققي لاحقًا.' : 'There are no upcoming available times right now. Please check again later.' }}</div>
     @else
       <form method="post" action="{{ route('booking.create') }}">
