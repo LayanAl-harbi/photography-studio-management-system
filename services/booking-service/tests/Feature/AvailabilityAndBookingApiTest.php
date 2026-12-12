@@ -70,7 +70,8 @@ class AvailabilityAndBookingApiTest extends TestCase
         $this->withSession([
             'user' => ['id' => 1, 'name' => 'Admin', 'role' => 'admin'],
             'token' => 'admin-token',
-        ])->get('/schedule')->assertOk()->assertSee($date)->assertSee('10:00')->assertSee('14:00');
+        ])->get('/schedule')->assertOk()->assertSee($date)->assertSee('10:00')->assertSee('14:00')
+            ->assertSee('2 hours')->assertSee('4 hours')->assertSee('6 hours');
     }
 
     public function test_duplicate_photographer_workday_is_rejected_and_another_day_is_allowed(): void
@@ -445,7 +446,8 @@ class AvailabilityAndBookingApiTest extends TestCase
         ]);
         $admin = ['user' => ['id' => 1, 'name' => 'Admin', 'role' => 'admin'], 'token' => 'admin-token'];
 
-        $this->withSession($admin)->get('/admin/packages')->assertOk()->assertSee('Manage packages')->assertSee('Portrait');
+        $this->withSession($admin)->get('/admin/packages')->assertOk()->assertSee('Manage packages')->assertSee('Portrait')
+            ->assertDontSee('new-duration')->assertDontSee('name="duration"');
         $this->withSession($admin)->get('/admin/bookings?status=pending')
             ->assertOk()->assertSee('Manage bookings')->assertSee('Portrait')->assertSee('pending');
         $this->withSession($admin)->post('/admin/bookings/' . Booking::first()->id . '/status', ['status' => 'confirmed'])
