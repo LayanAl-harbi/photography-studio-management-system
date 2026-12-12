@@ -118,6 +118,7 @@ class LocalizationTest extends TestCase
             ->assertSee('"no_available_time_slots":"No available time slots"', false)
             ->assertSee('"confirmed":"Confirmed"', false)
             ->assertSee('"pending":"Pending"', false)
+            ->assertSee('"failed":"failed"', false)
             ->assertSee('"available_times_load_failed":"Available times could not be loaded. Please retry."', false)
             ->assertSee('DASHBOARD_TEXT.booking_statuses[status]', false)
             ->assertSee('DASHBOARD_TEXT.no_available_time_slots', false)
@@ -129,6 +130,7 @@ class LocalizationTest extends TestCase
             ->assertSee('"no_available_time_slots":"لا توجد أوقات متاحة"', false)
             ->assertSee('"confirmed":"مؤكد"', false)
             ->assertSee('"pending":"قيد الانتظار"', false)
+            ->assertSee('"failed":"فشل"', false)
             ->assertSee('"available_times_load_failed":"تعذر تحميل الأوقات المتاحة. حاول مرة أخرى."', false);
     }
 

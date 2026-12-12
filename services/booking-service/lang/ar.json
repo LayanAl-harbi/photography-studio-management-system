@@ -83,6 +83,7 @@
   "You can only cancel your own bookings.": "يمكنك إلغاء حجوزاتك فقط.",
   "You do not have permission to change this booking.": "ليس لديك صلاحية لتعديل هذا الحجز.",
   "This slot overlaps an existing slot for the photographer.": "هذا الموعد يتقاطع مع موعد آخر للمصوّر.",
+  "This time overlaps an existing availability slot for this photographer, regardless of package.": "يتعارض هذا الوقت مع فترة إتاحة موجودة لهذا المصوّر، بغض النظر عن الباقة.",
   "A booked slot cannot be changed.": "لا يمكن تعديل موعد محجوز.",
   "A slot with bookings cannot be deleted.": "لا يمكن حذف موعد عليه حجز.",
   "You can only edit your own availability.": "يمكنك تعديل مواعيدك فقط.",

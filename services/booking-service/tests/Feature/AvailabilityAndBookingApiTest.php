@@ -241,6 +241,17 @@ class AvailabilityAndBookingApiTest extends TestCase
             ->assertJsonValidationErrors('starts_at')
             ->assertJsonPath('errors.starts_at.0', 'This time overlaps an existing availability slot for this photographer, regardless of package.');
 
+        app()->setLocale('ar');
+        $this->withToken('admin-token')->postJson('/api/admin/availability', [
+            'photographer_id' => 22,
+            'package_id' => $secondPackage->id,
+            'duration_hours' => 4,
+            'starts_at' => $date . ' 15:00:00',
+            'ends_at' => $date . ' 19:00:00',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('starts_at')
+            ->assertJsonPath('errors.starts_at.0', 'يتعارض هذا الوقت مع فترة إتاحة موجودة لهذا المصوّر، بغض النظر عن الباقة.');
+
         $this->assertDatabaseCount('availabilities', 1);
     }
 

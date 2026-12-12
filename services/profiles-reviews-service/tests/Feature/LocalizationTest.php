@@ -38,4 +38,22 @@ class LocalizationTest extends TestCase
             ->assertOk()
             ->assertSee('lang="en" dir="ltr"', false);
     }
+
+    public function test_client_profile_heading_uses_the_complete_profile_translation(): void
+    {
+        app()->setLocale('en');
+        $this->view('profiles.show', [
+            'profile' => null,
+            'id' => 1,
+            'user' => ['name' => 'Client'],
+        ])->assertSee('My Profile', false);
+
+        app()->setLocale('ar');
+        $this->view('profiles.show', [
+            'profile' => null,
+            'id' => 1,
+            'user' => ['name' => 'Client'],
+        ])->assertSee('ملفي الشخصي', false)
+            ->assertDontSee('ملفي الملف الشخصي', false);
+    }
 }

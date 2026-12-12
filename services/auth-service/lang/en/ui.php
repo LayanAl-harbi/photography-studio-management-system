@@ -220,6 +220,7 @@ return [
             'booking_statuses' => [
                 'confirmed' => 'Confirmed',
                 'pending' => 'Pending',
+                'failed' => 'failed',
             ],
             'no_available_time_slots' => 'No available time slots',
             'available_times_load_failed' => 'Available times could not be loaded. Please retry.',

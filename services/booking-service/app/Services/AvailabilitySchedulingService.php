@@ -91,7 +91,7 @@ class AvailabilitySchedulingService
 
         if ($overlap) {
             throw ValidationException::withMessages([
-                'starts_at' => 'This time overlaps an existing availability slot for this photographer, regardless of package.',
+                'starts_at' => __('This time overlaps an existing availability slot for this photographer, regardless of package.'),
             ]);
         }
     }

@@ -354,7 +354,11 @@
             </div>
 
             <h1 class="section-title">
-                {{ __('messages.my') }} <em>{{ __('messages.profile') }}</em>
+                @if(app()->getLocale() === 'ar')
+                    {{ __('messages.my_profile') }}
+                @else
+                    {{ __('messages.my') }} <em>{{ __('messages.profile') }}</em>
+                @endif
             </h1>
 
             <p class="section-intro mx-auto mt-3">

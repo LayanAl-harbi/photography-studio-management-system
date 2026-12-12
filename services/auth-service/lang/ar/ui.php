@@ -220,6 +220,7 @@ return [
             'booking_statuses' => [
                 'confirmed' => 'مؤكد',
                 'pending' => 'قيد الانتظار',
+                'failed' => 'فشل',
             ],
             'no_available_time_slots' => 'لا توجد أوقات متاحة',
             'available_times_load_failed' => 'تعذر تحميل الأوقات المتاحة. حاول مرة أخرى.',
