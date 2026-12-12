@@ -33,16 +33,16 @@
     <h1 class="display-5 mb-2" style="font-family:'Playfair Display',serif;color:var(--brown)">{{ $package['name'] }}</h1>
     @if(!empty($package['description']))<p class="mb-4" style="color:var(--muted);line-height:1.7">{{ $package['description'] }}</p>@endif
     <div class="d-flex flex-wrap align-items-center gap-3 py-3 border-top border-bottom mb-4">
-      <strong class="fs-5" style="color:var(--brown)">{{ number_format((float)$package['price'],2) }} {{ app()->isLocale('ar') ? 'ر.س' : 'SAR' }}</strong>
+      <strong id="booking-price" class="fs-5" style="color:var(--brown)" data-base-price="{{ number_format((float) $package['price'], 2, '.', '') }}">{{ number_format($displayPrice, 2) }} {{ app()->isLocale('ar') ? 'ر.س' : 'SAR' }}</strong>
       @if($durationHours)<span class="text-secondary">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}: {{ $durationHours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</span>@endif
       @if($photographerName)<span class="text-secondary">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}: <strong class="text-dark">{{ $photographerName }}</strong></span>@endif
     </div>
 
     <h2 class="h3 mb-3" style="font-family:'Playfair Display',serif;color:var(--brown)">{{ app()->isLocale('ar') ? 'اختر موعدًا متاحًا' : 'Choose an available time' }}</h2>
     @if(session('booking_error'))<div class="alert alert-danger" role="alert">{{ session('booking_error') }}</div>@endif
-    <form method="get" action="{{ route('booking.slots', $package['id']) }}" class="mb-4">
+    <form id="duration-form" method="get" action="{{ route('booking.slots', $package['id']) }}" class="mb-4">
       <label class="form-label fw-semibold" for="duration-hours">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session duration' }}</label>
-      <select class="form-select" id="duration-hours" name="duration_hours" style="max-width:260px" onchange="this.form.submit()">
+      <select class="form-select" id="duration-hours" name="duration_hours" style="max-width:260px">
         <option value="" disabled @selected(!$durationHours)>{{ app()->isLocale('ar') ? 'اختاري المدة' : 'Choose a duration' }}</option>
         @foreach([2,4,6] as $hours)<option value="{{ $hours }}" @selected($durationHours === $hours)>{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach
       </select>
@@ -77,6 +77,16 @@
 @include('booking.footer')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+document.getElementById('duration-hours').addEventListener('change', event => {
+  const duration = Number(event.currentTarget.value);
+  const basePrice = Number(document.getElementById('booking-price').dataset.basePrice);
+  const multiplier = duration === 4 ? 1.5 : duration === 6 ? 2 : 1;
+  const formattedPrice = (basePrice * multiplier).toFixed(2);
+  const price = document.getElementById('booking-price');
+  price.textContent = `${formattedPrice} ${document.documentElement.lang === 'ar' ? 'ر.س' : 'SAR'}`;
+  document.getElementById('duration-form').submit();
+});
+
 document.querySelector('form[action="{{ route('booking.create') }}"]')?.addEventListener('submit', event => {
   const selected = event.currentTarget.querySelector('input[name="availability_id"]:checked');
   if (!selected) return;

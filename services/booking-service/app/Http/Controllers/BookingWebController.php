@@ -124,7 +124,7 @@ class BookingWebController extends Controller
         if ($durationHours !== null) {
             abort_unless(ctype_digit((string) $durationHours) && in_array((int) $durationHours, AvailabilitySlotService::DURATIONS, true), 422, 'Choose a 2, 4, or 6 hour session.');
             $durationHours = (int) $durationHours;
-            $slots = app(AvailabilitySlotService::class)->forPhotographer((int) $package['photographer_id'], $durationHours);
+            $slots = app(AvailabilitySlotService::class)->forPhotographer((int) $package['photographer_id'], $durationHours, $packageId);
             $request->session()->put('slots_'.$packageId.'_'.$durationHours, $slots);
         } else {
             $durationHours = null;
@@ -136,6 +136,11 @@ class BookingWebController extends Controller
             'package' => $package,
             'slots' => $slots,
             'durationHours' => $durationHours,
+            'displayPrice' => round((float) $package['price'] * match ($durationHours) {
+                4 => 1.5,
+                6 => 2,
+                default => 1,
+            }, 2),
             'photographerName' => $slots[0]['photographer_name'] ?? null,
         ]);
     }
@@ -230,7 +235,7 @@ class BookingWebController extends Controller
             'booking_id' => (string) $booking['id'],
             'client_id' => (string) $user['id'],
             'client_name' => (string) ($user['name'] ?? ''),
-            'amount' => number_format((float) $package['price'], 2, '.', ''),
+            'amount' => number_format((float) $created->price, 2, '.', ''),
             'package_name' => (string) $package['name'],
             'photographer_name' => (string) $photographer,
             'starts_at' => (string) $startsAt,

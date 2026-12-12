@@ -172,11 +172,12 @@ class AvailabilityAndBookingApiTest extends TestCase
         app(\App\Services\BookingCreationService::class)->create(32, $package->id, $window->id, $date . ' 09:00:00', 2);
     }
 
-    public function test_photographer_can_publish_same_hours_for_each_session_duration_separately(): void
+    public function test_photographer_can_publish_non_overlapping_package_slots_for_each_duration(): void
     {
+        $this->fakeAdminAndPhotographer();
         $date = Carbon::now()->addDays(8)->toDateString();
         $packageIds = [];
-        foreach ([2 => 10, 4 => 12, 6 => 14] as $duration => $endHour) {
+        foreach ([2 => ['08:00', '10:00'], 4 => ['10:00', '14:00'], 6 => ['14:00', '20:00']] as $duration => [$startTime, $endTime]) {
             $package = PhotographyPackage::create([
                 'name' => 'Package ' . $duration,
                 'price' => 150,
@@ -185,22 +186,21 @@ class AvailabilityAndBookingApiTest extends TestCase
                 'is_active' => true,
             ]);
             $packageIds[$duration] = $package->id;
-            Availability::create([
+            $this->withToken('admin-token')->postJson('/api/admin/availability', [
                 'photographer_id' => 22,
                 'package_id' => $package->id,
                 'duration_hours' => $duration,
-                'starts_at' => $date . ' 08:00:00',
-                'ends_at' => $date . ' ' . str_pad((string) $endHour, 2, '0', STR_PAD_LEFT) . ':00:00',
-                'is_available' => true,
-            ]);
+                'starts_at' => $date . ' ' . $startTime . ':00',
+                'ends_at' => $date . ' ' . $endTime . ':00',
+            ])->assertCreated();
         }
 
         $slots = app(\App\Services\AvailabilitySlotService::class);
-        foreach ([2 => 10, 4 => 12, 6 => 14] as $duration => $endHour) {
+        foreach ([2 => ['08:00', '10:00'], 4 => ['10:00', '14:00'], 6 => ['14:00', '20:00']] as $duration => [$startTime, $endTime]) {
             $offers = $slots->forPhotographer(22, $duration, $packageIds[$duration]);
             $this->assertCount(1, $offers);
-            $this->assertSame($date . ' 08:00:00', $offers[0]['starts_at']);
-            $this->assertSame($date . ' ' . str_pad((string) $endHour, 2, '0', STR_PAD_LEFT) . ':00:00', $offers[0]['ends_at']);
+            $this->assertSame($date . ' ' . $startTime . ':00', $offers[0]['starts_at']);
+            $this->assertSame($date . ' ' . $endTime . ':00', $offers[0]['ends_at']);
         }
         $this->getJson('/api/availability?photographer_id=22&package_id=' . $packageIds[2])
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.package_id', $packageIds[2]);
@@ -209,6 +209,39 @@ class AvailabilityAndBookingApiTest extends TestCase
             'photographer_id' => 23, 'is_active' => true,
         ]);
         $this->assertSame([], $slots->forPhotographer(22, 2, $otherPackage->id));
+    }
+
+    public function test_availability_overlap_is_rejected_across_packages_and_durations(): void
+    {
+        $this->fakeAdminAndPhotographer();
+        $date = Carbon::now()->addDays(9)->toDateString();
+        $firstPackage = PhotographyPackage::create([
+            'name' => 'Package A', 'price' => 150, 'duration' => 120,
+            'photographer_id' => 22, 'is_active' => true,
+        ]);
+        $secondPackage = PhotographyPackage::create([
+            'name' => 'Package B', 'price' => 200, 'duration' => 120,
+            'photographer_id' => 22, 'is_active' => true,
+        ]);
+        $this->withToken('admin-token')->postJson('/api/admin/availability', [
+            'photographer_id' => 22,
+            'package_id' => $firstPackage->id,
+            'duration_hours' => 2,
+            'starts_at' => $date . ' 14:00:00',
+            'ends_at' => $date . ' 16:00:00',
+        ])->assertCreated();
+
+        $this->withToken('admin-token')->postJson('/api/admin/availability', [
+            'photographer_id' => 22,
+            'package_id' => $secondPackage->id,
+            'duration_hours' => 4,
+            'starts_at' => $date . ' 15:00:00',
+            'ends_at' => $date . ' 19:00:00',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('starts_at')
+            ->assertJsonPath('errors.starts_at.0', 'This time overlaps an existing availability slot for this photographer, regardless of package.');
+
+        $this->assertDatabaseCount('availabilities', 1);
     }
 
     public function test_availability_window_must_fit_its_selected_session_duration(): void
@@ -274,6 +307,98 @@ class AvailabilityAndBookingApiTest extends TestCase
         $this->withSession(['auth_token' => 'client-token'])
             ->get('/packages/' . $package->id . '/availability?duration_hours=2')
             ->assertOk()->assertSee('Choose an available time')->assertSee('8:00 AM')->assertSee('2 hours');
+    }
+
+    public function test_package_booking_page_shows_matching_slots_and_duration_price(): void
+    {
+        Http::fake([
+            'auth.test/api/user' => Http::response(['id' => 31, 'role' => 'client', 'is_active' => true], 200),
+        ]);
+        $package = PhotographyPackage::create([
+            'name' => 'Package-specific Portrait', 'price' => 150, 'duration' => 120,
+            'photographer_id' => 22, 'is_active' => true,
+        ]);
+        $date = Carbon::now()->addDays(5)->toDateString();
+        Availability::create([
+            'photographer_id' => 22, 'package_id' => $package->id, 'duration_hours' => 4,
+            'starts_at' => $date . ' 10:00:00', 'ends_at' => $date . ' 14:00:00',
+            'is_available' => true,
+        ]);
+
+        $this->withSession(['auth_token' => 'client-token'])
+            ->get('/packages/' . $package->id . '/availability?duration_hours=4')
+            ->assertOk()->assertSee('225.00')->assertSee('10:00 AM')->assertSee('4 hours')
+            ->assertDontSee('There are no upcoming available times right now.');
+    }
+
+    public function test_booking_checkout_persists_duration_price_and_hands_them_to_payment_service(): void
+    {
+        config([
+            'services.payment_service.url' => 'http://payment.test',
+            'services.payment_service.booking_checkout_secret' => 'checkout-test-secret',
+        ]);
+        Http::fake([
+            'auth.test/api/user' => Http::response(['id' => 31, 'name' => 'Client', 'role' => 'client', 'is_active' => true], 200),
+            'auth.test/api/profile-handoff' => Http::response(['code' => str_repeat('a', 64)], 200),
+            'payment.test/up' => Http::response(['status' => 'ok'], 200),
+        ]);
+        $package = PhotographyPackage::create([
+            'name' => 'Portrait', 'price' => 150, 'duration' => 120,
+            'photographer_id' => 22, 'is_active' => true,
+        ]);
+        $startsAt = Carbon::now()->addDays(5)->setTime(10, 0);
+        $slot = Availability::create([
+            'photographer_id' => 22, 'package_id' => $package->id, 'duration_hours' => 4,
+            'photographer_name' => 'Dana', 'starts_at' => $startsAt,
+            'ends_at' => $startsAt->copy()->addHours(4), 'is_available' => true,
+        ]);
+
+        $response = $this->withSession([
+            'auth_token' => 'client-token',
+            'package_' . $package->id => $package->toArray(),
+            'slots_' . $package->id . '_4' => [[
+                'availability_id' => $slot->id,
+                'starts_at' => $startsAt->format('Y-m-d H:i:s'),
+                'ends_at' => $startsAt->copy()->addHours(4)->format('Y-m-d H:i:s'),
+                'duration_hours' => 4,
+                'photographer_name' => 'Dana',
+            ]],
+        ])->post('/bookings', [
+            'package_id' => $package->id,
+            'availability_id' => $slot->id,
+            'starts_at' => $startsAt->format('Y-m-d H:i:s'),
+            'duration_hours' => 4,
+        ])->assertOk();
+
+        $booking = Booking::firstOrFail();
+        $this->assertSame('225.00', $booking->price);
+        $this->assertSame(4, $booking->duration_hours);
+        $response->assertSee('name="amount" value="225.00"', false)
+            ->assertSee('name="duration_hours" value="4"', false);
+    }
+
+    public function test_booking_price_uses_the_package_base_price_for_all_session_durations(): void
+    {
+        $package = PhotographyPackage::create([
+            'name' => 'Portrait', 'price' => 150, 'duration' => 120,
+            'photographer_id' => 22, 'is_active' => true,
+        ]);
+        foreach ([2 => 150, 4 => 225, 6 => 300] as $duration => $expectedPrice) {
+            $startsAt = Carbon::now()->addDays($duration + 3)->setTime(8, 0);
+            $slot = Availability::create([
+                'photographer_id' => 22,
+                'starts_at' => $startsAt,
+                'ends_at' => $startsAt->copy()->addHours($duration),
+                'is_available' => true,
+            ]);
+
+            $booking = app(\App\Services\BookingCreationService::class)->create(
+                31, $package->id, $slot->id, $startsAt->format('Y-m-d H:i:s'), $duration,
+            );
+
+            $this->assertSame(number_format((float) $expectedPrice, 2, '.', ''), $booking->price);
+            $this->assertSame($duration, $booking->duration_hours);
+        }
     }
 
     public function test_cancelling_a_booking_releases_the_slot_for_rebooking(): void

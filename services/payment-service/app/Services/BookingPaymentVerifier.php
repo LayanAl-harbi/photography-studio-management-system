@@ -45,7 +45,7 @@ class BookingPaymentVerifier
             && ($booking['status'] ?? null) === $expectedStatus
             && is_array($booking['package'] ?? null)
             && (string) ($booking['package']['name'] ?? '') === $packageName
-            && number_format((float) ($booking['package']['price'] ?? -1), 2, '.', '') === number_format($amount, 2, '.', ''),
+            && number_format((float) ($booking['price'] ?? $booking['package']['price'] ?? -1), 2, '.', '') === number_format($amount, 2, '.', ''),
             422,
             'Booking status, client, package, or amount does not match the verified checkout.'
         );

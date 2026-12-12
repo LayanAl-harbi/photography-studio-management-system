@@ -63,6 +63,12 @@ class BookingCreationService
                 ]);
             }
 
+            $price = round((float) $package->price * match ($durationHours) {
+                4 => 1.5,
+                6 => 2,
+                default => 1,
+            }, 2);
+
             return Booking::query()->create([
                 'client_id' => $clientId,
                 'package_id' => $package->id,
@@ -71,6 +77,7 @@ class BookingCreationService
                 'starts_at' => $start->format('Y-m-d H:i:s'),
                 'ends_at' => $end->format('Y-m-d H:i:s'),
                 'duration_hours' => $durationHours,
+                'price' => number_format($price, 2, '.', ''),
                 'status' => 'pending',
                 'expires_at' => now()->addMinutes((int) config('booking.pending_minutes', 15)),
             ]);

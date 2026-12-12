@@ -1,12 +1,17 @@
+{{-- يرث هذا الملف التصميم العام (النافبار والفوتر والخطوط) من القالب الأساسي layouts/app.blade.php --}}
 @extends('layouts.app')
 
+{{-- تحديد عنوان الصفحة في المتصفح حسب اللغة المختارة (عربي أو إنجليزي) --}}
 @section('title', app()->isLocale('ar') ? 'الدفع — Atelier Frame' : 'Payment — Atelier Frame')
 
+{{-- إضافة تنسيقات CSS خاصة بهذه الصفحة فقط داخل قسم styles في القالب الأساسي --}}
 @push('styles')
 <style>
+  /* إظهار اسم الحقل عبر CSS بدل النص المباشر لمنع المتصفح من عرض قائمة الحفظ التلقائي للبطاقات */
   .no-autofill-label::before {
     content: attr(data-label);
   }
+  /* تحويل أرقام رمز الأمان CVV إلى نقاط مخفية (•) بدون استخدام type="password" حتى لا يظن المتصفح أنه كلمة مرور */
   .masked-digits {
     -webkit-text-security: disc;
   }
@@ -14,6 +19,7 @@
 @endpush
 
 @section('content')
+{{-- ترويسة الصفحة العلوية: توضح للعميل أنه في الخطوة الثانية (إتمام الدفع) --}}
 <header class="border-bottom px-4 px-md-5 py-4" style="background:#fffcf8;border-color:#dfd0bf!important">
   <div class="container-fluid px-0">
     <div class="text-uppercase fw-bold small mb-1" style="letter-spacing:2px;color:#856d5c">{{ app()->isLocale('ar') ? 'الخطوة الثانية · الدفع' : 'STEP 2 · PAYMENT' }}</div>
@@ -23,7 +29,10 @@
 </header>
 
 <main class="container py-5">
+  {{-- عرض رسالة خطأ حمراء في حال فشل التحقق من البيانات في السيرفر (Laravel Validation) --}}
   @if($errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
+
+  {{-- تحضير متغيرات PHP: استخراج المبلغ، رابط صورة الباقة (أو صورة افتراضية)، وسنة البداية لصلاحية البطاقة --}}
   @php
     $amount = (float)($checkout['amount'] ?? 0);
     $packageImage = $checkout['package_image_url'] ?? '';
@@ -32,8 +41,9 @@
     }
     $startYear = (int) now()->year + 1;
   @endphp
+
   <div class="row g-4 align-items-stretch" dir="ltr">
-    <!-- Payment stays on the left; package photo and details stay on the right. -->
+    {{-- العمود الأيسر (7 أعمدة): نموذج إدخال بيانات البطاقة والدفع --}}
     <div class="col-lg-7" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
       <section class="h-100 p-4 p-md-5" style="background:#fffcf8;border:1px solid #dfd0bf;box-shadow:5px 5px 0 #c9def6">
         <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
@@ -41,23 +51,29 @@
             <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:1.5px;color:#856d5c">{{ app()->isLocale('ar') ? 'طريقة الدفع' : 'PAYMENT DETAILS' }}</div>
             <h2 class="h3 mb-0" style="font-family:'Playfair Display',serif;color:#583522">{{ app()->isLocale('ar') ? 'بيانات البطاقة' : 'Card information' }}</h2>
           </div>
+          {{-- عرض المبلغ الإجمالي المطلوب دفعه --}}
           <strong class="fs-5 text-nowrap" style="color:#583522">{{ number_format($amount,2) }} SAR</strong>
         </div>
 
-        <!-- Interactive inputs stay outside <form> so Chrome does not show insecure-HTTP autofill tooltips -->
+        {{-- الحقول التفاعلية وضعت خارج وسم <form> عمداً لمنع تحذيرات Chrome الأمنية على اتصال http المحلي --}}
         <div id="interactiveBox">
+          {{-- القائمة المنسدلة لاختيار طريقة الدفع (بطاقة أو دفع إلكتروني) --}}
           <label for="method_select" class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'طريقة الدفع' : 'Payment method' }}</label>
           <select id="method_select" class="form-select mb-4">
             <option value="card" @selected(old('payment_method','card') === 'card')>{{ app()->isLocale('ar') ? 'بطاقة ائتمانية أو مدى' : 'Credit or debit card' }}</option>
             <option value="online" @selected(old('payment_method') === 'online')>{{ app()->isLocale('ar') ? 'دفع إلكتروني' : 'Online payment' }}</option>
           </select>
 
+          {{-- حاوية حقول البطاقة: تظهر فقط عند اختيار الدفع بالبطاقة وتختفي عند اختيار الدفع الإلكتروني --}}
           <div id="cardFields">
+            {{-- حقل الاسم على البطاقة --}}
             <div class="mb-3">
               <label for="field_a" class="form-label no-autofill-label" data-label="{{ app()->isLocale('ar') ? 'الاسم على البطاقة' : 'Name on card' }}"></label>
               <input id="field_a" class="form-control form-control-lg" type="text" autocomplete="off" value="{{ old('cardholder_name') }}">
               @error('cardholder_name')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
+
+            {{-- حقل رقم البطاقة مع عدّاد مباشر للأرقام المدخلة (0 / 16) --}}
             <div class="mb-3">
               <div class="d-flex justify-content-between align-items-center">
                 <label for="field_b" class="form-label mb-1 no-autofill-label" data-label="{{ app()->isLocale('ar') ? 'رقم البطاقة' : 'Card number' }}"></label>
@@ -67,7 +83,9 @@
               <div id="cardNumberHelp" class="form-text text-secondary">{{ app()->isLocale('ar') ? 'أدخلي 16 رقمًا للبطاقة (أو 15 لبطاقة أمريكان إكسبريس).' : 'Enter 16 digits (15 for American Express).' }}</div>
               @error('card_number')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
+
             <div class="row g-3">
+              {{-- اختيار شهر وسنة انتهاء البطاقة --}}
               <div class="col-sm-7">
                 <label class="form-label no-autofill-label" data-label="{{ app()->isLocale('ar') ? 'تاريخ الانتهاء' : 'Expiry date' }}"></label>
                 <div class="row g-2">
@@ -92,6 +110,8 @@
                 @error('expiry_month')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 @error('expiry_year')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
               </div>
+
+              {{-- حقل رمز الأمان CVV المكون من 3 أو 4 أرقام --}}
               <div class="col-sm-5">
                 <label for="field_e" class="form-label no-autofill-label" data-label="CVV"></label>
                 <input id="field_e" class="form-control form-control-lg masked-digits" type="text" autocomplete="off" placeholder="•••">
@@ -101,11 +121,14 @@
             <p class="small text-secondary mt-3">{{ app()->isLocale('ar') ? 'وضع تجريبي محلي: لا يتم خصم مبلغ فعلي، ولا تُحفظ بيانات البطاقة.' : 'Local demo mode: no real charge is made, and card details are not stored.' }}</p>
           </div>
 
+          {{-- صندوق رسائل الخطأ الفورية في المتصفح (JavaScript Validation) --}}
           <div id="clientValidationAlert" class="alert alert-danger d-none mt-2" role="alert"></div>
 
+          {{-- زر إتمام الدفع --}}
           <button type="button" id="payTriggerBtn" class="btn w-100 py-3 text-white fw-semibold mt-2" style="background:#583522">{{ app()->isLocale('ar') ? 'ادفع وأكمل الحجز' : 'Pay and finish booking' }} · {{ number_format($amount,2) }} SAR</button>
         </div>
 
+        {{-- الفورم المخفي الفعلي: يتم تعبئته بالبيانات الصحيحة وإرساله إلى السيرفر بعد نجاح التحقق في JavaScript --}}
         <form method="post" action="{{ route('checkout.complete') }}" id="paymentForm" class="d-none">
           @csrf
           <input type="hidden" name="booking_id" value="{{ $checkout['booking_id'] }}">
@@ -117,6 +140,7 @@
           <input type="hidden" id="h_cvv" name="cvv" value="">
         </form>
 
+        {{-- فورم إلغاء الحجز: يحرر الموعد المحجوز ويعيده متاحاً في سيرفس الحجوزات --}}
         <form method="post" action="{{ route('checkout.cancel') }}" class="mt-2">
           @csrf
           <button type="submit" class="btn btn-outline-secondary w-100">{{ app()->isLocale('ar') ? 'إلغاء الحجز وإتاحة الموعد مجددًا' : 'Cancel booking & release time slot' }}</button>
@@ -124,6 +148,7 @@
       </section>
     </div>
 
+    {{-- العمود الأيمن (5 أعمدة): بطاقة ملخص الحجز وصورة الباقة المختارة --}}
     <div class="col-lg-5" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
       <aside class="h-100 overflow-hidden" style="background:#fffcf8;border:1px solid #dfd0bf;box-shadow:5px 5px 0 #c9def6">
         <img src="{{ $packageImage }}" alt="{{ $checkout['package_name'] ?? (app()->isLocale('ar') ? 'صورة جلسة تصوير' : 'Photography session') }}" class="w-100" style="height:330px;object-fit:cover" onerror="this.onerror=null;this.src='{{ rtrim((string) config('services.booking_service.url'), '/') }}/images/packages/portrait-1.jpg';">
@@ -145,6 +170,7 @@
 @section('scripts')
 <script>
 (() => {
+  // جلب عناصر الصفحة التفاعلية للتحكم بها عبر JavaScript
   const method = document.getElementById('method_select');
   const cardFields = document.getElementById('cardFields');
   const holderInput = document.getElementById('field_a');
@@ -159,23 +185,27 @@
 
   if (!method || !cardFields || !form || !payBtn) return;
 
+  // دالة لإظهار رسالة خطأ للمستخدم
   const showError = (msg) => {
     if (!alertBox) return;
     alertBox.textContent = msg;
     alertBox.classList.remove('d-none');
   };
 
+  // دالة لإخفاء رسالة الخطأ
   const clearError = () => {
     if (!alertBox) return;
     alertBox.textContent = '';
     alertBox.classList.add('d-none');
   };
 
+  // إظهار أو إخفاء حقول البطاقة بناءً على طريقة الدفع المختارة
   const syncCardFields = () => {
     cardFields.hidden = method.value !== 'card';
     clearError();
   };
 
+  // خوارزمية Luhn العالمية: تتحقق حسابياً من صحة رقم البطاقة البنكية قبل إرسالها
   const luhnValid = (digits) => {
     let sum = 0;
     let dbl = false;
@@ -191,6 +221,7 @@
     return sum % 10 === 0;
   };
 
+  // تنسيق رقم البطاقة تلقائياً أثناء الكتابة (مسافة كل 4 أرقام، و15 رقم لبطاقة Amex)
   const formatCardNumber = () => {
     let digits = panInput.value.replace(/\D+/g, '');
     const isAmex = /^3[47]/.test(digits);
@@ -208,12 +239,14 @@
     }
   };
 
+  // مراقبة الكتابة في حقل رقم البطاقة لتنسيقه وتحديث العدّاد
   panInput.addEventListener('input', () => {
     clearError();
     formatCardNumber();
   });
   formatCardNumber();
 
+  // منع إدخال أي أحرف غير رقمية في حقل CVV وتحديد الحد الأقصى بـ 4 أرقام
   cvvInput.addEventListener('input', () => {
     clearError();
     cvvInput.value = cvvInput.value.replace(/\D+/g, '').slice(0, 4);
@@ -222,6 +255,7 @@
   method.addEventListener('change', syncCardFields);
   syncCardFields();
 
+  // عند الضغط على زر "ادفع وأكمل الحجز": التحقق من جميع الحقول ثم نقلها للفورم المخفي وإرساله
   payBtn.addEventListener('click', () => {
     clearError();
     const chosenMethod = method.value;
@@ -256,6 +290,7 @@
         return;
       }
 
+      // نسخ البيانات المدققة إلى الحقول المخفية في الفورم الرئيسي
       document.getElementById('h_cardholder_name').value = holder;
       document.getElementById('h_card_number').value = digits;
       document.getElementById('h_expiry_month').value = month;

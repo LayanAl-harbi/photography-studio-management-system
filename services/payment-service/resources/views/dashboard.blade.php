@@ -1,9 +1,11 @@
+{{-- يرث القالب الأساسي layouts/app.blade.php --}}
 @extends('layouts.app')
 
+{{-- عنوان صفحة لوحة التحكم حسب اللغة --}}
 @section('title', app()->isLocale('ar') ? 'أتيليه فريم — لوحة تحكم الاستوديو' : 'Atelier Frame — Studio Dashboard')
 
 @section('content')
-  <!-- Cream Header Banner -->
+  {{-- ترويسة لوحة التحكم: تحتوي على العنوان، شارة حالة المزامنة، وأزرار تبديل اللغة EN | AR --}}
   <header class="border-bottom px-4 px-md-5 py-4" style="background-color:#fffcf8; border-color:#dfd0bf !important;">
     <div class="container-fluid px-0 d-flex flex-wrap justify-content-between align-items-end gap-3">
       <div>
@@ -17,9 +19,11 @@
       </div>
       <div class="text-md-end d-flex flex-column align-items-md-end gap-2">
         <div class="d-flex align-items-center gap-2">
+          {{-- شارة توضح حالة اتصال البيانات (بيانات مباشرة أو غير متاح) --}}
           <span id="dataSourceBadge" class="badge rounded-0" style="background-color:#583522;">
             {{ app()->isLocale('ar') ? 'جاري المزامنة...' : 'SYNCING...' }}
           </span>
+          {{-- أزرار تبديل اللغة بين الإنجليزية (LTR) والعربية (RTL) --}}
           <div class="d-inline-flex align-items-center gap-1" dir="ltr" aria-label="{{ app()->isLocale('ar') ? 'اللغة' : 'Language' }}">
             <a href="{{ route('language.switch', 'en') }}" lang="en" dir="ltr"
                class="text-decoration-none fw-bold"
@@ -39,11 +43,12 @@
   </header>
 
   <main class="container-fluid px-4 px-md-5 py-5">
+    {{-- صندوق تنبيه يظهر فقط في حال فشل جلب البيانات من السيرفر --}}
     <div id="dashboardError" class="alert alert-danger rounded-0" role="status" aria-live="polite" hidden></div>
 
     <div class="row g-4">
 
-      <!-- 1. Booking Summary -->
+      {{-- البطاقة 1: ملخص الحجوزات (الإجمالي، قيد الانتظار، المؤكدة) --}}
       <div class="col-lg-6">
         <div class="card rounded-0 border-2 h-100 p-4" style="background-color:#f0e5d7; border-color:#583522; box-shadow:5px 5px 0 #583522;">
           <div class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">
@@ -76,7 +81,7 @@
         </div>
       </div>
 
-      <!-- 2. Most Requested Times -->
+      {{-- البطاقة 2: قائمة الأوقات الأكثر طلباً في الاستوديو --}}
       <div class="col-lg-6">
         <div class="card rounded-0 border-2 h-100 p-4" style="background-color:#fffcf8; border-color:#583522; box-shadow:5px 5px 0 #c9def6;">
           <div class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">
@@ -89,7 +94,7 @@
         </div>
       </div>
 
-      <!-- 3. Most Booked Photographer -->
+      {{-- البطاقة 3: المصور الأعلى أداءً (الأكثر حجزاً مع متوسط تقييمه) --}}
       <div class="col-lg-6">
         <div class="card rounded-0 border-2 h-100 p-4" style="background-color:#fffcf8; border-color:#583522; box-shadow:5px 5px 0 #c9def6;">
           <div class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">
@@ -111,7 +116,7 @@
         </div>
       </div>
 
-      <!-- 4. Most Popular Package -->
+      {{-- البطاقة 4: الباقة الأكثر طلباً وسعرها وعدد طلباتها --}}
       <div class="col-lg-6">
         <div class="card rounded-0 border-2 h-100 p-4" style="background-color:#fffcf8; border-color:#583522; box-shadow:5px 5px 0 #c9def6;">
           <div class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">
@@ -133,7 +138,7 @@
         </div>
       </div>
 
-      <!-- 5. Packages Chart & Progress -->
+      {{-- البطاقة 5: رسم بياني عمودي (Bar Chart) وأشرطة تقدم لباقات التصوير --}}
       <div class="col-lg-6">
         <div class="card rounded-0 border-2 h-100 p-4" style="background-color:#fffcf8; border-color:#583522; box-shadow:5px 5px 0 #c9def6;">
           <div class="d-flex justify-content-between align-items-center mb-3">
@@ -154,7 +159,7 @@
         </div>
       </div>
 
-      <!-- 6. Photographers Activity & Status Doughnut Chart -->
+      {{-- البطاقة 6: نشاط المصورين ورسم بياني دائري (Doughnut Chart) لتوزيع الحجوزات والمدفوعات --}}
       <div class="col-lg-6">
         <div class="card rounded-0 border-2 h-100 p-4" style="background-color:#fffcf8; border-color:#583522; box-shadow:5px 5px 0 #c9def6;">
           <div class="d-flex justify-content-between align-items-center mb-3">
@@ -180,7 +185,7 @@
         </div>
       </div>
 
-      <!-- 7. Payment Summary -->
+      {{-- البطاقة 7: الملخص المالي للمدفوعات (الإيرادات، عدد العمليات، المدفوعة، غير المدفوعة) --}}
       <div class="col-12">
         <div class="card rounded-0 border-2 p-4" style="background-color:#f0e5d7; border-color:#583522; box-shadow:5px 5px 0 #583522;">
           <div class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">
@@ -220,7 +225,7 @@
 
     </div>
 
-    <!-- Go Back Button After Payment Summary -->
+    {{-- زر العودة المباشرة إلى لوحة الإدارة الرئيسية في auth-service (بورت 8002) --}}
     <div class="mt-5 text-center">
       <a href="{{ rtrim((string) config('services.auth_service.url'), '/') }}/admin" class="btn rounded-0 px-5 py-3 text-white fw-semibold" style="background-color:#583522;">
         {{ app()->isLocale('ar') ? '→ العودة إلى لوحة الإدارة' : '← Go back to Admin Panel' }}
@@ -230,8 +235,10 @@
 @endsection
 
 @section('scripts')
+{{-- استدعاء مكتبة Chart.js لرسم المخططات البيانية التفاعلية --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
+  // ترجمة النصوص المستخدمة داخل الرسوم البيانية والجداول حسب لغة الصفحة
   const IS_AR = @json(app()->isLocale('ar'));
   const T = {
     liveData: IS_AR ? 'بيانات مباشرة' : 'LIVE DATA',
@@ -253,6 +260,7 @@
   let pkgChart = null;
   let statusChart = null;
 
+  // دالة إنشاء وتحديث الرسوم البيانية (Bar Chart للباقات + Doughnut Chart للحالات)
   function renderCharts(data) {
     const pkgs = Array.isArray(data.packages) ? data.packages : [];
     const pkgCanvas = document.getElementById('packagesBarChart');
@@ -313,6 +321,7 @@
     }
   }
 
+  // دالة تعبئة جميع البطاقات بالأرقام القادمة من السيرفر بشكل آمن (باستخدام textContent لمنع XSS)
   function renderDashboard(data) {
     document.getElementById('dataSourceBadge').textContent = T.liveData;
     document.getElementById('dashboardError').hidden = true;
@@ -320,6 +329,7 @@
     document.getElementById('statPending').textContent = data.booking_summary.pending;
     document.getElementById('statCompleted').textContent = data.booking_summary.completed;
 
+    // تعبئة قائمة أوقات الذروة
     const times = document.getElementById('requestedTimesList');
     times.replaceChildren();
     const requestedTimes = Array.isArray(data.requested_times) ? data.requested_times : [];
@@ -344,6 +354,7 @@
       });
     }
 
+    // تعبئة بطاقة أفضل مصور وأفضل باقة وملخص المدفوعات
     const photographer = data.top_photographer;
     document.getElementById('topPhName').textContent = photographer?.name || T.noBookings;
     document.getElementById('topPhRating').textContent = photographer?.rating == null ? '—' : `${Number(photographer.rating).toFixed(1)} ★`;
@@ -365,6 +376,7 @@
     renderCharts(data);
   }
 
+  // دالة رسم أشرطة النسب المئوية (Progress Bars) للباقات والمصورين
   function renderBars(targetId, rows, countKey, label, color) {
     const target = document.getElementById(targetId);
     target.replaceChildren();
@@ -392,6 +404,7 @@
     });
   }
 
+  // دالة جلب البيانات الحية من السيرفر عبر Fetch API عند فتح الصفحة
   async function loadDashboard() {
     const badge = document.getElementById('dataSourceBadge');
     try {
@@ -409,6 +422,7 @@
     }
   }
 
+  // تشغيل جلب البيانات فور تحميل الصفحة
   loadDashboard();
 </script>
 @endsection

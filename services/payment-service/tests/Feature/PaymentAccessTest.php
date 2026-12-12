@@ -151,6 +151,75 @@ class PaymentAccessTest extends TestCase
         $this->assertDatabaseHas('payments', ['booking_id' => 101, 'client_id' => 31, 'status' => 'paid']);
     }
 
+    public function test_signed_payment_uses_the_duration_adjusted_price_saved_on_the_booking(): void
+    {
+        config(['services.booking_checkout.secret' => 'test-booking-secret']);
+        $canonical = ['103', '31', '187.50', 'Portrait', 'pending'];
+        $signature = hash_hmac('sha256', json_encode($canonical, JSON_UNESCAPED_UNICODE), 'test-booking-secret');
+        Http::fake([
+            'auth.test/api/user' => Http::response(['id' => 31, 'role' => 'client', 'is_active' => true], 200),
+            'booking.test/api/bookings/103' => Http::response(['booking' => [
+                'id' => 103, 'client_id' => 31, 'status' => 'pending', 'price' => '187.50',
+                'package' => ['name' => 'Portrait', 'price' => '125.00'],
+            ]], 200),
+        ]);
+
+        $this->withToken('client-token')->postJson('/api/payments', [
+            'booking_id' => 103, 'client_id' => 31, 'amount' => 187.50,
+            'payment_method' => 'card', 'status' => 'paid',
+            'package_name' => 'Portrait', 'booking_status' => 'pending',
+            'booking_signature' => $signature,
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('payments', ['booking_id' => 103, 'amount' => 187.50, 'status' => 'paid']);
+    }
+
+    public function test_booking_handoff_verifies_payload_and_opens_cart_with_session_details(): void
+    {
+        config([
+            'services.booking_checkout.secret' => 'test-booking-secret',
+            'services.auth_service.profile_handoff_secret' => 'test-profile-secret',
+        ]);
+        $canonical = [
+            '104', '31', 'Client', '225.00', 'Portrait', 'Dana',
+            '2027-01-15T10:00:00+03:00', '2027-01-15T14:00:00+03:00',
+            '4', 'pending', '44', '',
+        ];
+        $signature = hash_hmac('sha256', json_encode($canonical, JSON_UNESCAPED_UNICODE), 'test-booking-secret');
+        Http::fake([
+            'auth.test/api/profile-handoff/redeem' => Http::response([
+                'token' => 'client-token', 'user_id' => 31, 'role' => 'client',
+            ], 200),
+            'auth.test/api/user' => Http::response([
+                'id' => 31, 'name' => 'Client', 'role' => 'client', 'is_active' => true,
+            ], 200),
+        ]);
+
+        $this->post('/auth/handoff', [
+            'code' => str_repeat('a', 64),
+            'booking_id' => 104,
+            'client_id' => 31,
+            'client_name' => 'Client',
+            'amount' => '225.00',
+            'package_name' => 'Portrait',
+            'photographer_name' => 'Dana',
+            'starts_at' => '2027-01-15T10:00:00+03:00',
+            'ends_at' => '2027-01-15T14:00:00+03:00',
+            'duration_hours' => 4,
+            'booking_status' => 'pending',
+            'package_id' => 44,
+            'package_image_url' => '',
+            'signature' => $signature,
+        ])->assertRedirect(route('cart'));
+
+        $this->get('/cart')->assertOk()
+            ->assertSee('Portrait')
+            ->assertSee('Dana')
+            ->assertSee('Jan 15, 2027')
+            ->assertSee('4 hours')
+            ->assertSee('225.00 SAR');
+    }
+
     public function test_payment_is_not_recorded_when_booking_service_is_unavailable(): void
     {
         config(['services.booking_checkout.secret' => 'test-booking-secret']);

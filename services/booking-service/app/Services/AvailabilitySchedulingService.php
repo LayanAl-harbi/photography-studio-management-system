@@ -15,7 +15,7 @@ class AvailabilitySchedulingService
             $this->assertBusinessHours($attributes['starts_at'], $attributes['ends_at']);
             $this->assertDurationFitsWindow($attributes['starts_at'], $attributes['ends_at'], $attributes['duration_hours'] ?? null);
             $this->lockPhotographers([$photographerId]);
-            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], null, $attributes['duration_hours'] ?? null, $attributes['package_id'] ?? null);
+            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at']);
 
             return Availability::query()->create($attributes + ['photographer_id' => $photographerId]);
         });
@@ -33,7 +33,7 @@ class AvailabilitySchedulingService
             $this->assertBusinessHours($attributes['starts_at'], $attributes['ends_at']);
             $this->assertDurationFitsWindow($attributes['starts_at'], $attributes['ends_at'], $attributes['duration_hours'] ?? $slot->duration_hours);
 
-            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], $slot->id, $attributes['duration_hours'] ?? $slot->duration_hours, $attributes['package_id'] ?? $slot->package_id);
+            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], $slot->id);
             $slot->update($attributes + ['photographer_id' => $photographerId]);
 
             return $slot->fresh();
@@ -83,21 +83,15 @@ class AvailabilitySchedulingService
         }
     }
 
-    private function assertNoOverlap(int $photographerId, mixed $startsAt, mixed $endsAt, ?int $exceptId = null, ?int $durationHours = null, ?int $packageId = null): void
+    private function assertNoOverlap(int $photographerId, mixed $startsAt, mixed $endsAt, ?int $exceptId = null): void
     {
         $overlap = Availability::query()->where('photographer_id', $photographerId)
-            ->where(function ($query) use ($durationHours): void {
-                $durationHours === null
-                    ? $query->whereNull('duration_hours')
-                    : $query->where('duration_hours', $durationHours);
-            })
-            ->where('package_id', $packageId)
             ->when($exceptId, fn ($query) => $query->where('id', '!=', $exceptId))
             ->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->exists();
 
         if ($overlap) {
             throw ValidationException::withMessages([
-                'starts_at' => 'This time overlaps an existing availability slot.',
+                'starts_at' => 'This time overlaps an existing availability slot for this photographer, regardless of package.',
             ]);
         }
     }
