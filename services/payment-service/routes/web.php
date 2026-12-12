@@ -68,6 +68,7 @@ Route::get('/public-insights', [DashboardController::class, 'publicInsights'])->
 Route::get('/cart', [PaymentCheckoutController::class, 'cart'])->name('cart');
 Route::get('/payment', [PaymentCheckoutController::class, 'payment'])->name('payment');
 Route::get('/payment/confirmation', [PaymentCheckoutController::class, 'confirmation'])->name('payment.confirmation');
+Route::get('/payment/return-to-profile', [PaymentCheckoutController::class, 'returnToProfile'])->name('payment.return.profile');
 Route::post('/auth/handoff', [PaymentCheckoutController::class, 'handoff'])->name('payment.handoff');
 Route::post('/auth/session-handoff', [PaymentCheckoutController::class, 'sessionHandoff'])->name('payment.session.handoff');
 Route::post('/auth/dashboard-handoff', [PaymentCheckoutController::class, 'dashboardHandoff'])->name('payment.dashboard.handoff');

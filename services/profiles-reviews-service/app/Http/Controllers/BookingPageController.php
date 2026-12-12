@@ -16,13 +16,13 @@ class BookingPageController extends Controller
         $booking = rtrim((string) config('services.booking_service.url'), '/');
         abort_if($auth === '' || $booking === '', 503, 'Booking sign-in handoff is not configured.');
         try {
-            $user = Http::withToken($token)->acceptJson()->timeout(5)->get($auth.'/api/user');
-            if ($user->status() === 401) {
+            // The Auth Service validates the client role when issuing this one-time handoff.
+            $issued = Http::withToken($token)->acceptJson()->connectTimeout(1)->timeout(3)
+                ->post($auth.'/api/profile-handoff', ['audience' => 'booking']);
+            if ($issued->status() === 401) {
                 $request->session()->forget(['auth_token', 'auth_user_id']);
                 return redirect()->away(rtrim($auth, '/').'/login')->with('error', 'Your session expired. Please sign in again.');
             }
-            abort_unless($user->successful() && $user->json('role') === 'client' && $user->json('is_active'), 403, 'Only active clients can book.');
-            $issued = Http::withToken($token)->acceptJson()->timeout(5)->post($auth.'/api/profile-handoff', ['audience' => 'booking']);
         } catch (ConnectionException) {
             abort(503, 'Authentication Service is unavailable.');
         }

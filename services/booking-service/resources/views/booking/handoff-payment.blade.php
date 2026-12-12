@@ -1,1 +1,19 @@
-<!doctype html><html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar')?'rtl':'ltr' }}"><head><meta charset="utf-8"><title>Secure checkout</title></head><body><p>{{ app()->isLocale('ar')?'جارٍ الانتقال الآمن للدفع…':'Continuing securely to checkout…' }}</p><form id="checkout" method="post" action="{{ $target }}"><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="code" value="{{ $code }}">@foreach($context as $key=>$value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach</form><script>document.getElementById('checkout').submit()</script></body></html>
+<!doctype html>
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app()->isLocale('ar') ? 'انتقال آمن' : 'Secure checkout' }}</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f8f3ed;color:#38281f;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(100%,440px);padding:36px 30px;text-align:center;background:#fffdfa;border:1px solid #e7d9ca;border-radius:22px;box-shadow:0 18px 55px #58352212}.mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 18px;border-radius:50%;background:#583522;color:#fff;font-family:Georgia,serif;font-size:26px}
+    .spinner{width:24px;height:24px;margin:22px auto 0;border:3px solid #e8ddd1;border-top-color:#583522;border-radius:50%;animation:spin .8s linear infinite}p{margin:8px 0;color:#77685c}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+  </style>
+</head>
+<body>
+  <main aria-live="polite"><div class="mark" aria-hidden="true">AF</div><h1>{{ app()->isLocale('ar') ? 'لحظة ونكمل' : 'One moment' }}</h1><p>{{ app()->isLocale('ar') ? 'نفتح صفحة الدفع بأمان…' : 'Opening checkout securely…' }}</p><div class="spinner" role="status" aria-label="{{ app()->isLocale('ar') ? 'جارٍ التحميل' : 'Loading' }}"></div>
+    <noscript><p>{{ app()->isLocale('ar') ? 'اضغطي للمتابعة.' : 'Select continue to proceed.' }}</p><button type="submit" form="checkout">{{ app()->isLocale('ar') ? 'متابعة للدفع' : 'Continue to checkout' }}</button></noscript>
+  </main>
+  <form id="checkout" method="post" action="{{ $target }}" hidden><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="code" value="{{ $code }}">@foreach($context as $key=>$value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach</form>
+  <script>document.getElementById('checkout').submit()</script>
+</body>
+</html>

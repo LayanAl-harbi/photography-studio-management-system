@@ -56,8 +56,8 @@ class ReviewPageController extends Controller
             return [];
         }
         try {
-            $res = Http::withToken($token)->acceptJson()->timeout(5)
-                ->get(rtrim($paymentUrl, '/') . '/api/payments');
+            $res = Http::withToken($token)->acceptJson()->connectTimeout(1)->timeout(2)
+                ->get(rtrim($paymentUrl, '/') . '/api/payments/mine');
             if (!$res->successful()) {
                 return [];
             }
@@ -80,13 +80,13 @@ class ReviewPageController extends Controller
     }
 
     // List purchased (confirmed, completed, or paid) bookings belonging to the current authenticated client.
-    public function availableBookings(Request $request, \App\Http\Controllers\Api\ProfileController $profileApi)
+    public function availableBookings(Request $request)
     {
         [$user, $token] = $this->authenticatedClient($request);
         $url = config('services.booking_service.url');
         abort_unless($url, 503, 'Booking service is not configured.');
         try {
-            $response = Http::withToken($token)->acceptJson()->timeout(5)
+            $response = Http::withToken($token)->acceptJson()->connectTimeout(1)->timeout(3)
                 ->get(rtrim($url, '/') . '/api/bookings');
         } catch (ConnectionException $e) {
             abort(503, 'Booking service unavailable.');
@@ -96,7 +96,8 @@ class ReviewPageController extends Controller
         $records = $payload['data'] ?? $payload['bookings'] ?? $payload;
         abort_unless(is_array($records), 503, 'Unexpected booking response.');
         $alreadyReviewed = Review::pluck('booking_id')->map(fn ($v) => (int) $v)->all();
-        $paidIds = $this->paidBookingIds($token, (int) $user['id']);
+        $hasPending = collect($records)->contains(fn ($booking) => is_array($booking) && in_array(($booking['status'] ?? ''), ['pending', 'failed'], true));
+        $paidIds = $hasPending ? $this->paidBookingIds($token, (int) $user['id']) : [];
 
         $available = collect($records)->filter(function ($b) use ($user, $alreadyReviewed, $paidIds) {
             if (!is_array($b)) {
@@ -105,27 +106,19 @@ class ReviewPageController extends Controller
             $bookingId = (int) ($b['id'] ?? 0);
             $status = (string) ($b['status'] ?? '');
             $isPurchased = in_array($status, ['confirmed', 'completed'], true)
-                || ($status !== 'cancelled' && in_array($bookingId, $paidIds, true));
+                || (in_array($status, ['pending', 'failed'], true) && in_array($bookingId, $paidIds, true));
 
             return $isPurchased
                 && (int) ($b['client_id'] ?? 0) === (int) $user['id']
                 && filter_var($b['id'] ?? null, FILTER_VALIDATE_INT)
                 && filter_var($b['photographer_id'] ?? null, FILTER_VALIDATE_INT)
                 && !in_array($bookingId, $alreadyReviewed, true);
-        })->map(function ($b) use ($profileApi, $token) {
+        })->map(function ($b) {
             $photographerId = (int) $b['photographer_id'];
-            $photographerName = null;
-            $lookup = Request::create('/api/photographers/'.$photographerId.'/profile', 'GET');
-            $lookup->headers->set('Authorization', 'Bearer '.$token);
-            $pRes = $profileApi->photographerProfile($lookup, $photographerId);
-            if ($pRes->isSuccessful()) {
-                $pData = $pRes->getData(true);
-                $photographerName = $pData['photographer']['name'] ?? null;
-            }
             return [
                 'id' => (int) $b['id'],
                 'photographer_id' => $photographerId,
-                'photographer_name' => $photographerName,
+                'photographer_name' => $b['availability']['photographer_name'] ?? null,
                 'package_name' => $b['package']['name'] ?? ($b['package_name'] ?? null),
             ];
         })->values();

@@ -9,4 +9,5 @@ Route::middleware('remote.role:admin')->group(function () {
     Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
     Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
 });
+Route::get('/payments/mine', [PaymentController::class, 'mine'])->middleware('remote.role:client');
 Route::post('/payments', [PaymentController::class, 'store'])->middleware('remote.role:client,admin');

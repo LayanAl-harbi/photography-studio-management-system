@@ -55,6 +55,7 @@ class AvailabilitySlotService
                 })) {
                     $result[] = [
                         'availability_id' => (int) $window->id,
+                        'photographer_name' => $window->photographer_name,
                         'starts_at' => $start->format('Y-m-d H:i:s'),
                         'ends_at' => $end->format('Y-m-d H:i:s'),
                         'duration_hours' => $durationHours,

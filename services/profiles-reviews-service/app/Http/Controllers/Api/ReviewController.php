@@ -154,12 +154,31 @@ class ReviewController extends Controller
             ], 503);
         }
 
-        // Verify purchased (confirmed) or completed booking and ownership
+        $status = (string) $bookingData['status'];
+        $isPurchased = in_array($status, ['confirmed', 'completed'], true);
+        if (in_array($status, ['pending', 'failed'], true)) {
+            $paymentUrl = rtrim((string) config('services.payment_service.url'), '/');
+            if ($paymentUrl !== '') {
+                try {
+                    $payments = Http::withToken($token)->acceptJson()->connectTimeout(1)->timeout(2)
+                        ->get($paymentUrl . '/api/payments/mine');
+                    $paymentRecords = $payments->json('data', []);
+                    $isPurchased = $payments->successful() && is_array($paymentRecords)
+                        && collect($paymentRecords)->contains(fn ($payment) => is_array($payment)
+                            && (int) ($payment['booking_id'] ?? 0) === (int) $data['booking_id']
+                            && (int) ($payment['client_id'] ?? 0) === (int) $user['id']
+                            && ($payment['status'] ?? '') === 'paid');
+                } catch (ConnectionException) {
+                    return response()->json(['message' => 'Payment service unavailable. Please try again.'], 503);
+                }
+            }
+        }
+
+        // A review is allowed only for a paid booking that belongs to this client and photographer.
         if (
-            !in_array($bookingData['status'], ['confirmed', 'completed'], true) ||
+            !$isPurchased ||
             (int) $bookingData['client_id'] !== (int) $user['id'] ||
-            (int) $bookingData['photographer_id'] !==
-                (int) $data['photographer_id']
+            (int) $bookingData['photographer_id'] !== (int) $data['photographer_id']
         ) {
             return response()->json([
                 'message' => 'Only purchased bookings belonging to the client can be reviewed.'

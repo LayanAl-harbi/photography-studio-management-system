@@ -223,6 +223,38 @@ class PaymentCheckoutController extends Controller
         return view('payment-confirmation', ['payment' => $payment, 'checkout' => $checkout]);
     }
 
+    public function returnToProfile(Request $request)
+    {
+        $token = $request->session()->get('auth_token');
+        $auth = rtrim((string) config('services.auth_service.url'), '/');
+        $profiles = rtrim((string) config('services.profiles_service.url'), '/');
+        abort_if($auth === '' || $profiles === '', 503, 'Profile sign-in handoff is not configured.');
+
+        if (!is_string($token) || $token === '') {
+            return redirect()->away($auth . '/login');
+        }
+
+        try {
+            $issued = Http::withToken($token)->acceptJson()->connectTimeout(1)->timeout(3)
+                ->post($auth . '/api/profile-handoff', ['audience' => 'profiles_reviews']);
+        } catch (ConnectionException) {
+            abort(503, 'Authentication Service is unavailable. Please try again.');
+        }
+
+        if ($issued->status() === 401) {
+            $request->session()->forget(['auth_token', 'payment_client']);
+            return redirect()->away($auth . '/login');
+        }
+
+        abort_unless($issued->successful() && is_string($issued->json('code')), 503, 'Could not reopen your profile securely. Please try again.');
+
+        return response()->view('payment-session-handoff', [
+            'target' => $profiles . '/auth/handoff',
+            'code' => $issued->json('code'),
+            'intent' => 'profile',
+        ]);
+    }
+
     public function complete(Request $request)
     {
         $confirmation = $request->session()->get('payment_confirmation');

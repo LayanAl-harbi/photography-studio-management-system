@@ -124,18 +124,6 @@ class BookingWebController extends Controller
         abort_unless(in_array($durationHours, AvailabilitySlotService::DURATIONS, true), 422, 'Choose a 2, 4, or 6 hour session.');
         $slots = app(AvailabilitySlotService::class)->forPhotographer((int) $package['photographer_id'], $durationHours);
 
-        $photographerName = null;
-        $profiles = rtrim((string) config('services.profiles_reviews.url'), '/');
-        if ($profiles) {
-            try {
-                $p = Http::acceptJson()->timeout(5)->get($profiles.'/api/photographers/'.$package['photographer_id'].'/profile');
-                if ($p->successful()) {
-                    $photographerName = $p->json('photographer.name');
-                }
-            } catch (ConnectionException) {
-            }
-        }
-
         $request->session()->put('package_'.$packageId, $package);
         $request->session()->put('slots_'.$packageId.'_'.$durationHours, $slots);
 
@@ -143,7 +131,7 @@ class BookingWebController extends Controller
             'package' => $package,
             'slots' => $slots,
             'durationHours' => $durationHours,
-            'photographerName' => $photographerName,
+            'photographerName' => $slots[0]['photographer_name'] ?? null,
         ]);
     }
 
@@ -231,17 +219,7 @@ class BookingWebController extends Controller
         $endsAt = \Illuminate\Support\Carbon::parse(
             $created->getRawOriginal('ends_at'), AvailabilitySlotService::TIMEZONE,
         )->toIso8601String();
-        $profiles = rtrim((string) config('services.profiles_reviews.url'), '/');
-        $photographer = '';
-        if ($profiles) {
-            try {
-                $p = Http::acceptJson()->timeout(5)->get($profiles.'/api/photographers/'.($package['photographer_id'] ?? 0).'/profile');
-                if ($p->successful()) {
-                    $photographer = $p->json('photographer.name', '');
-                }
-            } catch (ConnectionException) {
-            }
-        }
+        $photographer = (string) ($slot['photographer_name'] ?? '');
 
         $context = [
             'booking_id' => (string) $booking['id'],

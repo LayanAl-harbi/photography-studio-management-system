@@ -15,15 +15,13 @@ class ExternalServiceHandoffController extends Controller
         abort_unless(is_string($token) && $token !== '', 401, 'Please sign in again.');
         $auth = rtrim((string) config('services.auth_service.url'), '/');
         try {
-            $user = Http::withToken($token)->acceptJson()->timeout(5)->get($auth . '/api/user');
-            if ($user->status() === 401) {
+            $audience = $service === 'booking' ? 'booking_browse' : 'payments';
+            $issued = Http::withToken($token)->acceptJson()->connectTimeout(1)->timeout(3)
+                ->post($auth . '/api/profile-handoff', ['audience' => $audience]);
+            if ($issued->status() === 401) {
                 $request->session()->forget(['auth_token', 'auth_user_id']);
                 abort(401, 'Your session expired. Please sign in again.');
             }
-            abort_unless($user->successful() && $user->json('role') === 'client' && $user->json('is_active'), 403, 'Only active clients can continue.');
-            $audience = $service === 'booking' ? 'booking_browse' : 'payments';
-            $issued = Http::withToken($token)->acceptJson()->timeout(5)
-                ->post($auth . '/api/profile-handoff', ['audience' => $audience]);
         } catch (ConnectionException) {
             abort(503, 'Authentication Service is unavailable.');
         }

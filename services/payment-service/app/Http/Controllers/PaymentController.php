@@ -15,6 +15,17 @@ class PaymentController extends Controller
         return response()->json($payments);
     }
 
+    // GET /api/payments/mine - Return only the authenticated client's payments.
+    public function mine(Request $request)
+    {
+        $user = $request->attributes->get('auth_user', []);
+        abort_unless(($user['role'] ?? null) === 'client' && !empty($user['id']), 403);
+
+        return response()->json([
+            'data' => Payment::query()->where('client_id', (int) $user['id'])->latest()->get(),
+        ]);
+    }
+
     // POST /api/payments - Create a payment record
     public function store(Request $request)
     {

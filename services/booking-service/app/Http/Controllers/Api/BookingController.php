@@ -11,7 +11,7 @@ class BookingController extends Controller
     {
         app(\App\Services\BookingCreationService::class)->expirePendingBookings();
         $clientId = (int) $request->attributes->get('authenticated_client')['id'];
-        return response()->json(['data' => Booking::with('package')->where('client_id', $clientId)->latest()->get()]);
+        return response()->json(['data' => Booking::with(['package', 'availability'])->where('client_id', $clientId)->latest()->get()]);
     }
 
     public function show(Request $request, int $booking): JsonResponse
