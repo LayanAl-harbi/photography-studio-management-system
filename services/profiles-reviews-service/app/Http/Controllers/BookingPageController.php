@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 
 class BookingPageController extends Controller
@@ -26,7 +27,19 @@ class BookingPageController extends Controller
         } catch (ConnectionException) {
             abort(503, 'Authentication Service is unavailable.');
         }
-        abort_unless($issued->successful() && is_string($issued->json('code')), 503, 'Could not start a secure booking session.');
+        if (!$issued->successful() || !is_string($issued->json('code'))) {
+            Log::warning('Auth Service rejected the booking handoff.', [
+                'endpoint' => '/api/profile-handoff',
+                'status' => $issued->status(),
+                'error' => $issued->json('message'),
+            ]);
+
+            if ($issued->status() === 403) {
+                abort(403, $issued->json('message') ?: 'Only client accounts can start a booking.');
+            }
+
+            abort($issued->serverError() ? 503 : 502, 'Authentication Service could not start a secure booking session.');
+        }
         return response()->view('handoff', ['target' => $booking.'/auth/handoff', 'code' => $issued->json('code'), 'intent' => 'book']);
     }
 }
