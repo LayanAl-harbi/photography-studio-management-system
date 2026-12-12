@@ -281,6 +281,7 @@
         <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'إضافة إتاحة' : 'Add availability' }}</div><div class="card-body">
             <form id="admin-availability-form" class="row g-3 align-items-end availability-editor p-3 p-lg-4">
                 <div class="col-md-4"><label class="form-label fw-semibold" for="admin-availability-package">{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</label><select class="form-select" id="admin-availability-package" required><option value="">{{ app()->isLocale('ar') ? 'اختاري الباقة' : 'Choose a package' }}</option></select></div>
+                <div class="col-md-4"><label class="form-label fw-semibold" for="admin-availability-photographer-name">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</label><input class="form-control" id="admin-availability-photographer-name" type="text" readonly placeholder="{{ app()->isLocale('ar') ? 'اختاري الباقة أولاً' : 'Choose a package first' }}"></div>
                 <fieldset class="col-md-4"><legend class="form-label fw-semibold fs-6">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</legend><div class="btn-group w-100" role="group" aria-label="{{ app()->isLocale('ar') ? 'اختيار مدة الجلسة' : 'Choose session length' }}">@foreach([2,4,6] as $hours)<input class="btn-check" type="radio" name="admin_availability_duration_hours" id="admin-availability-duration-{{ $hours }}" value="{{ $hours }}" required><label class="btn btn-outline-secondary" for="admin-availability-duration-{{ $hours }}">{{ app()->isLocale('ar') ? ([2 => 'ساعتان', 4 => 'أربع ساعات', 6 => 'ست ساعات'][$hours]) : $hours . ' hours' }}</label>@endforeach</div></fieldset>
                 <div class="col-md-4"><label class="form-label fw-semibold" for="admin-availability-date">{{ app()->isLocale('ar') ? 'التاريخ' : 'Date' }}</label><input class="form-control" id="admin-availability-date" type="date" min="{{ now()->toDateString() }}" required></div>
                 <div class="col-md-9"><label class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'الفترة المتاحة' : 'Available hours' }}</label><div class="range-fields">
@@ -613,6 +614,7 @@ async function loadAdminAvailability() {
             `<option value="${Number(pkg.id)}">${escapeHTML(pkg.name)} — ${escapeHTML(photographers.get(Number(pkg.photographer_id)) || `#${pkg.photographer_id}`)}</option>`
         ).join('');
         packageSelect.disabled = adminAvailabilityPackages.length === 0;
+        document.getElementById('admin-availability-photographer-name').value = '';
         const result = await adminApiRequest(`${BOOKING_API}/admin/availability`);
         adminAvailability = result.data || [];
         const packages = new Map(adminAvailabilityPackages.map(pkg => [Number(pkg.id), pkg.name]));
@@ -1259,12 +1261,22 @@ document.getElementById('admin-availability-form').addEventListener('submit', as
         });
         setAdminMessage('admin-availability-message', result.message || (document.documentElement.lang === 'ar' ? 'تمت إضافة الموعد.' : 'Availability added.'), 'success');
         document.getElementById('admin-availability-form')?.reset();
+        document.getElementById('admin-availability-photographer-name').value = '';
         await loadAdminAvailability();
     } catch (error) {
         setAdminMessage('admin-availability-message', error.message);
     } finally {
         button.disabled = false;
     }
+});
+
+document.getElementById('admin-availability-package').addEventListener('change', event => {
+    const packageId = Number(event.currentTarget.value || 0);
+    const selectedPackage = adminAvailabilityPackages.find(pkg => Number(pkg.id) === packageId);
+    const photographer = selectedPackage && accounts.find(user =>
+        Number(user.id) === Number(selectedPackage.photographer_id) && user.role === 'photographer'
+    );
+    document.getElementById('admin-availability-photographer-name').value = photographer?.name || '';
 });
 
 document.getElementById('admin-package-image').addEventListener('change', event => {
