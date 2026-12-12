@@ -34,7 +34,6 @@ Route::post('/schedule/{id}/delete', [AdminPageController::class, 'destroySlot']
     ->whereNumber('id')->middleware('web.guard:admin,photographer')->name('schedule.destroy');
 
 Route::middleware('web.guard:admin')->prefix('admin')->group(function () {
-    Route::get('/availability', [AdminPageController::class, 'schedule'])->name('admin.availability');
     Route::get('/packages', [AdminPageController::class, 'packages'])->name('admin.packages');
     Route::post('/packages', [AdminPageController::class, 'storePackage'])->name('admin.packages.store');
     Route::put('/packages/{id}', [AdminPageController::class, 'updatePackage'])->whereNumber('id')->name('admin.packages.update');

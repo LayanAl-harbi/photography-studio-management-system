@@ -70,7 +70,7 @@ class AvailabilityAndBookingApiTest extends TestCase
         $this->withSession([
             'user' => ['id' => 1, 'name' => 'Admin', 'role' => 'admin'],
             'token' => 'admin-token',
-        ])->get('/admin/availability')->assertOk()->assertSee($date)->assertSee('10:00')->assertSee('14:00')
+        ])->get('/schedule')->assertOk()->assertSee($date)->assertSee('10:00')->assertSee('14:00')
             ->assertSee('2 hours')->assertSee('4 hours')->assertSee('6 hours');
     }
 
