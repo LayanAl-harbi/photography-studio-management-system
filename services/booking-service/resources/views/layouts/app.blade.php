@@ -223,8 +223,8 @@
 
           @if(in_array($u['role'], ['admin','photographer']))
             <li class="nav-item">
-              <a class="atelier-link" href="{{ url('/schedule') }}">
-                {{ __('Schedule') }}
+              <a class="atelier-link" href="{{ $u['role'] === 'admin' ? route('admin.availability') : url('/schedule') }}">
+                {{ $u['role'] === 'admin' ? (app()->isLocale('ar') ? 'إدارة التوافر' : 'Manage availability') : __('Schedule') }}
               </a>
             </li>
           @endif
