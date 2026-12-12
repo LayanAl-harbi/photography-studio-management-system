@@ -20,8 +20,19 @@ class AvailabilitySlotService
         $windows = Availability::query()
             ->where('photographer_id', $photographerId)
             ->where('is_available', true)
+            ->where('duration_hours', $durationHours)
             ->orderBy('starts_at')
             ->get();
+        if ($windows->isEmpty()) {
+            // Keep old availability usable until the photographer creates
+            // duration-specific windows for this session length.
+            $windows = Availability::query()
+                ->where('photographer_id', $photographerId)
+                ->where('is_available', true)
+                ->whereNull('duration_hours')
+                ->orderBy('starts_at')
+                ->get();
+        }
         $bookings = Booking::query()
             ->where('photographer_id', $photographerId)
             ->whereIn('status', ['pending', 'confirmed'])

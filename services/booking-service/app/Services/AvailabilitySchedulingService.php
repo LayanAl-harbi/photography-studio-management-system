@@ -14,7 +14,7 @@ class AvailabilitySchedulingService
         return DB::transaction(function () use ($photographerId, $attributes): Availability {
             $this->assertBusinessHours($attributes['starts_at'], $attributes['ends_at']);
             $this->lockPhotographers([$photographerId]);
-            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at']);
+            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], null, $attributes['duration_hours'] ?? null);
 
             return Availability::query()->create($attributes + ['photographer_id' => $photographerId]);
         });
@@ -31,7 +31,7 @@ class AvailabilitySchedulingService
             abort_if($slot->bookings()->exists(), 409, 'A booked availability cannot be changed.');
             $this->assertBusinessHours($attributes['starts_at'], $attributes['ends_at']);
 
-            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], $slot->id);
+            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], $slot->id, $attributes['duration_hours'] ?? $slot->duration_hours);
             $slot->update($attributes + ['photographer_id' => $photographerId]);
 
             return $slot->fresh();
@@ -66,9 +66,14 @@ class AvailabilitySchedulingService
         }
     }
 
-    private function assertNoOverlap(int $photographerId, mixed $startsAt, mixed $endsAt, ?int $exceptId = null): void
+    private function assertNoOverlap(int $photographerId, mixed $startsAt, mixed $endsAt, ?int $exceptId = null, ?int $durationHours = null): void
     {
         $overlap = Availability::query()->where('photographer_id', $photographerId)
+            ->where(function ($query) use ($durationHours): void {
+                $durationHours === null
+                    ? $query->whereNull('duration_hours')
+                    : $query->where('duration_hours', $durationHours);
+            })
             ->when($exceptId, fn ($query) => $query->where('id', '!=', $exceptId))
             ->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->exists();
 

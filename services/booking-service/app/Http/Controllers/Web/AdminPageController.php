@@ -112,6 +112,7 @@ class AdminPageController extends Controller
                 'photographer_name' => $slot->photographer_name,
                 'starts_at' => $slot->starts_at->toIso8601String(),
                 'ends_at' => $slot->ends_at->toIso8601String(),
+                'duration_hours' => $slot->duration_hours,
                 'is_booked' => $slot->active_bookings_count > 0,
             ])->all();
 
@@ -128,6 +129,7 @@ class AdminPageController extends Controller
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ];
         if (session('user.role') === 'admin') {
             $rules['photographer_id'] = ['required', 'integer', 'min:1'];
@@ -136,6 +138,7 @@ class AdminPageController extends Controller
         $input = [
             'starts_at' => $data['date'] . ' ' . $data['start_time'] . ':00',
             'ends_at' => $data['date'] . ' ' . $data['end_time'] . ':00',
+            'duration_hours' => (int) $data['duration_hours'],
         ];
         $method = 'store';
         if (session('user.role') === 'admin') {
@@ -153,6 +156,7 @@ class AdminPageController extends Controller
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ];
         if (session('user.role') === 'admin') {
             $rules['photographer_id'] = ['required', 'integer', 'min:1'];
@@ -161,6 +165,7 @@ class AdminPageController extends Controller
         $input = [
             'starts_at' => $data['date'] . ' ' . $data['start_time'] . ':00',
             'ends_at' => $data['date'] . ' ' . $data['end_time'] . ':00',
+            'duration_hours' => (int) $data['duration_hours'],
         ];
 
         $slot = Availability::query()->findOrFail($id);

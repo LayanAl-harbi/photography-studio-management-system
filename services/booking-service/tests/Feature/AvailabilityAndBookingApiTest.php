@@ -55,6 +55,7 @@ class AvailabilityAndBookingApiTest extends TestCase
         ])->post('/schedule', [
             'photographer_id' => 22,
             'date' => $date,
+            'duration_hours' => 4,
             'start_time' => '10:00',
             'end_time' => '14:00',
         ])->assertRedirect();
@@ -160,6 +161,28 @@ class AvailabilityAndBookingApiTest extends TestCase
         $this->assertContains($date . ' 10:00:00', array_column($slots->forPhotographer(22, 2), 'starts_at'));
         $this->expectException(\Illuminate\Validation\ValidationException::class);
         app(\App\Services\BookingCreationService::class)->create(32, $package->id, $window->id, $date . ' 09:00:00', 2);
+    }
+
+    public function test_photographer_can_publish_same_hours_for_each_session_duration_separately(): void
+    {
+        $date = Carbon::now()->addDays(8)->toDateString();
+        foreach ([2 => 10, 4 => 12, 6 => 14] as $duration => $endHour) {
+            Availability::create([
+                'photographer_id' => 22,
+                'duration_hours' => $duration,
+                'starts_at' => $date . ' 08:00:00',
+                'ends_at' => $date . ' ' . str_pad((string) $endHour, 2, '0', STR_PAD_LEFT) . ':00:00',
+                'is_available' => true,
+            ]);
+        }
+
+        $slots = app(\App\Services\AvailabilitySlotService::class);
+        foreach ([2 => 10, 4 => 12, 6 => 14] as $duration => $endHour) {
+            $offers = $slots->forPhotographer(22, $duration);
+            $this->assertCount(1, $offers);
+            $this->assertSame($date . ' 08:00:00', $offers[0]['starts_at']);
+            $this->assertSame($date . ' ' . str_pad((string) $endHour, 2, '0', STR_PAD_LEFT) . ':00:00', $offers[0]['ends_at']);
+        }
     }
 
     public function test_photographer_availability_can_be_a_custom_period_inside_8_to_22(): void
@@ -387,11 +410,11 @@ class AvailabilityAndBookingApiTest extends TestCase
             ->assertDontSee($startsAt->copy()->addDay()->toDateString());
         $newDate = $startsAt->copy()->addDays(3)->toDateString();
         $this->withSession($photographerSession)->put('/schedule/' . $own->id, [
-            'date' => $newDate, 'start_time' => '08:00', 'end_time' => '17:00',
+            'date' => $newDate, 'duration_hours' => 4, 'start_time' => '08:00', 'end_time' => '17:00',
         ])->assertRedirect();
         $this->assertDatabaseHas('availabilities', ['id' => $own->id, 'starts_at' => $newDate . ' 08:00:00']);
         $this->withSession($photographerSession)->put('/schedule/' . $other->id, [
-            'date' => $newDate, 'start_time' => '08:00', 'end_time' => '17:00',
+            'date' => $newDate, 'duration_hours' => 4, 'start_time' => '08:00', 'end_time' => '17:00',
         ])->assertForbidden();
         $this->withSession($photographerSession)->post('/schedule/' . $other->id . '/delete')->assertForbidden();
         $this->withSession($photographerSession)

@@ -57,6 +57,7 @@ class AvailabilityController extends Controller
             'photographer_id' => ['required', 'integer', 'min:1'],
             'starts_at' => ['required', 'date', 'after:now'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
+            'duration_hours' => ['sometimes', 'nullable', 'integer', 'in:2,4,6'],
         ]);
 
         $authUrl = rtrim((string) config('services.auth_service.url'), '/');
@@ -78,6 +79,7 @@ class AvailabilityController extends Controller
             'photographer_name' => $photographer['name'] ?? null,
             'starts_at' => $data['starts_at'],
             'ends_at' => $data['ends_at'],
+            'duration_hours' => $data['duration_hours'] ?? null,
             'is_available' => true,
         ]);
 
@@ -92,6 +94,7 @@ class AvailabilityController extends Controller
             'photographer_id' => ['sometimes', 'required', 'integer', 'min:1'],
             'starts_at' => ['required', 'date', 'after:now'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
+            'duration_hours' => ['sometimes', 'nullable', 'integer', 'in:2,4,6'],
         ]);
 
         $photographerId = (int) ($data['photographer_id'] ?? $slot->photographer_id);
@@ -119,6 +122,7 @@ class AvailabilityController extends Controller
             'photographer_name' => $data['photographer_name'] ?? $slot->photographer_name,
             'starts_at' => $startsAt,
             'ends_at' => $endsAt,
+            'duration_hours' => $data['duration_hours'] ?? $slot->duration_hours,
         ]);
 
         return response()->json(['data' => $updated], 200);
@@ -130,6 +134,7 @@ class AvailabilityController extends Controller
         $data = $request->validate([
             'starts_at' => ['required', 'date', 'after:now'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
+            'duration_hours' => ['sometimes', 'nullable', 'integer', 'in:2,4,6'],
         ]);
 
         $slot = Availability::query()->findOrFail($availability);
@@ -168,7 +173,11 @@ class AvailabilityController extends Controller
     }
     public function store(Request $request):JsonResponse
     {
-        $data=$request->validate(['starts_at'=>['required','date','after:now'],'ends_at'=>['required','date','after:starts_at']]);
+        $data=$request->validate([
+            'starts_at'=>['required','date','after:now'],
+            'ends_at'=>['required','date','after:starts_at'],
+            'duration_hours'=>['sometimes','nullable','integer','in:2,4,6'],
+        ]);
         $user = $request->attributes->get('authenticated_user');
         $data['photographer_id']=(int)$user['id'];$data['photographer_name']=$user['name'] ?? null;$data['is_available']=true;
         $slot = app(\App\Services\AvailabilitySchedulingService::class)->create((int) $data['photographer_id'], $data);

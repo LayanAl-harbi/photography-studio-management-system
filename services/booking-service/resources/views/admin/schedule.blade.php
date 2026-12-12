@@ -26,7 +26,7 @@
   @csrf
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
     <div><div class="eyebrow mb-2">{{ app()->isLocale('ar') ? 'إتاحة المصور' : 'PHOTOGRAPHER AVAILABILITY' }}</div><h3 class="mb-1" style="font-size:22px">{{ __('Add an available time') }}</h3>
-      <p class="text-muted mb-0 small">{{ app()->isLocale('ar') ? 'حددي الفترة التي تكونين متاحة فيها. يمكن إضافة أكثر من فترة في اليوم بشرط عدم تداخلها.' : 'Choose the hours you are available. Add multiple non-overlapping periods for the same day.' }}</p>
+      <p class="text-muted mb-0 small">{{ app()->isLocale('ar') ? 'حددي مدة الجلسة أولاً، ثم أضيفي الفترات المتاحة لهذه المدة. يمكن تكرار الوقت نفسه لمدد مختلفة.' : 'Choose the session length, then add the time windows you can offer for it. You can list the same hours for different durations.' }}</p>
     </div>
     <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ app()->isLocale('ar') ? '08:00 صباحًا – 22:00 مساءً' : '08:00 AM – 10:00 PM' }}</span>
   </div>
@@ -40,8 +40,9 @@
         </select>
       </div>
     @endif
-    <div class="col-md-4"><label class="form-label fw-semibold" for="availability-date">{{ __('Date') }}</label><input id="availability-date" class="form-control time-field" type="date" name="date" min="{{ now()->toDateString() }}" required></div>
-    <div class="col-md-5"><label class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'الفترة المتاحة' : 'Available hours' }}</label><div class="availability-window">
+    <div class="col-md-3"><label class="form-label fw-semibold" for="availability-duration">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</label><select id="availability-duration" class="form-select time-field" name="duration_hours" required><option value="">—</option>@foreach([2,4,6] as $hours)<option value="{{ $hours }}">{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach</select></div>
+    <div class="col-md-3"><label class="form-label fw-semibold" for="availability-date">{{ __('Date') }}</label><input id="availability-date" class="form-control time-field" type="date" name="date" min="{{ now()->toDateString() }}" required></div>
+    <div class="col-md-5"><label class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'الفترة المتاحة لهذه المدة' : 'Available hours for this duration' }}</label><div class="availability-window">
       <div><label class="small text-muted mb-1" for="availability-start">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input id="availability-start" class="form-control time-field" type="time" name="start_time" min="08:00" max="22:00" value="08:00" required></div>
       <span class="availability-window-separator">—</span>
       <div><label class="small text-muted mb-1" for="availability-end">{{ app()->isLocale('ar') ? 'إلى' : 'To' }}</label><input id="availability-end" class="form-control time-field" type="time" name="end_time" min="08:00" max="22:00" value="10:00" required></div>
@@ -52,7 +53,7 @@
 
 <div class="studio-card p-3 table-responsive">
   <table class="table align-middle mb-0">
-    <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Time') }}</th><th>{{ __('Photographer') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
+    <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Time') }}</th><th>{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</th><th>{{ __('Photographer') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
     <tbody>
     @forelse($slots as $s)
       <tr>
@@ -60,6 +61,7 @@
         @php($endsAt = \Illuminate\Support\Carbon::parse($s['ends_at']))
         <td>{{ $startsAt->format('Y-m-d') }}</td>
         <td>{{ $startsAt->format('H:i') }} – {{ $endsAt->format('H:i') }}</td>
+        <td>{{ $s['duration_hours'] ? $s['duration_hours'] . ' ' . (app()->isLocale('ar') ? 'ساعات' : 'hours') : (app()->isLocale('ar') ? 'كل المدد' : 'Any duration') }}</td>
         <td>{{ $s['photographer_name'] ?? (__('Photographer') . ' #' . $s['photographer_id']) }}</td>
         <td><span class="badge rounded-0 bg-{{ $s['is_booked'] ? 'primary' : 'success' }}">{{ $s['is_booked'] ? __('Booked') : __('Available') }}</span></td>
         <td class="text-end">
@@ -74,6 +76,7 @@
                     @foreach($photographers as $ph)<option value="{{ $ph['id'] }}" @selected((int) $s['photographer_id'] === (int) $ph['id'])>{{ $ph['name'] }} (#{{ $ph['id'] }})</option>@endforeach
                   </select>
                 @endif
+                <label class="form-label">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</label><select class="form-select mb-2" name="duration_hours" required><option value="" disabled @selected(!$s['duration_hours'])>—</option>@foreach([2,4,6] as $hours)<option value="{{ $hours }}" @selected((int) ($s['duration_hours'] ?? 0) === $hours)>{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach</select>
                 <label class="form-label">{{ __('Date') }}</label><input class="form-control mb-2" type="date" name="date" value="{{ $startsAt->format('Y-m-d') }}" min="{{ now()->toDateString() }}" required>
                 <label class="form-label">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input class="form-control mb-2" type="time" name="start_time" min="08:00" max="22:00" value="{{ $startsAt->format('H:i') }}" required>
                 <label class="form-label">{{ app()->isLocale('ar') ? 'إلى' : 'To' }}</label><input class="form-control mb-2" type="time" name="end_time" min="08:00" max="22:00" value="{{ $endsAt->format('H:i') }}" required>
@@ -89,7 +92,7 @@
         </td>
       </tr>
     @empty
-      <tr><td colspan="5" class="text-center text-muted py-4">{{ __('No times added yet.') }}</td></tr>
+      <tr><td colspan="6" class="text-center text-muted py-4">{{ __('No times added yet.') }}</td></tr>
     @endforelse
     </tbody>
   </table>
