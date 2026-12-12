@@ -88,8 +88,11 @@ class AdminPageController extends Controller
                 });
             })
             ->latest()->paginate(25)->withQueryString();
+        $photographerNames = (AuthDirectory::photographers(session('token')) ?? collect())
+            ->mapWithKeys(fn ($photographer) => [(int) ($photographer['id'] ?? 0) => $photographer['name'] ?? ''])
+            ->all();
 
-        return view('admin.bookings', compact('bookings', 'filters'));
+        return view('admin.bookings', compact('bookings', 'filters', 'photographerNames'));
     }
 
     public function updateBooking(Request $request, int $id)
