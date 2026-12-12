@@ -499,7 +499,7 @@
 
                         </p>
 
-                        <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+                        <form method="POST" action="{{ route('profile.update') }}">
                             @csrf
                             @method('PUT')
                             @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
@@ -539,28 +539,6 @@
                                     class="form-control"
                                     maxlength="255"
                                     placeholder="{{ __('messages.enter_your_address') }}">
-
-                            </div>
-
-                            <!-- PROFILE IMAGE -->
-                            <div class="mb-4">
-
-                                <label
-                                    for="profile_image"
-                                    class="form-label">
-                                    {{ __('messages.profile_image') }}
-                                </label>
-
-                                <input
-                                    type="file"
-                                    id="profile_image"
-                                    name="profile_image"
-                                    class="form-control"
-                                    accept="image/jpeg,image/png,image/webp">
-
-                                <div class="form-text">
-                                    {{ __('messages.choose_a_jpg_png_or_webp_image_maximum_2_mb_leave_empty_to_keep_your_current_image') }}
-                                </div>
 
                             </div>
 

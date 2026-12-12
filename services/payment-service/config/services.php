@@ -12,6 +12,11 @@ return [
         'gemini_api_key' => env('GEMINI_API_KEY'),
         'gemini_model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
     ],
+    'telegram' => [
+        'token' => env('TELEGRAM_BOT_TOKEN'),
+        'username' => env('TELEGRAM_BOT_USERNAME', 'AtelierFrameStudioBot'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

@@ -130,14 +130,7 @@ class ProfilePageController extends Controller
         $data = $request->validate([
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
-            'profile_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
-        unset($data['profile_image']);
-        if ($request->hasFile('profile_image')) {
-            $path = $request->file('profile_image')->store('profile-images', 'public');
-            abort_unless($path, 500, 'Unable to save profile image.');
-            $data['profile_image'] = '/storage/' . $path;
-        }
         UserProfile::updateOrCreate(['user_id' => $user['id']], $data);
         return redirect()->route($user['role'] === 'client' ? 'client.profile' : 'photographer.profile')
             ->with('success', 'Profile updated successfully.');

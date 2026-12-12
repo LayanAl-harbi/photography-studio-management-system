@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands()
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: ['auth/handoff', 'auth/session-handoff', 'auth/dashboard-handoff']);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);

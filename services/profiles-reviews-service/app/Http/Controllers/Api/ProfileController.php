@@ -129,7 +129,6 @@ class ProfileController extends Controller
         $data = $request->validate([
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
-            'profile_image' => 'nullable|string|max:255',
         ]);
 
         $profile = UserProfile::updateOrCreate(
