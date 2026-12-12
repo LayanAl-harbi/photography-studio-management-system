@@ -40,7 +40,7 @@
       @foreach($packages as $package)
         @continue(!is_array($package) || !isset($package['id']))
         <div class="col-md-6 col-xl-4">
-          <article class="package-card">
+          <article class="package-card" id="package-{{ $package['id'] }}">
             @php($img = $package['image_url'] ?? null)
             @if($img && preg_match('~^https?://~i', $img))
               <img class="package-photo" src="{{ $img }}" alt="{{ $package['name'] ?? '' }}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">

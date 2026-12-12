@@ -13,6 +13,7 @@ class AuthHandoffController extends Controller
         $validated = $request->validate([
             'code' => ['required', 'string', 'size:64', 'regex:/^[A-Za-z0-9]+$/'],
             'intent' => ['sometimes', 'in:book,browse,manage'],
+            'package_id' => ['sometimes', 'integer', 'min:1'],
         ]);
         $intent = $validated['intent'] ?? 'book';
         $audience = match ($intent) {
@@ -68,6 +69,10 @@ class AuthHandoffController extends Controller
             'auth_user_name' => (string) ($user['name'] ?? ''),
             'booking_intent' => $intent === 'book',
         ]);
+
+        if ($intent === 'book' && isset($validated['package_id'])) {
+            return redirect()->route('booking.slots', ['packageId' => (int) $validated['package_id']]);
+        }
 
         return redirect()->route('booking.packages');
     }

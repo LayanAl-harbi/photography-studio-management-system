@@ -141,20 +141,22 @@ class PaymentCheckoutController extends Controller
     {
         $token = $request->session()->get('auth_token');
         abort_unless(is_string($token) && $token !== '', 401, 'Please sign in to continue.');
+        $packageId = $request->query('package_id');
+        $hasPackage = is_numeric($packageId) && (int) $packageId > 0;
+        $intent = $hasPackage ? 'book' : 'browse';
         $auth = rtrim((string) config('services.auth_service.url'), '/');
         try {
-            $issue = Http::withToken($token)->acceptJson()->timeout(5)->post($auth . '/api/profile-handoff', ['audience' => 'booking_browse']);
+            $issue = Http::withToken($token)->acceptJson()->timeout(5)->post($auth . '/api/profile-handoff', ['audience' => $hasPackage ? 'booking' : 'booking_browse']);
         } catch (ConnectionException) {
             abort(503, 'Authentication Service is unavailable.');
         }
         abort_unless($issue->successful() && is_string($issue->json('code')), 503, 'Could not continue to packages securely.');
-        $packageId = $request->query('package_id');
-        $query = ['intent' => 'browse'];
-        if (is_numeric($packageId) && (int) $packageId > 0) {
+        $query = ['intent' => $intent];
+        if ($hasPackage) {
             $query['package_id'] = (int) $packageId;
         }
         $target = $this->bookingBaseUrl() . '/auth/handoff?' . http_build_query($query);
-        return response()->view('payment-session-handoff', ['target' => $target, 'code' => $issue->json('code'), 'intent' => 'browse']);
+        return response()->view('payment-session-handoff', ['target' => $target, 'code' => $issue->json('code'), 'intent' => $intent]);
     }
 
     public function cart(Request $request)

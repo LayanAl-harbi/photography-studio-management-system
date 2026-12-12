@@ -141,7 +141,7 @@
       <div class="row g-4">
         @forelse(($livePackages ?? []) as $pkg)
           <div class="col-md-6 col-lg-4">
-            <div class="card rounded-0 border-2 h-100 p-4 d-flex flex-column" style="background-color:#fffcf8; border-color:#583522; box-shadow:6px 6px 0 #c9def6;">
+            <div id="package-{{ $pkg['id'] }}" class="card rounded-0 border-2 h-100 p-4 d-flex flex-column" style="background-color:#fffcf8; border-color:#583522; box-shadow:6px 6px 0 #c9def6;">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-uppercase fw-bold" style="font-size:10px; letter-spacing:2px; color:#856d5c;">
                   {{ $pkg['duration'] ?? 60 }} {{ app()->isLocale('ar') ? 'دقيقة' : 'MINS' }}
@@ -153,9 +153,12 @@
               <h3 class="h4 mb-2" style="font-family:'Playfair Display',serif; color:#583522;">
                 {{ $pkg['name'] ?? 'Photography Package' }}
               </h3>
-              <p class="small mb-0" style="color:#6e5b4f;">
+              <p class="small mb-4" style="color:#6e5b4f;">
                 {{ $pkg['description'] ?? (app()->isLocale('ar') ? 'جلسة تصوير احترافية تشمل صوراً معدّلة عالية الدقة.' : 'Professional studio session including high-resolution edited portraits.') }}
               </p>
+              <a class="btn rounded-pill px-4 py-2 fw-semibold mt-auto" style="background-color:#583522;color:#fff;" href="{{ session()->has('payment_client') ? route('payment.continue.booking', ['package_id' => $pkg['id']]) : rtrim((string) config('services.booking_service.url'), '/') . '/packages#package-' . $pkg['id'] }}">
+                {{ app()->isLocale('ar') ? 'اختاري هذه الباقة ←' : 'Choose this package →' }}
+              </a>
             </div>
           </div>
         @empty
