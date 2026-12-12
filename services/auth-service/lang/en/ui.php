@@ -214,12 +214,14 @@ return [
             'activate_action' => 'activate',
             'change_status' => 'Change Status',
             'payment_values' => [
+                'card' => 'card',
                 'paid' => 'paid',
                 'online' => 'online',
             ],
             'booking_statuses' => [
                 'confirmed' => 'Confirmed',
                 'pending' => 'Pending',
+                'cancelled' => 'cancelled',
                 'failed' => 'failed',
             ],
             'no_available_time_slots' => 'No available time slots',

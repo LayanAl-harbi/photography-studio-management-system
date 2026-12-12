@@ -214,12 +214,14 @@ return [
             'activate_action' => 'تنشيط',
             'change_status' => 'تغيير الحالة',
             'payment_values' => [
+                'card' => 'بطاقة',
                 'paid' => 'مدفوع',
                 'online' => 'إلكتروني',
             ],
             'booking_statuses' => [
                 'confirmed' => 'مؤكد',
                 'pending' => 'قيد الانتظار',
+                'cancelled' => 'ملغي',
                 'failed' => 'فشل',
             ],
             'no_available_time_slots' => 'لا توجد أوقات متاحة',

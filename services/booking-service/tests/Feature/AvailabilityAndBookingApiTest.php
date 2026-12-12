@@ -383,6 +383,7 @@ class AvailabilityAndBookingApiTest extends TestCase
 
         $booking = Booking::firstOrFail();
         $this->assertSame('225.00', $booking->price);
+        $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'price' => '225.00']);
         $this->assertSame(4, $booking->duration_hours);
         $response->assertSee('name="amount" value="225.00"', false)
             ->assertSee('name="duration_hours" value="4"', false);
