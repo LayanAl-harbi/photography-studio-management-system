@@ -6,6 +6,12 @@ return [
     'auth_service' => ['url'=>env('AUTH_SERVICE_URL','http://127.0.0.1:8002'), 'profile_handoff_secret'=>env('PROFILE_HANDOFF_SECRET')],
     'booking_service' => ['url' => env('BOOKING_SERVICE_URL', 'http://127.0.0.1:8001')],
     'profiles_service' => ['url' => env('PROFILES_SERVICE_URL', 'http://127.0.0.1:8003')],
+    'studio_assistant' => [
+        'openai_api_key' => env('OPENAI_API_KEY'),
+        'openai_model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+        'gemini_api_key' => env('GEMINI_API_KEY'),
+        'gemini_model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

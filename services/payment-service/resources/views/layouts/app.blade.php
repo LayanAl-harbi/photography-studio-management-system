@@ -62,6 +62,10 @@
     <div class="small" style="color:#6b5a4e;">Photography Studio Management System</div>
   </footer>
 
+  @unless(request()->routeIs('dashboard'))
+    @include('partials.mini-studio-assistant')
+  @endunless
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
   @yield('scripts')
