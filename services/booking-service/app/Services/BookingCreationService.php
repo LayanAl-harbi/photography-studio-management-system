@@ -33,6 +33,7 @@ class BookingCreationService
 
             $validWindow = (int) $window->photographer_id === $photographerId
                 && $window->is_available
+                && ($window->package_id === null || (int) $window->package_id === $packageId)
                 && ($window->duration_hours === null || (int) $window->duration_hours === $durationHours)
                 && $windowStart->toDateString() === $start->toDateString()
                 && $start->greaterThan(CarbonImmutable::now(AvailabilitySlotService::TIMEZONE))

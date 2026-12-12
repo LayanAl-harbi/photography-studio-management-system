@@ -76,8 +76,8 @@ class PackageController extends Controller
     }
     public function destroy(Request $request, int $package):JsonResponse
     {
-        $record = PhotographyPackage::query()->withCount('bookings')->findOrFail($package);
-        abort_if($record->bookings_count > 0, 409, 'Packages with bookings cannot be deleted; deactivate the package instead.');
+        $record = PhotographyPackage::query()->withCount(['bookings', 'availabilities'])->findOrFail($package);
+        abort_if($record->bookings_count > 0 || $record->availabilities_count > 0, 409, 'Packages with bookings or availability cannot be deleted; deactivate the package instead.');
         $record->delete();
 
         return response()->json(['message' => 'Package deleted.']);

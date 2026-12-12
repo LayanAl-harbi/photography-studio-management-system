@@ -26,20 +26,12 @@
   @csrf
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
     <div><div class="eyebrow mb-2">{{ app()->isLocale('ar') ? 'إتاحة المصور' : 'PHOTOGRAPHER AVAILABILITY' }}</div><h3 class="mb-1" style="font-size:22px">{{ __('Add an available time') }}</h3>
-      <p class="text-muted mb-0 small">{{ app()->isLocale('ar') ? 'اختاري مدة الجلسة ثم حددي وقت البداية والنهاية للفترة التي تكونين متاحة فيها. يمكن تكرار الفترة لمدد مختلفة.' : 'Choose the session length, then set the start and end of the time window when you are available. You can list the same window for different durations.' }}</p>
+      <p class="text-muted mb-0 small">{{ app()->isLocale('ar') ? 'اختاري الباقة أولاً، ثم مدة الجلسة والفترة التي تكونين متاحة فيها. يمكن تحديد توافر مختلف لكل باقة.' : 'Choose a package first, then the session length and the time window when you are available. Availability can be set separately for each package.' }}</p>
     </div>
     <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ app()->isLocale('ar') ? '08:00 صباحًا – 22:00 مساءً' : '08:00 AM – 10:00 PM' }}</span>
   </div>
   <div class="row g-3">
-    @if($role === 'admin')
-      <div class="col-md-3">
-        <label class="form-label">{{ __('Photographer') }}</label>
-        <select class="form-select" name="photographer_id" required>
-          <option value="">—</option>
-          @foreach($photographers as $ph)<option value="{{ $ph['id'] }}">{{ $ph['name'] }} (#{{ $ph['id'] }})</option>@endforeach
-        </select>
-      </div>
-    @endif
+    <div class="col-md-3"><label class="form-label fw-semibold" for="availability-package">{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</label><select class="form-select" id="availability-package" name="package_id" required><option value="">{{ app()->isLocale('ar') ? 'اختاري الباقة' : 'Choose a package' }}</option>@foreach($packages as $package)<option value="{{ $package->id }}">{{ $package->name }} · #{{ $package->photographer_id }}</option>@endforeach</select></div>
     <fieldset class="col-md-4"><legend class="form-label fw-semibold fs-6">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</legend><div class="btn-group w-100" role="group" aria-label="{{ app()->isLocale('ar') ? 'اختيار مدة الجلسة' : 'Choose session length' }}">@foreach([2,4,6] as $hours)<input class="btn-check" type="radio" name="duration_hours" id="availability-duration-{{ $hours }}" value="{{ $hours }}" required><label class="btn btn-outline-secondary" for="availability-duration-{{ $hours }}">{{ app()->isLocale('ar') ? ([2 => 'ساعتان', 4 => 'أربع ساعات', 6 => 'ست ساعات'][$hours]) : $hours . ' hours' }}</label>@endforeach</div></fieldset>
     <div class="col-md-2"><label class="form-label fw-semibold" for="availability-date">{{ __('Date') }}</label><input id="availability-date" class="form-control time-field" type="date" name="date" min="{{ now()->toDateString() }}" required></div>
     <div class="col-md-2"><label class="form-label fw-semibold" for="availability-start">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input id="availability-start" class="form-control time-field" type="time" name="start_time" min="08:00" max="22:00" step="3600" required></div>
@@ -50,12 +42,13 @@
 
 <div class="studio-card p-3 table-responsive">
   <table class="table align-middle mb-0">
-    <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Time') }}</th><th>{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</th><th>{{ __('Photographer') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
+    <thead><tr><th>{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</th><th>{{ __('Date') }}</th><th>{{ __('Time') }}</th><th>{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</th><th>{{ __('Photographer') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
     <tbody>
     @forelse($slots as $s)
       <tr>
         @php($startsAt = \Illuminate\Support\Carbon::parse($s['starts_at']))
         @php($endsAt = \Illuminate\Support\Carbon::parse($s['ends_at']))
+        <td>{{ $s['package_name'] ?? (app()->isLocale('ar') ? 'قديم — كل الباقات' : 'Legacy — all packages') }}</td>
         <td>{{ $startsAt->format('Y-m-d') }}</td>
         <td>{{ $startsAt->format('H:i') }} – {{ $endsAt->format('H:i') }}</td>
         <td>{{ $s['duration_hours'] ? $s['duration_hours'] . ' ' . (app()->isLocale('ar') ? 'ساعات' : 'hours') : (app()->isLocale('ar') ? 'كل المدد' : 'Any duration') }}</td>
@@ -67,12 +60,7 @@
               <summary class="btn btn-line btn-sm">{{ __('Edit') }}</summary>
               <form method="POST" action="{{ route('schedule.update', $s['id']) }}" class="studio-card availability-form p-3 mt-2 text-start" style="min-width:270px">
                 @csrf @method('PUT')
-                @if($role === 'admin')
-                  <label class="form-label">{{ __('Photographer') }}</label>
-                  <select class="form-select mb-2" name="photographer_id" required>
-                    @foreach($photographers as $ph)<option value="{{ $ph['id'] }}" @selected((int) $s['photographer_id'] === (int) $ph['id'])>{{ $ph['name'] }} (#{{ $ph['id'] }})</option>@endforeach
-                  </select>
-                @endif
+                <label class="form-label">{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</label><select class="form-select mb-2" name="package_id" required><option value="" disabled @selected(!$s['package_id'])>—</option>@foreach($packages as $package)<option value="{{ $package->id }}" @selected((int) ($s['package_id'] ?? 0) === (int) $package->id)>{{ $package->name }} · #{{ $package->photographer_id }}</option>@endforeach</select>
                 <label class="form-label">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</label><select class="form-select mb-2 duration-picker" name="duration_hours" required><option value="" disabled @selected(!$s['duration_hours'])>—</option>@foreach([2,4,6] as $hours)<option value="{{ $hours }}" @selected((int) ($s['duration_hours'] ?? 0) === $hours)>{{ $hours }} {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option>@endforeach</select>
                 <label class="form-label">{{ __('Date') }}</label><input class="form-control mb-2" type="date" name="date" value="{{ $startsAt->format('Y-m-d') }}" min="{{ now()->toDateString() }}" required>
                 <label class="form-label">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input class="form-control mb-2" type="time" name="start_time" min="08:00" max="22:00" step="3600" value="{{ $startsAt->format('H:i') }}" required>
@@ -89,7 +77,7 @@
         </td>
       </tr>
     @empty
-      <tr><td colspan="6" class="text-center text-muted py-4">{{ __('No times added yet.') }}</td></tr>
+      <tr><td colspan="7" class="text-center text-muted py-4">{{ __('No times added yet.') }}</td></tr>
     @endforelse
     </tbody>
   </table>

@@ -13,8 +13,9 @@ class AvailabilitySchedulingService
     {
         return DB::transaction(function () use ($photographerId, $attributes): Availability {
             $this->assertBusinessHours($attributes['starts_at'], $attributes['ends_at']);
+            $this->assertDurationFitsWindow($attributes['starts_at'], $attributes['ends_at'], $attributes['duration_hours'] ?? null);
             $this->lockPhotographers([$photographerId]);
-            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], null, $attributes['duration_hours'] ?? null);
+            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], null, $attributes['duration_hours'] ?? null, $attributes['package_id'] ?? null);
 
             return Availability::query()->create($attributes + ['photographer_id' => $photographerId]);
         });
@@ -30,8 +31,9 @@ class AvailabilitySchedulingService
             }
             abort_if($slot->bookings()->exists(), 409, 'A booked availability cannot be changed.');
             $this->assertBusinessHours($attributes['starts_at'], $attributes['ends_at']);
+            $this->assertDurationFitsWindow($attributes['starts_at'], $attributes['ends_at'], $attributes['duration_hours'] ?? $slot->duration_hours);
 
-            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], $slot->id, $attributes['duration_hours'] ?? $slot->duration_hours);
+            $this->assertNoOverlap($photographerId, $attributes['starts_at'], $attributes['ends_at'], $slot->id, $attributes['duration_hours'] ?? $slot->duration_hours, $attributes['package_id'] ?? $slot->package_id);
             $slot->update($attributes + ['photographer_id' => $photographerId]);
 
             return $slot->fresh();
@@ -52,6 +54,21 @@ class AvailabilitySchedulingService
         }
     }
 
+    private function assertDurationFitsWindow(mixed $startsAt, mixed $endsAt, ?int $durationHours): void
+    {
+        if ($durationHours === null) {
+            return;
+        }
+
+        $start = CarbonImmutable::parse($startsAt, AvailabilitySlotService::TIMEZONE);
+        $end = CarbonImmutable::parse($endsAt, AvailabilitySlotService::TIMEZONE);
+        if ($start->diffInMinutes($end) < $durationHours * 60) {
+            throw ValidationException::withMessages([
+                'ends_at' => "The availability window must be at least {$durationHours} hours long.",
+            ]);
+        }
+    }
+
     private function lockPhotographers(array $photographerIds): void
     {
         $ids = array_values(array_unique(array_map('intval', $photographerIds)));
@@ -66,7 +83,7 @@ class AvailabilitySchedulingService
         }
     }
 
-    private function assertNoOverlap(int $photographerId, mixed $startsAt, mixed $endsAt, ?int $exceptId = null, ?int $durationHours = null): void
+    private function assertNoOverlap(int $photographerId, mixed $startsAt, mixed $endsAt, ?int $exceptId = null, ?int $durationHours = null, ?int $packageId = null): void
     {
         $overlap = Availability::query()->where('photographer_id', $photographerId)
             ->where(function ($query) use ($durationHours): void {
@@ -74,6 +91,7 @@ class AvailabilitySchedulingService
                     ? $query->whereNull('duration_hours')
                     : $query->where('duration_hours', $durationHours);
             })
+            ->where('package_id', $packageId)
             ->when($exceptId, fn ($query) => $query->where('id', '!=', $exceptId))
             ->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->exists();
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AvailabilityController;
 use App\Http\Controllers\Api\PackageController;
 use App\Http\Controllers\Controller;
 use App\Models\Package;
+use App\Models\PhotographyPackage;
 use App\Models\Availability;
 use App\Models\Booking;
 use App\Services\AuthDirectory;
@@ -103,24 +104,26 @@ class AdminPageController extends Controller
     public function schedule()
     {
         app(\App\Services\BookingCreationService::class)->expirePendingBookings();
-        $slots = Availability::query()->where('starts_at', '>', now())
+        $slots = Availability::query()->with('package')->where('starts_at', '>', now())
             ->when(session('user.role') === 'photographer', fn ($query) => $query->where('photographer_id', (int) session('user.id')))
             ->withCount(['bookings', 'bookings as active_bookings_count' => fn ($query) => $query->whereIn('status', ['pending', 'confirmed', 'completed'])])->orderBy('starts_at')->get()
             ->map(fn (Availability $slot) => [
                 'id' => $slot->id,
                 'photographer_id' => $slot->photographer_id,
                 'photographer_name' => $slot->photographer_name,
+                'package_id' => $slot->package_id,
+                'package_name' => $slot->package?->name,
                 'starts_at' => $slot->starts_at->toIso8601String(),
                 'ends_at' => $slot->ends_at->toIso8601String(),
                 'duration_hours' => $slot->duration_hours,
                 'is_booked' => $slot->active_bookings_count > 0,
             ])->all();
 
-        $photographers = session('user.role') === 'admin'
-            ? (AuthDirectory::photographers(session('token')) ?? collect())->where('is_active', true)
-            : collect();
+        $packages = PhotographyPackage::query()->where('is_active', true)
+            ->when(session('user.role') === 'photographer', fn ($query) => $query->where('photographer_id', (int) session('user.id')))
+            ->orderBy('name')->get(['id', 'name', 'photographer_id']);
 
-        return view('admin.schedule', ['slots' => $slots, 'photographers' => $photographers]);
+        return view('admin.schedule', ['slots' => $slots, 'packages' => $packages]);
     }
 
     public function storeSlot(Request $request)
@@ -129,13 +132,16 @@ class AdminPageController extends Controller
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'package_id' => ['required', 'integer', 'min:1'],
             'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ];
-        if (session('user.role') === 'admin') {
-            $rules['photographer_id'] = ['required', 'integer', 'min:1'];
-        }
         $data = $request->validate($rules);
+        $package = PhotographyPackage::query()->where('is_active', true)->findOrFail($data['package_id']);
+        if (session('user.role') === 'photographer') {
+            abort_unless((int) $package->photographer_id === (int) session('user.id'), 403, 'Choose one of your own packages.');
+        }
         $input = [
+            'package_id' => (int) $package->id,
             'starts_at' => $data['date'] . ' ' . $data['start_time'] . ':00',
             'ends_at' => $data['date'] . ' ' . $data['end_time'] . ':00',
             'duration_hours' => (int) $data['duration_hours'],
@@ -143,7 +149,7 @@ class AdminPageController extends Controller
         $method = 'store';
         if (session('user.role') === 'admin') {
             $method = 'storeForPhotographer';
-            $input['photographer_id'] = (int) $data['photographer_id'];
+            $input['photographer_id'] = (int) $package->photographer_id;
         }
         [$status, $json] = $this->callApi(AvailabilityController::class, $method, $input);
 
@@ -156,13 +162,16 @@ class AdminPageController extends Controller
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'package_id' => ['required', 'integer', 'min:1'],
             'duration_hours' => ['required', 'integer', 'in:2,4,6'],
         ];
-        if (session('user.role') === 'admin') {
-            $rules['photographer_id'] = ['required', 'integer', 'min:1'];
-        }
         $data = $request->validate($rules);
+        $package = PhotographyPackage::query()->where('is_active', true)->findOrFail($data['package_id']);
+        if (session('user.role') === 'photographer') {
+            abort_unless((int) $package->photographer_id === (int) session('user.id'), 403, 'Choose one of your own packages.');
+        }
         $input = [
+            'package_id' => (int) $package->id,
             'starts_at' => $data['date'] . ' ' . $data['start_time'] . ':00',
             'ends_at' => $data['date'] . ' ' . $data['end_time'] . ':00',
             'duration_hours' => (int) $data['duration_hours'],
@@ -173,7 +182,7 @@ class AdminPageController extends Controller
             abort_unless((int) $slot->photographer_id === (int) session('user.id'), 403);
             [$status, $json] = $this->callApi(AvailabilityController::class, 'updateOwn', $input, 'PATCH', [$id]);
         } else {
-            $input['photographer_id'] = (int) $data['photographer_id'];
+            $input['photographer_id'] = (int) $package->photographer_id;
             [$status, $json] = $this->callApi(AvailabilityController::class, 'updateForPhotographer', $input, 'PATCH', [$id]);
         }
 

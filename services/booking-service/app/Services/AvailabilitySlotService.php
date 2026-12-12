@@ -12,26 +12,21 @@ class AvailabilitySlotService
     public const DURATIONS = [2, 4, 6];
 
     /** @return array<int, array{availability_id:int, starts_at:string, ends_at:string, duration_hours:int}> */
-    public function forPhotographer(int $photographerId, int $durationHours): array
+    public function forPhotographer(int $photographerId, int $durationHours, ?int $packageId = null): array
     {
         abort_unless(in_array($durationHours, self::DURATIONS, true), 422, 'Session duration must be 2, 4, or 6 hours.');
 
         $now = CarbonImmutable::now(self::TIMEZONE);
-        $windows = Availability::query()
-            ->where('photographer_id', $photographerId)
-            ->where('is_available', true)
-            ->where('duration_hours', $durationHours)
-            ->orderBy('starts_at')
-            ->get();
+        $windows = $this->windowsFor($photographerId, $durationHours, $packageId);
+        if ($windows->isEmpty() && $packageId !== null) {
+            // Existing photographer-wide availability remains usable until
+            // this package has its own schedule.
+            $windows = $this->windowsFor($photographerId, $durationHours, null);
+        }
         if ($windows->isEmpty()) {
-            // Keep old availability usable until the photographer creates
-            // duration-specific windows for this session length.
-            $windows = Availability::query()
-                ->where('photographer_id', $photographerId)
-                ->where('is_available', true)
-                ->whereNull('duration_hours')
-                ->orderBy('starts_at')
-                ->get();
+            $windows = Availability::query()->where('photographer_id', $photographerId)
+                ->where('is_available', true)->whereNull('package_id')->whereNull('duration_hours')
+                ->orderBy('starts_at')->get();
         }
         $bookings = Booking::query()
             ->where('photographer_id', $photographerId)
@@ -77,5 +72,16 @@ class AvailabilitySlotService
         }
 
         return $result;
+    }
+
+    private function windowsFor(int $photographerId, int $durationHours, ?int $packageId)
+    {
+        return Availability::query()
+            ->where('photographer_id', $photographerId)
+            ->where('is_available', true)
+            ->where('duration_hours', $durationHours)
+            ->where('package_id', $packageId)
+            ->orderBy('starts_at')
+            ->get();
     }
 }

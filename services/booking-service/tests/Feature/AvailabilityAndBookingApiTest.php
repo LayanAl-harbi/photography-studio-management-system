@@ -48,20 +48,26 @@ class AvailabilityAndBookingApiTest extends TestCase
     {
         $this->fakeAdminAndPhotographer();
         $date = Carbon::now()->addDays(7)->toDateString();
+        $package = PhotographyPackage::create([
+            'name' => 'Admin schedule package', 'price' => 150, 'duration' => 120,
+            'photographer_id' => 22, 'is_active' => true,
+        ]);
 
-        $this->withSession([
+        $response = $this->withSession([
             'user' => ['id' => 1, 'name' => 'Admin', 'role' => 'admin'],
             'token' => 'admin-token',
         ])->post('/schedule', [
-            'photographer_id' => 22,
+            'package_id' => $package->id,
             'date' => $date,
             'duration_hours' => 4,
             'start_time' => '10:00',
             'end_time' => '14:00',
-        ])->assertRedirect();
+        ]);
+        $response->assertRedirect()->assertSessionHas('success');
 
         $this->assertDatabaseHas('availabilities', [
             'photographer_id' => 22,
+            'package_id' => $package->id,
             'starts_at' => $date . ' 10:00:00',
             'ends_at' => $date . ' 14:00:00',
             'duration_hours' => 4,
@@ -169,9 +175,19 @@ class AvailabilityAndBookingApiTest extends TestCase
     public function test_photographer_can_publish_same_hours_for_each_session_duration_separately(): void
     {
         $date = Carbon::now()->addDays(8)->toDateString();
+        $packageIds = [];
         foreach ([2 => 10, 4 => 12, 6 => 14] as $duration => $endHour) {
+            $package = PhotographyPackage::create([
+                'name' => 'Package ' . $duration,
+                'price' => 150,
+                'duration' => 120,
+                'photographer_id' => 22,
+                'is_active' => true,
+            ]);
+            $packageIds[$duration] = $package->id;
             Availability::create([
                 'photographer_id' => 22,
+                'package_id' => $package->id,
                 'duration_hours' => $duration,
                 'starts_at' => $date . ' 08:00:00',
                 'ends_at' => $date . ' ' . str_pad((string) $endHour, 2, '0', STR_PAD_LEFT) . ':00:00',
@@ -181,11 +197,38 @@ class AvailabilityAndBookingApiTest extends TestCase
 
         $slots = app(\App\Services\AvailabilitySlotService::class);
         foreach ([2 => 10, 4 => 12, 6 => 14] as $duration => $endHour) {
-            $offers = $slots->forPhotographer(22, $duration);
+            $offers = $slots->forPhotographer(22, $duration, $packageIds[$duration]);
             $this->assertCount(1, $offers);
             $this->assertSame($date . ' 08:00:00', $offers[0]['starts_at']);
             $this->assertSame($date . ' ' . str_pad((string) $endHour, 2, '0', STR_PAD_LEFT) . ':00:00', $offers[0]['ends_at']);
         }
+        $this->getJson('/api/availability?photographer_id=22&package_id=' . $packageIds[2])
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.package_id', $packageIds[2]);
+        $otherPackage = PhotographyPackage::create([
+            'name' => 'Other photographer package', 'price' => 100, 'duration' => 120,
+            'photographer_id' => 23, 'is_active' => true,
+        ]);
+        $this->assertSame([], $slots->forPhotographer(22, 2, $otherPackage->id));
+    }
+
+    public function test_availability_window_must_fit_its_selected_session_duration(): void
+    {
+        $this->fakeAdminAndPhotographer();
+        $package = PhotographyPackage::create([
+            'name' => 'Two hour package', 'price' => 150, 'duration' => 120,
+            'photographer_id' => 22, 'is_active' => true,
+        ]);
+        $date = Carbon::now()->addDays(9)->toDateString();
+
+        $this->withToken('admin-token')->postJson('/api/admin/availability', [
+            'photographer_id' => 22,
+            'package_id' => $package->id,
+            'duration_hours' => 4,
+            'starts_at' => $date . ' 10:00:00',
+            'ends_at' => $date . ' 12:00:00',
+        ])->assertUnprocessable()->assertJsonValidationErrors('ends_at');
+
+        $this->assertDatabaseCount('availabilities', 0);
     }
 
     public function test_photographer_availability_can_be_a_custom_period_inside_8_to_22(): void
@@ -398,6 +441,14 @@ class AvailabilityAndBookingApiTest extends TestCase
     public function test_photographer_schedule_is_owner_scoped_and_admin_pages_are_forbidden(): void
     {
         $startsAt = Carbon::now()->addDays(10)->setTime(8, 0);
+        $ownPackage = PhotographyPackage::create([
+            'name' => 'Own schedule package', 'price' => 120, 'duration' => 120,
+            'photographer_id' => 22, 'is_active' => true,
+        ]);
+        $otherPackage = PhotographyPackage::create([
+            'name' => 'Other schedule package', 'price' => 120, 'duration' => 120,
+            'photographer_id' => 23, 'is_active' => true,
+        ]);
         $own = Availability::create([
             'photographer_id' => 22, 'starts_at' => $startsAt,
             'ends_at' => $startsAt->copy()->addHours(9), 'is_available' => true,
@@ -413,11 +464,11 @@ class AvailabilityAndBookingApiTest extends TestCase
             ->assertDontSee($startsAt->copy()->addDay()->toDateString());
         $newDate = $startsAt->copy()->addDays(3)->toDateString();
         $this->withSession($photographerSession)->put('/schedule/' . $own->id, [
-            'date' => $newDate, 'duration_hours' => 4, 'start_time' => '08:00', 'end_time' => '17:00',
+            'date' => $newDate, 'package_id' => $ownPackage->id, 'duration_hours' => 4, 'start_time' => '08:00', 'end_time' => '17:00',
         ])->assertRedirect();
         $this->assertDatabaseHas('availabilities', ['id' => $own->id, 'starts_at' => $newDate . ' 08:00:00']);
         $this->withSession($photographerSession)->put('/schedule/' . $other->id, [
-            'date' => $newDate, 'duration_hours' => 4, 'start_time' => '08:00', 'end_time' => '17:00',
+            'date' => $newDate, 'package_id' => $otherPackage->id, 'duration_hours' => 4, 'start_time' => '08:00', 'end_time' => '17:00',
         ])->assertForbidden();
         $this->withSession($photographerSession)->post('/schedule/' . $other->id . '/delete')->assertForbidden();
         $this->withSession($photographerSession)
