@@ -40,6 +40,22 @@ class ReviewEligibilityTest extends TestCase
         $this->assertDatabaseCount('reviews', 1);
     }
 
+    public function test_a_paid_pending_booking_is_available_for_review(): void
+    {
+        $this->fakeClientAndBooking('pending', 31, 22, 507, [[
+            'booking_id' => 507,
+            'client_id' => 31,
+            'status' => 'paid',
+        ]]);
+
+        $this->withToken('client-token')->postJson('/api/reviews', [
+            'booking_id' => 507,
+            'photographer_id' => 22,
+            'rating' => 5,
+            'comment' => 'Paid session with a delayed booking status update.',
+        ])->assertCreated()->assertJsonPath('booking_id', 507);
+    }
+
     public function test_review_rejects_incomplete_or_foreign_bookings(): void
     {
         $this->fakeClientAndBooking('confirmed', 31, 22);
@@ -113,7 +129,7 @@ class ReviewEligibilityTest extends TestCase
             ->assertSessionMissing('auth_token');
     }
 
-    private function fakeClientAndBooking(string $status, int $clientId, int $photographerId): void
+    private function fakeClientAndBooking(string $status, int $clientId, int $photographerId, int $bookingId = 501, array $payments = []): void
     {
         Http::fake([
             'auth.test/api/user' => Http::response([
@@ -121,13 +137,13 @@ class ReviewEligibilityTest extends TestCase
             ], 200),
             'booking.test/api/bookings/*' => Http::response([
                 'booking' => [
-                    'id' => 501,
+                    'id' => $bookingId,
                     'status' => $status,
                     'client_id' => $clientId,
                     'photographer_id' => $photographerId,
                 ],
             ], 200),
-            'payment.test/api/payments/mine' => Http::response(['data' => []], 200),
+            'payment.test/api/payments/mine' => Http::response(['data' => $payments], 200),
         ]);
     }
 }

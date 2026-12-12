@@ -177,6 +177,7 @@ class ReviewController extends Controller
         // A review is allowed only for a paid booking that belongs to this client and photographer.
         if (
             !$isPurchased ||
+            (int) ($bookingData['id'] ?? 0) !== (int) $data['booking_id'] ||
             (int) $bookingData['client_id'] !== (int) $user['id'] ||
             (int) $bookingData['photographer_id'] !== (int) $data['photographer_id']
         ) {

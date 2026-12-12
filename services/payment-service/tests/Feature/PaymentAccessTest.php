@@ -35,6 +35,18 @@ class PaymentAccessTest extends TestCase
         $this->withToken('client-token')->getJson('/api/payments')->assertForbidden();
     }
 
+    public function test_client_can_only_read_their_own_payment_records(): void
+    {
+        Payment::create(['booking_id' => 81, 'client_id' => 31, 'amount' => 125, 'payment_method' => 'card', 'status' => 'paid']);
+        Payment::create(['booking_id' => 82, 'client_id' => 32, 'amount' => 90, 'payment_method' => 'online', 'status' => 'paid']);
+        Http::fake(['auth.test/api/user' => Http::response([
+            'id' => 31, 'role' => 'client', 'is_active' => true,
+        ], 200)]);
+
+        $this->withToken('client-token')->getJson('/api/payments/mine')
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.booking_id', 81);
+    }
+
     public function test_admin_can_read_payment_records(): void
     {
         Http::fake(['auth.test/api/user' => Http::response([
