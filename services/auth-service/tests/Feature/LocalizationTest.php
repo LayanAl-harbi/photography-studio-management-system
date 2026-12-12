@@ -83,6 +83,8 @@ class LocalizationTest extends TestCase
             ->assertSee('id="admin-availability-duration-6"', false)
             ->assertSee('package_id: packageId', false)
             ->assertSee('id="admin-availability-photographer-name"', false)
+            ->assertSee('id="admin-booking-photographer-name"', false)
+            ->assertSee('booking.package?.photographer_id', false)
             ->assertDontSee('id="admin-availability-photographer"', false)
             ->assertDontSee('admin-package-duration')
             ->assertDontSee('Payments dashboard')
