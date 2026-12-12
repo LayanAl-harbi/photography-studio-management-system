@@ -117,7 +117,8 @@ class ProfileHandoffTest extends TestCase
 
         $this->withToken($token)
             ->postJson('/api/profile-handoff', ['audience' => 'booking'])
-            ->assertForbidden();
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Only client accounts can book sessions.');
     }
 
     public function test_redemption_requires_a_matching_audience(): void

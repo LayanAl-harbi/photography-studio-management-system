@@ -41,7 +41,9 @@ class ProfileHandoffController extends Controller
 
         if (!in_array($user->role, $allowedRoles, true)) {
             return response()->json([
-                'message' => __('ui.api.forbidden'),
+                'message' => in_array($audience, ['booking', 'booking_browse'], true)
+                    ? 'Only client accounts can book sessions.'
+                    : __('ui.api.forbidden'),
             ], 403);
         }
 
