@@ -488,7 +488,7 @@ class AvailabilityAndBookingApiTest extends TestCase
         ]);
         $startsAt = Carbon::now()->addDays(11)->setTime(8, 0);
         $slot = Availability::create([
-            'photographer_id' => 22, 'starts_at' => $startsAt,
+            'photographer_id' => 22, 'photographer_name' => 'Test Photographer', 'starts_at' => $startsAt,
             'ends_at' => $startsAt->copy()->addHours(9), 'is_available' => true,
         ]);
         Booking::create([
@@ -500,7 +500,7 @@ class AvailabilityAndBookingApiTest extends TestCase
         $this->withSession($admin)->get('/admin/packages')->assertOk()->assertSee('Manage packages')->assertSee('Portrait')
             ->assertDontSee('new-duration')->assertDontSee('name="duration"');
         $this->withSession($admin)->get('/admin/bookings?status=pending')
-            ->assertOk()->assertSee('Manage bookings')->assertSee('Portrait')->assertSee('pending');
+            ->assertOk()->assertSee('Manage bookings')->assertSee('Portrait')->assertSee('Test Photographer')->assertSee('pending');
         $this->withSession($admin)->post('/admin/bookings/' . Booking::first()->id . '/status', ['status' => 'confirmed'])
             ->assertRedirect();
         $this->assertDatabaseHas('bookings', ['status' => 'confirmed']);

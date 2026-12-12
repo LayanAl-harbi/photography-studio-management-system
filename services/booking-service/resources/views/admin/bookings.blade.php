@@ -42,7 +42,7 @@
         <td>{{ $booking->package?->name ?? __('Package unavailable') }}</td>
         <td>{{ $startsAt?->format('Y-m-d H:i') }}@if($endsAt) – {{ $endsAt->format('H:i') }}@endif</td>
         <td>#{{ $booking->client_id }}</td>
-        <td>#{{ $booking->photographer_id }}</td>
+        <td>{{ $booking->availability?->photographer_name ?: '#' . $booking->photographer_id }}</td>
         <td><span class="badge bg-secondary">{{ __(ucfirst($booking->status)) }}</span></td>
         <td>
           <details>
@@ -50,6 +50,7 @@
             <div class="studio-card p-3 mt-2" style="min-width:260px">
               <dl class="row small mb-3">
                 <dt class="col-5">{{ __('Booking ID') }}</dt><dd class="col-7">{{ $booking->id }}</dd>
+                <dt class="col-5">{{ __('Photographer') }}</dt><dd class="col-7">{{ $booking->availability?->photographer_name ?: '#' . $booking->photographer_id }}</dd>
                 <dt class="col-5">{{ __('Package price') }}</dt><dd class="col-7">{{ $booking->package ? number_format((float) $booking->package->price, 2) . ' ' . __('SAR') : '—' }}</dd>
                 <dt class="col-5">{{ __('Duration') }}</dt><dd class="col-7">{{ $booking->duration_hours ? $booking->duration_hours . ' ' . (app()->isLocale('ar') ? 'ساعات' : 'hours') : (int) (($booking->package?->duration ?? 0) / 60) . ' ' . (app()->isLocale('ar') ? 'ساعات' : 'hours') }}</dd>
                 <dt class="col-5">{{ __('Created') }}</dt><dd class="col-7">{{ $booking->created_at?->format('Y-m-d H:i') }}</dd>
