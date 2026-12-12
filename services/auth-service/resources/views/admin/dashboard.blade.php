@@ -280,18 +280,19 @@
         <div id="admin-availability-message" class="mb-3" aria-live="polite"></div>
         <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'إضافة إتاحة' : 'Add availability' }}</div><div class="card-body">
             <form id="admin-availability-form" class="row g-3 align-items-end availability-editor p-3 p-lg-4">
-                <div class="col-md-3"><label class="form-label fw-semibold" for="admin-availability-photographer">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</label><select class="form-select" id="admin-availability-photographer" required></select></div>
-                <div class="col-md-3"><label class="form-label fw-semibold" for="admin-availability-date">{{ app()->isLocale('ar') ? 'التاريخ' : 'Date' }}</label><input class="form-control" id="admin-availability-date" type="date" min="{{ now()->toDateString() }}" required></div>
-                <div class="col-md-4"><label class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'الفترة المتاحة' : 'Available hours' }}</label><div class="range-fields">
+                <div class="col-md-4"><label class="form-label fw-semibold" for="admin-availability-photographer">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</label><select class="form-select" id="admin-availability-photographer" required></select></div>
+                <fieldset class="col-md-4"><legend class="form-label fw-semibold fs-6">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</legend><div class="btn-group w-100" role="group" aria-label="{{ app()->isLocale('ar') ? 'اختيار مدة الجلسة' : 'Choose session length' }}">@foreach([2,4,6] as $hours)<input class="btn-check" type="radio" name="admin_availability_duration_hours" id="admin-availability-duration-{{ $hours }}" value="{{ $hours }}" required><label class="btn btn-outline-secondary" for="admin-availability-duration-{{ $hours }}">{{ app()->isLocale('ar') ? ([2 => 'ساعتان', 4 => 'أربع ساعات', 6 => 'ست ساعات'][$hours]) : $hours . ' hours' }}</label>@endforeach</div></fieldset>
+                <div class="col-md-4"><label class="form-label fw-semibold" for="admin-availability-date">{{ app()->isLocale('ar') ? 'التاريخ' : 'Date' }}</label><input class="form-control" id="admin-availability-date" type="date" min="{{ now()->toDateString() }}" required></div>
+                <div class="col-md-9"><label class="form-label fw-semibold">{{ app()->isLocale('ar') ? 'الفترة المتاحة' : 'Available hours' }}</label><div class="range-fields">
                     <div><label class="small text-muted mb-1" for="admin-availability-start">{{ app()->isLocale('ar') ? 'من' : 'From' }}</label><input class="form-control time-choice" id="admin-availability-start" type="time" min="08:00" max="22:00" value="08:00" required></div>
                     <span class="range-dash">—</span>
                     <div><label class="small text-muted mb-1" for="admin-availability-end">{{ app()->isLocale('ar') ? 'إلى' : 'To' }}</label><input class="form-control time-choice" id="admin-availability-end" type="time" min="08:00" max="22:00" value="10:00" required></div>
                 </div></div>
-                <div class="col-md-2"><button class="btn btn-dark w-100 py-3" id="admin-availability-submit" type="submit">{{ app()->isLocale('ar') ? 'إضافة الفترة' : 'Add period' }} <span aria-hidden="true">＋</span></button></div>
+                <div class="col-md-3"><button class="btn btn-dark w-100 py-3" id="admin-availability-submit" type="submit">{{ app()->isLocale('ar') ? 'إضافة الفترة' : 'Add period' }} <span aria-hidden="true">＋</span></button></div>
                 <div class="col-12 small text-muted pt-0">{{ app()->isLocale('ar') ? 'يمكن إضافة عدة فترات في اليوم نفسه ما دامت لا تتداخل.' : 'You can add multiple periods on the same day as long as they do not overlap.' }}</div>
             </form>
         </div></div>
-        <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'المواعيد القادمة' : 'Upcoming availability' }}</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</th><th>{{ app()->isLocale('ar') ? 'البداية' : 'Starts' }}</th><th>{{ app()->isLocale('ar') ? 'النهاية' : 'Ends' }}</th><th>{{ app()->isLocale('ar') ? 'الحالة' : 'Status' }}</th></tr></thead><tbody id="admin-availability-table"><tr><td colspan="4" class="text-muted text-center py-4">{{ app()->isLocale('ar') ? 'افتحي التبويب لتحميل البيانات.' : 'Open this tab to load data.' }}</td></tr></tbody></table></div></div>
+        <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'المواعيد القادمة' : 'Upcoming availability' }}</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</th><th>{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session length' }}</th><th>{{ app()->isLocale('ar') ? 'البداية' : 'Starts' }}</th><th>{{ app()->isLocale('ar') ? 'النهاية' : 'Ends' }}</th><th>{{ app()->isLocale('ar') ? 'الحالة' : 'Status' }}</th></tr></thead><tbody id="admin-availability-table"><tr><td colspan="5" class="text-muted text-center py-4">{{ app()->isLocale('ar') ? 'افتحي التبويب لتحميل البيانات.' : 'Open this tab to load data.' }}</td></tr></tbody></table></div></div>
     </section>
 
     <section id="section-packages" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.packages') }}" hidden>
@@ -302,7 +303,6 @@
                 <div class="col-md-4"><label class="form-label" for="admin-package-name">{{ app()->isLocale('ar') ? 'اسم الباقة' : 'Package name' }}</label><input class="form-control" id="admin-package-name" maxlength="160" required></div>
                 <div class="col-md-3"><label class="form-label" for="admin-package-photographer">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</label><select class="form-select" id="admin-package-photographer" required></select></div>
                 <div class="col-md-2"><label class="form-label" for="admin-package-price">{{ app()->isLocale('ar') ? 'السعر' : 'Price' }}</label><input class="form-control" id="admin-package-price" type="number" min="0" step="0.01" required></div>
-                <div class="col-md-2"><label class="form-label" for="admin-package-duration">{{ app()->isLocale('ar') ? 'مدة الجلسة' : 'Session duration' }}</label><select class="form-select" id="admin-package-duration" required><option value="120">2 {{ app()->isLocale('ar') ? 'ساعة' : 'hours' }}</option><option value="240">4 {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option><option value="360">6 {{ app()->isLocale('ar') ? 'ساعات' : 'hours' }}</option></select></div>
                 <div class="col-md-6"><label class="form-label" for="admin-package-description">{{ app()->isLocale('ar') ? 'الوصف' : 'Description' }}</label><textarea class="form-control" id="admin-package-description" rows="2" maxlength="5000"></textarea></div>
                 <div class="col-md-3"><label class="form-label" for="admin-package-image-url">{{ app()->isLocale('ar') ? 'رابط صورة مباشر (اختياري)' : 'Direct image URL (optional)' }}</label><input class="form-control" id="admin-package-image-url" type="url" maxlength="2048" placeholder="https://example.com/photo.jpg"></div>
                 <div class="col-md-3"><label class="form-label" for="admin-package-image">{{ app()->isLocale('ar') ? 'أو ارفعي صورة' : 'Or upload an image' }}</label><input class="form-control" id="admin-package-image" type="file" accept="image/jpeg,image/png,image/webp"><small class="form-text text-muted">{{ app()->isLocale('ar') ? 'JPG أو PNG أو WebP · حتى 5 ميغابايت.' : 'JPG, PNG, or WebP · up to 5 MB.' }}</small></div>
@@ -310,7 +310,7 @@
                 <div class="col-12"><button class="btn btn-dark px-4" id="admin-package-submit" type="submit">{{ app()->isLocale('ar') ? 'حفظ الباقة' : 'Save package' }}</button></div>
             </form>
         </div></div>
-        <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'الباقات النشطة' : 'Active packages' }}</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</th><th>{{ app()->isLocale('ar') ? 'الصورة' : 'Image' }}</th><th>{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</th><th>{{ app()->isLocale('ar') ? 'السعر' : 'Price' }}</th><th>{{ app()->isLocale('ar') ? 'المدة' : 'Duration' }}</th><th></th></tr></thead><tbody id="admin-packages-table"><tr><td colspan="6" class="text-muted text-center py-4">{{ app()->isLocale('ar') ? 'افتحي التبويب لتحميل البيانات.' : 'Open this tab to load data.' }}</td></tr></tbody></table></div></div>
+        <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'الباقات النشطة' : 'Active packages' }}</div><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>{{ app()->isLocale('ar') ? 'الباقة' : 'Package' }}</th><th>{{ app()->isLocale('ar') ? 'الصورة' : 'Image' }}</th><th>{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</th><th>{{ app()->isLocale('ar') ? 'السعر' : 'Price' }}</th><th></th></tr></thead><tbody id="admin-packages-table"><tr><td colspan="5" class="text-muted text-center py-4">{{ app()->isLocale('ar') ? 'افتحي التبويب لتحميل البيانات.' : 'Open this tab to load data.' }}</td></tr></tbody></table></div></div>
     </section>
 
 </div>
@@ -582,38 +582,40 @@ function formatAdminDate(value) {
 
 async function loadAdminPackages() {
     const body = document.getElementById('admin-packages-table');
-    body.innerHTML = `<tr><td colspan="6" class="text-center py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…')}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="5" class="text-center py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…')}</td></tr>`;
     try {
         const result = await adminApiRequest(`${BOOKING_API}/packages`);
         adminPackages = result.data || [];
         const photographerById = new Map(accounts.filter(user => user.role === 'photographer').map(user => [Number(user.id), user.name]));
         body.innerHTML = adminPackages.length ? adminPackages.map(pkg => `<tr>
             <td>${escapeHTML(pkg.name)}</td><td>${pkg.image_url ? `<img src="${escapeHTML(pkg.image_url)}" alt="${escapeHTML(pkg.name)}" width="52" height="52" style="object-fit:cover;border-radius:8px" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="text-muted" hidden>—</span>` : '<span class="text-muted">—</span>'}</td><td>${escapeHTML(photographerById.get(Number(pkg.photographer_id)) || `#${pkg.photographer_id}`)}</td>
-            <td>${escapeHTML(pkg.price)}</td><td>${Number(pkg.duration) / 60} ${escapeHTML(document.documentElement.lang === 'ar' ? 'ساعات' : 'hours')}</td>
+            <td>${escapeHTML(pkg.price)}</td>
             <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-disable-package="${Number(pkg.id)}">${escapeHTML(document.documentElement.lang === 'ar' ? 'إيقاف' : 'Deactivate')}</button></td></tr>`).join('')
-            : `<tr><td colspan="6" class="text-center text-muted py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد باقات نشطة.' : 'No active packages.')}</td></tr>`;
+            : `<tr><td colspan="5" class="text-center text-muted py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد باقات نشطة.' : 'No active packages.')}</td></tr>`;
         const packageSelect = document.getElementById('admin-booking-package');
         packageSelect.innerHTML = `<option value="">${escapeHTML(document.documentElement.lang === 'ar' ? 'اختاري الباقة' : 'Choose a package')}</option>` + adminPackages.map(pkg => `<option value="${Number(pkg.id)}">${escapeHTML(pkg.name)} — ${escapeHTML(pkg.price)}</option>`).join('');
         packageSelect.disabled = adminPackages.length === 0;
     } catch (error) {
-        body.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">${escapeHTML(error.message)}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">${escapeHTML(error.message)}</td></tr>`;
         setAdminMessage('admin-packages-message', error.message);
     }
 }
 
 async function loadAdminAvailability() {
     const body = document.getElementById('admin-availability-table');
-    body.innerHTML = `<tr><td colspan="4" class="text-center py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…')}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="5" class="text-center py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…')}</td></tr>`;
     try {
         const result = await adminApiRequest(`${BOOKING_API}/admin/availability`);
         adminAvailability = result.data || [];
         const photographers = new Map(accounts.filter(user => user.role === 'photographer').map(user => [Number(user.id), user.name]));
         body.innerHTML = adminAvailability.length ? adminAvailability.map(slot => {
             const status = isActive(slot.is_available) && Number(slot.bookings_count || 0) === 0;
-            return `<tr><td>${escapeHTML(photographers.get(Number(slot.photographer_id)) || `#${slot.photographer_id}`)}</td><td>${formatAdminDate(slot.starts_at)}</td><td>${formatAdminDate(slot.ends_at)}</td><td><span class="badge text-bg-${status ? 'success' : 'secondary'}">${escapeHTML(status ? (document.documentElement.lang === 'ar' ? 'متاح' : 'Available') : (document.documentElement.lang === 'ar' ? 'محجوز' : 'Booked'))}</span></td></tr>`;
-        }).join('') : `<tr><td colspan="4" class="text-center text-muted py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد مواعيد قادمة.' : 'No upcoming availability.')}</td></tr>`;
+            const duration = Number(slot.duration_hours || 0);
+            const durationText = duration ? `${duration} ${document.documentElement.lang === 'ar' ? 'ساعات' : 'hours'}` : (document.documentElement.lang === 'ar' ? 'كل المدد' : 'Any duration');
+            return `<tr><td>${escapeHTML(photographers.get(Number(slot.photographer_id)) || `#${slot.photographer_id}`)}</td><td>${escapeHTML(durationText)}</td><td>${formatAdminDate(slot.starts_at)}</td><td>${formatAdminDate(slot.ends_at)}</td><td><span class="badge text-bg-${status ? 'success' : 'secondary'}">${escapeHTML(status ? (document.documentElement.lang === 'ar' ? 'متاح' : 'Available') : (document.documentElement.lang === 'ar' ? 'محجوز' : 'Booked'))}</span></td></tr>`;
+        }).join('') : `<tr><td colspan="5" class="text-center text-muted py-4">${escapeHTML(document.documentElement.lang === 'ar' ? 'لا توجد مواعيد قادمة.' : 'No upcoming availability.')}</td></tr>`;
     } catch (error) {
-        body.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">${escapeHTML(error.message)}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">${escapeHTML(error.message)}</td></tr>`;
         setAdminMessage('admin-availability-message', error.message);
     }
 }
@@ -1230,12 +1232,15 @@ document.getElementById('admin-availability-form').addEventListener('submit', as
         const date = document.getElementById('admin-availability-date').value;
         const startTime = document.getElementById('admin-availability-start').value;
         const endTime = document.getElementById('admin-availability-end').value;
+        const durationHours = Number(document.querySelector('input[name="admin_availability_duration_hours"]:checked')?.value || 0);
+        if (!durationHours) throw new Error(document.documentElement.lang === 'ar' ? 'اختاري مدة الجلسة.' : 'Choose a session length.');
         if (!date || !startTime || !endTime) throw new Error(document.documentElement.lang === 'ar' ? 'اختاري التاريخ والوقت.' : 'Choose a date and time.');
         if (startTime < '08:00' || endTime > '22:00' || startTime >= endTime) throw new Error(document.documentElement.lang === 'ar' ? 'اختاري فترة بين 08:00 و22:00.' : 'Choose a time range between 08:00 and 22:00.');
         const result = await adminApiRequest(`${BOOKING_API}/admin/availability`, {
             method: 'POST',
             body: JSON.stringify({
                 photographer_id: Number(document.getElementById('admin-availability-photographer').value),
+                duration_hours: durationHours,
                 starts_at: `${date} ${startTime}:00`,
                 ends_at: `${date} ${endTime}:00`
             })
@@ -1275,7 +1280,6 @@ document.getElementById('admin-package-form').addEventListener('submit', async e
             body.append('name', document.getElementById('admin-package-name').value.trim());
             body.append('photographer_id', document.getElementById('admin-package-photographer').value);
             body.append('price', document.getElementById('admin-package-price').value);
-            body.append('duration', document.getElementById('admin-package-duration').value);
             body.append('description', document.getElementById('admin-package-description').value.trim());
             if (imageUrl) body.append('image_url', imageUrl);
             body.append('image', imageFile);
@@ -1284,7 +1288,6 @@ document.getElementById('admin-package-form').addEventListener('submit', async e
                 name: document.getElementById('admin-package-name').value.trim(),
                 photographer_id: Number(document.getElementById('admin-package-photographer').value),
                 price: Number(document.getElementById('admin-package-price').value),
-                duration: Number(document.getElementById('admin-package-duration').value),
                 description: document.getElementById('admin-package-description').value.trim() || null,
                 image_url: imageUrl || null
             });
