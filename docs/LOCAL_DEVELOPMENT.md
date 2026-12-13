@@ -136,3 +136,17 @@ PROFILES_SERVICE_URL=http://<PROFILES_LAN_IP>:8003
 `CORS_ALLOWED_ORIGINS` is a comma-separated list and overrides the default origin list. The Booking example keeps the local origins and adds the Auth LAN origin because the Auth admin dashboard makes browser requests directly to Booking. There is no need to enable credentialed CORS for the current bearer-token flow.
 
 After changing a service `.env`, restart that service so Laravel loads the new settings. The local startup commands and URLs remain available for one-machine development. QA work previously used temporary listener ports 18100–18103; those ports are not the defaults for either mode described here.
+
+## Install dependencies in Windows CMD
+
+Each service has its own `composer.json`, `composer.lock`, and `.env.example`. From CMD, install dependencies and create a local environment file in each service directory. For example:
+
+```cmd
+cd /d D:\laragon\www\photography-studio-management-system-main2\services\auth-service
+composer install
+if not exist .env copy .env.example .env
+php artisan key:generate
+php artisan migrate
+```
+
+Repeat the commands for `booking-service`, `payment-service`, and `profiles-reviews-service`. Set each service's database and the shared handoff secrets in its local `.env` before migrating. `composer install` creates the ignored `vendor` directory; do not commit `vendor` or real `.env` files. The lock files and safe `.env.example` templates are tracked in Git.
