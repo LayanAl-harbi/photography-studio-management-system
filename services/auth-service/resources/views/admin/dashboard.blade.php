@@ -288,17 +288,14 @@
     </section>
 
     <section id="section-packages" role="tabpanel" aria-label="{{ __('ui.dashboard.sections.packages') }}" hidden>
-        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.packages') }}</h3><p class="text-muted mb-0">{{ app()->isLocale('ar') ? 'أضيفي الباقة وارفي الصورة مباشرة أو استخدمي رابط صورة مباشر.' : 'Create packages and upload a photo directly or provide a direct image URL.' }}</p></div>
+        <div class="mb-4"><h3 class="fw-bold mb-1">{{ __('ui.dashboard.sections.packages') }}</h3><p class="text-muted mb-0">{{ app()->isLocale('ar') ? 'أنشئي الباقات وعيّنيها للمصورين.' : 'Create packages and assign them to photographers.' }}</p></div>
         <div id="admin-packages-message" class="mb-3" aria-live="polite"></div>
         <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white py-3 fw-bold">{{ app()->isLocale('ar') ? 'إضافة باقة' : 'Add package' }}</div><div class="card-body">
             <form id="admin-package-form" class="row g-3 align-items-end">
                 <div class="col-md-4"><label class="form-label" for="admin-package-name">{{ app()->isLocale('ar') ? 'اسم الباقة' : 'Package name' }}</label><input class="form-control" id="admin-package-name" maxlength="160" required></div>
-                <div class="col-md-3"><label class="form-label" for="admin-package-photographer">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</label><select class="form-select" id="admin-package-photographer" required></select></div>
-                <div class="col-md-2"><label class="form-label" for="admin-package-price">{{ app()->isLocale('ar') ? 'السعر' : 'Price' }}</label><input class="form-control" id="admin-package-price" type="number" min="0" step="0.01" required></div>
-                <div class="col-md-6"><label class="form-label" for="admin-package-description">{{ app()->isLocale('ar') ? 'الوصف' : 'Description' }}</label><textarea class="form-control" id="admin-package-description" rows="2" maxlength="5000"></textarea></div>
-                <div class="col-md-3"><label class="form-label" for="admin-package-image-url">{{ app()->isLocale('ar') ? 'رابط صورة مباشر (اختياري)' : 'Direct image URL (optional)' }}</label><input class="form-control" id="admin-package-image-url" type="url" maxlength="2048" placeholder="https://example.com/photo.jpg"></div>
-                <div class="col-md-3"><label class="form-label" for="admin-package-image">{{ app()->isLocale('ar') ? 'أو ارفعي صورة' : 'Or upload an image' }}</label><input class="form-control" id="admin-package-image" type="file" accept="image/jpeg,image/png,image/webp"><small class="form-text text-muted">{{ app()->isLocale('ar') ? 'JPG أو PNG أو WebP · حتى 5 ميغابايت.' : 'JPG, PNG, or WebP · up to 5 MB.' }}</small></div>
-                <div class="col-12"><img id="admin-package-image-preview" alt="{{ app()->isLocale('ar') ? 'معاينة صورة الباقة' : 'Package image preview' }}" hidden style="width:110px;height:76px;object-fit:cover;border-radius:8px;border:1px solid #e6d9cd"></div>
+                <div class="col-md-4"><label class="form-label" for="admin-package-photographer">{{ app()->isLocale('ar') ? 'المصور' : 'Photographer' }}</label><select class="form-select" id="admin-package-photographer" required></select></div>
+                <div class="col-md-4"><label class="form-label" for="admin-package-price">{{ app()->isLocale('ar') ? 'السعر' : 'Price' }}</label><input class="form-control" id="admin-package-price" type="number" min="0" step="0.01" required></div>
+                <div class="col-12"><label class="form-label" for="admin-package-description">{{ app()->isLocale('ar') ? 'الوصف' : 'Description' }}</label><textarea class="form-control" id="admin-package-description" rows="2" maxlength="5000"></textarea></div>
                 <div class="col-12"><button class="btn btn-dark px-4" id="admin-package-submit" type="submit">{{ app()->isLocale('ar') ? 'حفظ الباقة' : 'Save package' }}</button></div>
             </form>
         </div></div>
@@ -1279,51 +1276,24 @@ document.getElementById('admin-availability-package').addEventListener('change',
     document.getElementById('admin-availability-photographer-name').value = photographer?.name || '';
 });
 
-document.getElementById('admin-package-image').addEventListener('change', event => {
-    const preview = document.getElementById('admin-package-image-preview');
-    const file = event.currentTarget.files?.[0];
-    preview.hidden = !file;
-    preview.removeAttribute('src');
-    if (file && file.type.startsWith('image/')) {
-        preview.src = URL.createObjectURL(file);
-    }
-});
-
 document.getElementById('admin-package-form').addEventListener('submit', async event => {
     event.preventDefault();
     const button = document.getElementById('admin-package-submit');
     button.disabled = true;
     setAdminMessage('admin-packages-message', '');
     try {
-        const imageFile = document.getElementById('admin-package-image').files?.[0];
-        const imageUrl = document.getElementById('admin-package-image-url').value.trim();
-        let body;
-        if (imageFile) {
-            if (imageFile.size > 5 * 1024 * 1024) throw new Error(document.documentElement.lang === 'ar' ? 'حجم الصورة يجب ألا يتجاوز 5 ميغابايت.' : 'Image size must be 5 MB or less.');
-            body = new FormData();
-            body.append('name', document.getElementById('admin-package-name').value.trim());
-            body.append('photographer_id', document.getElementById('admin-package-photographer').value);
-            body.append('price', document.getElementById('admin-package-price').value);
-            body.append('description', document.getElementById('admin-package-description').value.trim());
-            if (imageUrl) body.append('image_url', imageUrl);
-            body.append('image', imageFile);
-        } else {
-            body = JSON.stringify({
-                name: document.getElementById('admin-package-name').value.trim(),
-                photographer_id: Number(document.getElementById('admin-package-photographer').value),
-                price: Number(document.getElementById('admin-package-price').value),
-                description: document.getElementById('admin-package-description').value.trim() || null,
-                image_url: imageUrl || null
-            });
-        }
+        const body = JSON.stringify({
+            name: document.getElementById('admin-package-name').value.trim(),
+            photographer_id: Number(document.getElementById('admin-package-photographer').value),
+            price: Number(document.getElementById('admin-package-price').value),
+            description: document.getElementById('admin-package-description').value.trim() || null
+        });
         const result = await adminApiRequest(`${BOOKING_API}/packages`, {
             method: 'POST',
             body
         });
         setAdminMessage('admin-packages-message', result.message || (document.documentElement.lang === 'ar' ? 'تم حفظ الباقة.' : 'Package saved.'), 'success');
         document.getElementById('admin-package-form')?.reset();
-        document.getElementById('admin-package-image-preview').hidden = true;
-        document.getElementById('admin-package-image-preview').removeAttribute('src');
         await loadAdminPackages();
     } catch (error) {
         setAdminMessage('admin-packages-message', error.message);
